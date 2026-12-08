@@ -48,3 +48,7 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - iOS can't be tested from this machine; use a Mac or EAS.
 - Before calling a phase done: `npx tsc --noEmit` and `npx expo lint`.
 - Shared values: use `.get()` / `.set()` (React Compiler is on; `.value` writes fail lint).
+- Android quirks: nested `<Text>` loses its underline after a re-render (use `TextLink`), and `TextInput`
+  ignores horizontal padding (pad a wrapping `View` instead).
+- Mock auth keeps the session in SecureStore. To see sign-in again on the emulator:
+  `adb shell pm clear host.exp.exponent` (resets Expo Go).

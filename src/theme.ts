@@ -29,6 +29,17 @@ export const colors = {
   skyFallback: '#DCE3EA',
   skyFallbackNight: '#1B2030',
   scrim: 'rgba(0,0,0,0.4)',
+  // Sign-in screens (Main, Email, Code)
+  bodyMuted: '#4A4A4E',
+  caption: '#67666A',
+  outline: '#CFCDC7',
+  placeholder: '#8E8D89',
+  disabledBg: '#DEDCD6',
+  disabledText: '#6B6A66',
+  glass: 'rgba(255,255,255,0.6)',
+  chip: 'rgba(255,255,255,0.85)',
+  paperClear: 'rgba(244,243,240,0)',
+  paperHaze: 'rgba(244,243,240,0.85)',
 } as const;
 
 /** Font family names as registered by @expo-google-fonts in app/_layout. */
@@ -55,6 +66,18 @@ export const type = {
   label: { fontFamily: fonts.mono500, fontSize: 11, letterSpacing: em(0.06, 11) },
   metric: { fontFamily: fonts.mono500, fontSize: 13 },
   navLabel: { fontFamily: fonts.inter600, fontSize: 14 },
+  hero: { fontFamily: fonts.tight500, fontSize: 44, lineHeight: 45, letterSpacing: em(-0.035, 44) },
+  title: { fontFamily: fonts.tight500, fontSize: 34, lineHeight: 36, letterSpacing: em(-0.03, 34) },
+  brand: { fontFamily: fonts.tight600, fontSize: 19, letterSpacing: em(-0.02, 19) },
+  lead: { fontFamily: fonts.inter400, fontSize: 15, lineHeight: 22 },
+  button: { fontFamily: fonts.inter500, fontSize: 16 },
+  input: { fontFamily: fonts.inter400, fontSize: 16 },
+  fieldLabel: { fontFamily: fonts.inter500, fontSize: 13 },
+  small: { fontFamily: fonts.inter400, fontSize: 13 },
+  smallStrong: { fontFamily: fonts.inter500, fontSize: 13 },
+  chip: { fontFamily: fonts.inter500, fontSize: 12 },
+  legal: { fontFamily: fonts.inter400, fontSize: 12, lineHeight: 18 },
+  digit: { fontFamily: fonts.tight500, fontSize: 24, fontVariant: ['tabular-nums'] },
 } as const;
 
 export const radii = {
@@ -63,6 +86,8 @@ export const radii = {
   skyHeader: 32,
   sheet: 28,
   ghost: 7,
+  field: 16,
+  digit: 14,
   pill: 999,
 } as const;
 
@@ -74,11 +99,23 @@ export const spacing = {
   bottom: 30,
   /** Scroll content padding so the last item clears the nav pill. */
   navClearance: 140,
+  /** Sign-in screens: content padding from the top / bottom screen edge. */
+  authTop: 60,
+  authBottom: 36,
+} as const;
+
+export const sizes = {
+  button: 56,
+  iconButton: 44,
+  field: 56,
+  digitW: 48,
+  digitH: 60,
 } as const;
 
 export const shadows = {
   navPill: '0 10px 30px rgba(11,11,12,0.25)',
   pinnedHeader: '0 8px 24px rgba(20,40,70,0.14)',
+  focusRing: '0 0 0 4px rgba(11,11,12,0.08)',
 } as const;
 
 /** Motion curves from DESIGN.md §7 (CSS cubic-béziers). */
@@ -115,5 +152,5 @@ export const nav = {
   hideAfterY: 80,
 } as const;
 
-export const theme = { colors, fonts, type, radii, spacing, shadows, easings, durations, nav } as const;
+export const theme = { colors, fonts, type, radii, spacing, sizes, shadows, easings, durations, nav } as const;
 export default theme;
