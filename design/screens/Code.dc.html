@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in — one-time code</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}a:hover{color:#3A3A3D}
+.digit{width:48px;height:60px;box-sizing:border-box;border-radius:14px;border:1px solid #D4D2CC;background:#FFFFFF;text-align:center;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;font-variant-numeric:tabular-nums;padding:0}
+.digit.filled{border-color:#0B0B0C}
+.digit:focus{outline:none;border-color:#0B0B0C;box-shadow:0 0 0 4px rgba(11,11,12,0.08)}
+.btn-dark:hover{background:#26262A}
+.icon-btn:hover{background:#FFFFFF}
+.text-btn{background:none;border:0;padding:0;font:inherit;font-weight:500;color:#0B0B0C;text-decoration:underline;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 60px 24px 36px; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C; display: flex; flex-direction: column; gap: 24px">
+  <a href="Email.dc.html" class="icon-btn" aria-label="Back" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 999px; border: 1px solid #DAD8D2; background: rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+  </a>
+
+  <div style="height: 140px; border-radius: 22px; overflow: hidden; position: relative">
+    <img src="../images/sky-day.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: center 62%; display: block">
+    <span style="position: absolute; left: 14px; bottom: 14px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; color: #0B0B0C">Step 2 of 2</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 34px; line-height: 1.05; letter-spacing: -0.03em">Check your inbox</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4A4E">Enter the 6-digit code we sent to <span style="color: #0B0B0C; font-weight: 500">you@example.com</span></p>
+  </div>
+
+  <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 12px">
+    <legend style="padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: #3A3A3D">Verification code</legend>
+    <div style="display: flex; justify-content: space-between" onPaste="{{ onPaste }}">
+      <sc-for list="{{ digits }}" as="d" hint-placeholder-count="6">
+        <input class="{{ d.cls }}" type="text" inputMode="numeric" maxLength="1" autoComplete="one-time-code" aria-label="Digit {{ d.n }}" value="{{ d.value }}" onChange="{{ d.onChange }}" onKeyDown="{{ d.onKeyDown }}">
+      </sc-for>
+    </div>
+    <sc-if value="{{ counting }}" hint-placeholder-val="{{ true }}">
+      <p style="margin: 4px 0 0; font-size: 13px; color: #67666A">Didn’t get it? Resend in <span style="font-variant-numeric: tabular-nums; color: #0B0B0C; font-weight: 500">{{ timeLeft }}</span></p>
+    </sc-if>
+    <sc-if value="{{ canResend }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 4px 0 0; font-size: 13px; color: #67666A">Didn’t get it? <button class="text-btn" onClick="{{ resend }}">Resend code</button></p>
+    </sc-if>
+  </fieldset>
+
+  <div style="flex-grow: 1"></div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{ complete }}" hint-placeholder-val="{{ false }}">
+      <a href="Home.dc.html" class="btn-dark" style="height: 56px; border-radius: 999px; background: #0B0B0C; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; text-decoration: none">Verify and continue</a>
+    </sc-if>
+    <sc-if value="{{ incomplete }}" hint-placeholder-val="{{ true }}">
+      <button disabled style="height: 56px; border: 0; border-radius: 999px; background: #DEDCD6; color: #6B6A66; font-family: Inter, sans-serif; font-size: 16px; font-weight: 500">Verify and continue</button>
+    </sc-if>
+    <p style="margin: 0; font-size: 13px; color: #67666A; text-align: center">Wrong address? <a href="Email.dc.html" style="font-weight: 500">Change email</a></p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { code: ['', '', '', '', '', ''], seconds: 30 };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state.seconds > 0) this.setState({ seconds: this.state.seconds - 1 });
+    }, 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  setDigit(i, v) {
+    const code = this.state.code.slice();
+    code[i] = v;
+    this.setState({ code: code });
+  }
+  renderVals() {
+    const code = this.state.code;
+    const s = this.state.seconds;
+    const complete = code.every((c) => c !== '');
+    return {
+      digits: code.map((value, i) => ({
+        n: i + 1,
+        value: value,
+        cls: value ? 'digit filled' : 'digit',
+        onChange: (e) => {
+          const v = (e.target.value || '').replace(/\D/g, '').slice(-1);
+          this.setDigit(i, v);
+          if (v && e.target.nextElementSibling) e.target.nextElementSibling.focus();
+        },
+        onKeyDown: (e) => {
+          if (e.key === 'Backspace' && !code[i] && e.target.previousElementSibling) {
+            e.target.previousElementSibling.focus();
+          }
+        }
+      })),
+      onPaste: (e) => {
+        const text = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '').slice(0, 6);
+        if (!text) return;
+        e.preventDefault();
+        const next = ['', '', '', '', '', ''].map((_, i) => text[i] || '');
+        this.setState({ code: next });
+      },
+      complete: complete,
+      incomplete: !complete,
+      counting: s > 0,
+      canResend: s === 0,
+      timeLeft: '0:' + String(s).padStart(2, '0'),
+      resend: () => this.setState({ seconds: 30, code: ['', '', '', '', '', ''] })
+    };
+  }
+}
+</script>
+</body>
+</html>

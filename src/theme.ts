@@ -1,0 +1,119 @@
+/**
+ * Design tokens from design/DESIGN.md §2 and §7.
+ * Every colour, type style, radius, spacing value and motion curve lives here.
+ * Screens must not hard-code hex values.
+ */
+import { Easing } from 'react-native-reanimated';
+
+export const colors = {
+  ink: '#0B0B0C',
+  paper: '#F4F3F0',
+  card: '#FFFFFF',
+  ink2: '#3A3A3D',
+  ink3: '#5E5E62',
+  ink4: '#8A8985',
+  ink5: '#B9B8B4',
+  line: '#EFEDE8',
+  line2: '#E2E0DB',
+  line2Strong: '#DAD8D2',
+  line2Stronger: '#D4D2CC',
+  stone: '#E6E4DF',
+  pressed: '#26262A',
+  white: '#FFFFFF',
+  up: '#2E7D4F',
+  riskLow: '#2F6FB5',
+  riskMid: '#8A8985',
+  riskHigh: '#C2541C',
+  paleSky: '#DCE8F5',
+  paleSkyText: '#1F4F86',
+  skyFallback: '#DCE3EA',
+  skyFallbackNight: '#1B2030',
+  scrim: 'rgba(0,0,0,0.4)',
+} as const;
+
+/** Font family names as registered by @expo-google-fonts in app/_layout. */
+export const fonts = {
+  inter400: 'Inter_400Regular',
+  inter500: 'Inter_500Medium',
+  inter600: 'Inter_600SemiBold',
+  tight500: 'InterTight_500Medium',
+  tight600: 'InterTight_600SemiBold',
+  mono500: 'JetBrainsMono_500Medium',
+} as const;
+
+/** letter-spacing in em → points for a given font size. */
+const em = (value: number, size: number) => value * size;
+
+export const type = {
+  balance: { fontFamily: fonts.tight500, fontSize: 48, letterSpacing: em(-0.045, 48) },
+  screenTitle: { fontFamily: fonts.tight500, fontSize: 40, letterSpacing: em(-0.035, 40), lineHeight: 40 },
+  heading: { fontFamily: fonts.tight500, fontSize: 21, letterSpacing: em(-0.02, 21) },
+  rowTitle: { fontFamily: fonts.inter500, fontSize: 15 },
+  body: { fontFamily: fonts.inter400, fontSize: 14 },
+  bodyStrong: { fontFamily: fonts.inter600, fontSize: 14 },
+  caption: { fontFamily: fonts.inter400, fontSize: 12 },
+  label: { fontFamily: fonts.mono500, fontSize: 11, letterSpacing: em(0.06, 11) },
+  metric: { fontFamily: fonts.mono500, fontSize: 13 },
+  navLabel: { fontFamily: fonts.inter600, fontSize: 14 },
+} as const;
+
+export const radii = {
+  card: 22,
+  skyCard: 26,
+  skyHeader: 32,
+  sheet: 28,
+  ghost: 7,
+  pill: 999,
+} as const;
+
+export const spacing = {
+  screenX: 24,
+  section: 22,
+  sectionTight: 18,
+  /** Distance of every bottom button and the nav pill from the bottom edge. */
+  bottom: 30,
+  /** Scroll content padding so the last item clears the nav pill. */
+  navClearance: 140,
+} as const;
+
+export const shadows = {
+  navPill: '0 10px 30px rgba(11,11,12,0.25)',
+  pinnedHeader: '0 8px 24px rgba(20,40,70,0.14)',
+} as const;
+
+/** Motion curves from DESIGN.md §7 (CSS cubic-béziers). */
+export const easings = {
+  stretch: Easing.bezier(0.3, 1.25, 0.4, 1),
+  bounce: Easing.bezier(0.3, 1.6, 0.5, 1),
+  standard: Easing.bezier(0.2, 0.8, 0.2, 1),
+  /** CSS `ease`, used where the design only says "transition: … .3s". */
+  css: Easing.bezier(0.25, 0.1, 0.25, 1),
+} as const;
+
+export const durations = {
+  stretch: 500,
+  stretchLag: 120,
+  label: 420,
+  labelFade: 250,
+  tabColor: 300,
+  bounce: 450,
+  navHide: 450,
+  fadeUp: 350,
+} as const;
+
+export const nav = {
+  height: 64,
+  padding: 8,
+  gap: 4,
+  tab: 48,
+  icon: 22,
+  iconGap: 8,
+  tabPadInactive: 13,
+  tabPadActive: 16,
+  hideOffset: 120,
+  hideThreshold: 6,
+  hideAfterY: 80,
+} as const;
+
+export const theme = { colors, fonts, type, radii, spacing, shadows, easings, durations, nav } as const;
+export default theme;

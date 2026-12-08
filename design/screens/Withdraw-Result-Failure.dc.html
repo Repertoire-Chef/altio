@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Withdraw — result: failure</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.btn-dark{height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.chip{flex:1;height:40px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.day{flex:1;height:40px;min-width:40px;border-radius:12px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:13px;font-weight:600;color:#0B0B0C;cursor:pointer}
+.day.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.seg{height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#3A3A3D;cursor:pointer}
+.seg.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.key{height:52px;border:0;border-radius:14px;background:none;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.key:hover{background:#ECEAE5}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid #E2E0DB;background:#FFFFFF;text-align:left;color:#0B0B0C;cursor:pointer}
+.opt.active{border:2px solid #0B0B0C;padding:15px}
+.radio{width:22px;height:22px;border-radius:999px;border:2px solid #B9B8B4;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.active .radio{border-color:#0B0B0C}
+.opt.active .radio::after{content:'';width:10px;height:10px;border-radius:999px;background:#0B0B0C}
+.ic{width:40px;height:40px;border-radius:999px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;background:#D4D2CC;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#0B0B0C}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#FFFFFF;transition:left .15s}
+.switch.on::after{left:23px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:#5E5E62}
+.row .v{font-weight:600;text-align:right}
+.slide{position:relative;height:64px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:16px;font-weight:500;text-decoration:none}
+.slide.off{background:#D4D2CC;color:#6B6A66;cursor:not-allowed}
+.knob{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.slide:hover .knob{left:12px}
+.tick{width:24px;height:24px;border-radius:7px;border:2px solid #8A8985;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tick.on{background:#F08A5D;border-color:#F08A5D}
+.drift-l{animation:driftL 11s 2.2s ease-in-out infinite alternate}
+.drift-r{animation:driftR 13s 2.2s ease-in-out infinite alternate}
+@keyframes driftL{from{transform:translateX(0)}to{transform:translateX(-18px)}}
+@keyframes driftR{from{transform:translateX(0)}to{transform:translateX(16px)}}
+.layer{position:absolute;top:-40px;height:540px;width:440px;pointer-events:none}
+.replay{position:absolute;right:16px;top:56px;height:36px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,0.85);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#0B0B0C;cursor:pointer;z-index:3}
+.tick{stroke-dasharray:26}
+@media (prefers-reduced-motion: reduce){.anim *,.anim{animation:none !important}}
+.sky{opacity:1}.s1,.s2,.s3{opacity:0}.st-l,.st-r{opacity:0}.b-ok,.b-fail{transform:scale(0)}
+@keyframes foga{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:.35;filter:blur(5px);transform:scale(1.3)}}
+@keyframes streama{0%{transform:scale(.55);opacity:0}25%{opacity:1}100%{transform:scale(2.9);opacity:0}}
+@keyframes cleara{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:1;filter:none;transform:scale(1)}}
+@keyframes bursta{from{transform:scale(1.2);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@keyframes dulla{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:.7;filter:blur(2px) saturate(.2) brightness(.8);transform:scale(1.2)}}
+@keyframes closeLa{from{opacity:0;transform:translateX(-140px) scale(1.25)}to{opacity:1;transform:none}}
+@keyframes closeRa{from{opacity:0;transform:translateX(140px) scale(1.25)}to{opacity:1;transform:none}}
+@keyframes popa{0%{transform:scale(0)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes drawa{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+@keyframes shakea{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.ph-wait.r-a .sky{animation:foga 1s both}
+.ph-wait.r-a .s1{animation:streama 3s linear infinite}
+.ph-wait.r-a .s2{animation:streama 3s 1s linear infinite}
+.ph-wait.r-a .s3{animation:streama 3s 2s linear infinite}
+.ph-ok.r-a .sky{animation:cleara 1.6s cubic-bezier(.2,.7,.2,1) both}
+.ph-ok.r-a .s1{animation:bursta .9s ease-in both}
+.ph-ok.r-a .s2{animation:bursta 1s .1s ease-in both}
+.ph-ok.r-a .b-ok{animation:popa .6s 1.2s cubic-bezier(.3,1.4,.5,1) both}
+.ph-ok.r-a .tick{animation:drawa .45s 1.6s ease-out both}
+@keyframes reveala{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:1;filter:grayscale(.85) brightness(.86) contrast(.92);transform:scale(1)}}
+@keyframes stormIna{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
+.ph-fail.r-a .sky{animation:reveala 1.6s cubic-bezier(.2,.7,.2,1) both}
+.ph-fail.r-a .st-l,.ph-fail.r-a .st-r{animation:stormIna 1.6s cubic-bezier(.2,.7,.2,1) both}
+.ph-fail.r-a .s1{animation:bursta .9s ease-in both}
+.ph-fail.r-a .s2{animation:bursta 1s .1s ease-in both}
+.ph-fail.r-a .b-fail{animation:popa .6s 1.2s cubic-bezier(.3,1.4,.5,1) both}
+.ph-fail.r-a .b-fail-in{animation:shakea .45s 1.75s ease-in-out both}
+
+.sky{opacity:1}.s1,.s2,.s3{opacity:0}.st-l,.st-r{opacity:0}.b-ok,.b-fail{transform:scale(0)}
+@keyframes fogb{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:.35;filter:blur(5px);transform:scale(1.3)}}
+@keyframes streamb{0%{transform:scale(.55);opacity:0}25%{opacity:1}100%{transform:scale(2.9);opacity:0}}
+@keyframes clearb{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:1;filter:none;transform:scale(1)}}
+@keyframes burstb{from{transform:scale(1.2);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@keyframes dullb{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:.7;filter:blur(2px) saturate(.2) brightness(.8);transform:scale(1.2)}}
+@keyframes closeLb{from{opacity:0;transform:translateX(-140px) scale(1.25)}to{opacity:1;transform:none}}
+@keyframes closeRb{from{opacity:0;transform:translateX(140px) scale(1.25)}to{opacity:1;transform:none}}
+@keyframes popb{0%{transform:scale(0)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes drawb{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+@keyframes shakeb{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.ph-wait.r-b .sky{animation:fogb 1s both}
+.ph-wait.r-b .s1{animation:streamb 3s linear infinite}
+.ph-wait.r-b .s2{animation:streamb 3s 1s linear infinite}
+.ph-wait.r-b .s3{animation:streamb 3s 2s linear infinite}
+.ph-ok.r-b .sky{animation:clearb 1.6s cubic-bezier(.2,.7,.2,1) both}
+.ph-ok.r-b .s1{animation:burstb .9s ease-in both}
+.ph-ok.r-b .s2{animation:burstb 1s .1s ease-in both}
+.ph-ok.r-b .b-ok{animation:popb .6s 1.2s cubic-bezier(.3,1.4,.5,1) both}
+.ph-ok.r-b .tick{animation:drawb .45s 1.6s ease-out both}
+@keyframes revealb{from{opacity:.35;filter:blur(5px);transform:scale(1.3)}to{opacity:1;filter:grayscale(.85) brightness(.86) contrast(.92);transform:scale(1)}}
+@keyframes stormInb{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
+.ph-fail.r-b .sky{animation:revealb 1.6s cubic-bezier(.2,.7,.2,1) both}
+.ph-fail.r-b .st-l,.ph-fail.r-b .st-r{animation:stormInb 1.6s cubic-bezier(.2,.7,.2,1) both}
+.ph-fail.r-b .s1{animation:burstb .9s ease-in both}
+.ph-fail.r-b .s2{animation:burstb 1s .1s ease-in both}
+.ph-fail.r-b .b-fail{animation:popb .6s 1.2s cubic-bezier(.3,1.4,.5,1) both}
+.ph-fail.r-b .b-fail-in{animation:shakeb .45s 1.75s ease-in-out both}
+
+@keyframes riseT{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.t1{animation:riseT .6s .2s ease-out both}.t2{animation:riseT .6s .35s ease-out both}.t3{animation:riseT .6s .5s ease-out both}
+.ph-ok .t1,.ph-fail .t1{animation-delay:1.5s}.ph-ok .t2,.ph-fail .t2{animation-delay:1.65s}.ph-ok .t3,.ph-fail .t3{animation-delay:1.8s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{width:18px;height:18px;border-radius:999px;border:2px solid #D4D2CC;border-top-color:#0B0B0C;animation:spin .9s linear infinite;box-sizing:border-box}
+.done-dot{width:18px;height:18px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;justify-content:center}
+.step{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:14px}
+.step + .step{border-top:1px solid #EFEDE8}
+.chip-dbg{position:absolute;right:16px;top:56px;z-index:6;display:flex;gap:6px}
+.chip-dbg span{height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,0.85);display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:#0B0B0C;font-variant-numeric:tabular-nums}
+.chip-dbg .replay{position:static}
+@keyframes slideIn{from{opacity:0;max-height:0;margin-bottom:0;transform:translateY(10px)}to{opacity:1;max-height:56px;margin-bottom:10px;transform:none}}
+.pbtn{overflow:hidden;margin-bottom:10px;animation:slideIn .55s 1.7s cubic-bezier(.2,.7,.2,1) both}
+.home{transition:background .4s,color .4s,border-color .4s}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="{{ run }}" style="height: 844px; display: flex; flex-direction: column">
+    <div style="position: relative; height: 430px; flex-shrink: 0; overflow: hidden; border-radius: 0 0 36px 36px; background: #DCE3EA">
+      <img class="sky" src="../images/sky-day.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%">
+      <img class="s1" src="../images/cloud-left.png" alt="" style="z-index: 1; position: absolute; left: -120px; top: -20px; width: 630px; height: 480px">
+      <img class="s2" src="../images/cloud-right.png" alt="" style="z-index: 1; position: absolute; left: -120px; top: 0; width: 630px; height: 460px">
+      <img class="s3" src="../images/cloud-left.png" alt="" style="z-index: 1; position: absolute; left: -100px; top: -40px; width: 600px; height: 500px">
+      <img class="st-l" src="../images/storm-left.png" alt="" style="position: absolute; display: none">
+      <img class="st-r" src="../images/storm-right.png" alt="" style="position: absolute; display: none">
+      <div class="failwrap" style="position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; z-index: 4"><span style="position: relative; width: 76px; height: 76px"><span class="b-ok" style="position: absolute; inset: 0; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(20,50,90,0.25)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span class="b-fail" style="position: absolute; inset: 0"><span class="b-fail-in" style="width: 76px; height: 76px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(20,20,30,0.3)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F08A5D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"></path></svg></span></span></span></div>
+    </div>
+    <div style="flex-grow: 1; box-sizing: border-box; padding: 28px 24px 30px; display: flex; flex-direction: column">
+      <sc-if value="{{ isWait }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <h1 class="t1" style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 36px; letter-spacing: -0.035em; line-height: 1">Sending your money…</h1>
+            <p class="t2" style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4A4E">$100.00 as USDC to 7Hc9…k2Qp on Solana.</p>
+          </div>
+          <div class="t3" style="background: #FFFFFF; border-radius: 20px; padding: 4px 16px">
+            <div class="step"><sc-if value="{{ balanceDone }}" hint-placeholder-val="{{ true }}"><span class="done-dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if><sc-if value="{{ balancePending }}" hint-placeholder-val="{{ false }}"><span class="spin"></span></sc-if><span>Checking your balance</span></div>
+            <div class="step"><span class="spin"></span><span>Sending on Solana</span></div>
+          </div>
+          <sc-if value="{{ slow }}" hint-placeholder-val="{{ false }}">
+            <p class="t2" style="margin: 0; font-size: 13px; line-height: 1.5; color: #3A3A3D">This is taking longer than usual. You can leave this screen. We’ll send you a notification when it’s done.</p>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isOk }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+        <h1 class="t1" style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.035em; line-height: 1">Money sent.</h1>
+        <p class="t2" style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4A4E">100.00 USDC is on its way to 7Hc9…k2Qp. It usually lands in under a minute.</p>
+      </div>
+      <div class="t3" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; gap: 12px; align-items: center">
+        <span style="width: 40px; height: 40px; border-radius: 999px; background: #F4F3F0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span>
+        <span style="font-size: 13px; line-height: 1.45; color: #3A3A3D">You have $220.00 cash left for your SIPs.</span>
+      </div>
+      <a class="t3" href="https://orbmarkets.io/tx/VxcwrWVZweDCtZXhgsC7VLA6btymh3fSVipgiBg1va543DyGf2rWMVevDaFhKY1j6WiJTcv6nHMqFZK25dr7S7wK/history?cluster=mainnet-beta" target="_blank" rel="noopener" style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; gap: 12px; align-items: center; text-decoration: none; color: #0B0B0C">
+        <span style="width: 40px; height: 40px; border-radius: 999px; background: #F4F3F0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">View transaction</span><span style="font-size: 12px; color: #5E5E62">On Orb, the Solana explorer</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg>
+      </a>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isFail }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <h1 class="t1" style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 36px; letter-spacing: -0.035em; line-height: 1.02">We couldn’t send<br>your money.</h1>
+            <p class="t2" style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4A4E">Something went wrong while sending. Please try again.</p>
+          </div>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column">
+        <sc-if value="{{ isFail }}" hint-placeholder-val="{{ false }}"><a href="Withdraw-Review.dc.html" class="btn-dark pbtn">Try again</a></sc-if>
+        <a href="Home.dc.html" class="{{ homeCls }}">Back to Home</a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"waitSeconds":{"editor":"int","default":7,"min":1,"max":60,"unit":"s"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { n: 0, phase: 'wait', el: 0 };
+  }
+  componentDidMount() { this.start(); }
+  componentWillUnmount() { this.stop(); }
+  secs() { return Math.max(1, this.props.waitSeconds ?? 7); }
+  stop() { clearInterval(this.iv); clearTimeout(this.to); clearTimeout(this.again); }
+  start() {
+    this.stop();
+    this.iv = setInterval(() => { if (this.state.phase === 'wait') this.setState({ el: this.state.el + 1 }); }, 1000);
+    this.to = setTimeout(() => {
+      this.setState({ phase: 'fail' });
+    }, this.secs() * 1000);
+  }
+  renderVals() {
+    const s = this.state;
+    const left = Math.max(0, this.secs() - s.el);
+    return {
+      run: 'anim ph-' + s.phase + ' r-' + (s.n % 2 ? 'b' : 'a'),
+      homeCls: s.phase === 'ok' ? 'btn-dark home' : 'btn-line home',
+      isWait: s.phase === 'wait', isOk: s.phase === 'ok', isFail: s.phase === 'fail',
+      balanceDone: s.el >= 2, balancePending: s.el < 2,
+      slow: s.el >= 10,
+      chip: s.phase === 'wait' ? 'Result in ' + left + 's' : (s.phase === 'ok' ? 'Success' : 'Failed'),
+      replay: () => { this.setState({ n: s.n + 1, phase: 'wait', el: 0 }); this.start(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

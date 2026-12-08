@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · new user</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.06em;color:#3A3A3D}
+.h2{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-weight:500;font-size:21px;letter-spacing:-0.02em}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex-shrink:0}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none;flex-shrink:0}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.card{background:#FFFFFF;border-radius:22px}
+.btn-dark{flex:1;height:48px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{flex:1;height:48px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-line:hover{border-color:#0B0B0C}
+.btn-sm{height:36px;padding:0 14px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;flex-shrink:0}
+.btn-sm.light{background:#FFFFFF;color:#0B0B0C;border:1px solid #CFCDC7}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;text-decoration:none;color:#0B0B0C}
+.row:last-child{border-bottom:0}
+a.row:hover .rname{text-decoration:underline}
+.rname{font-size:15px;font-weight:600}
+.sub{font-size:12px;color:#5E5E62}
+.up{color:#2E7D4F}
+.warn{border-radius:20px;background:#0B0B0C;color:#F4F3F0;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.warn .sub{color:#B9B8B4}
+.notice{border-radius:20px;background:#FFFFFF;padding:14px 16px;display:flex;gap:12px;align-items:center;text-decoration:none;color:#0B0B0C;border:1px solid #E6E4DF}
+.notice:hover{border-color:#0B0B0C}
+.day{flex:1;height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:500;color:#5E5E62;background:#FFFFFF}
+.day b{font-family:'Inter Tight',Inter,sans-serif;font-size:16px;font-weight:500;color:#0B0B0C}
+.day.today{background:#0B0B0C;color:#B9B8B4}
+.day.today b{color:#FFFFFF}
+.pip{width:6px;height:6px;border-radius:999px;background:#0B0B0C}
+.pip.short{background:#C2541C}
+.pip.none{background:transparent}
+.day.today .pip{background:#FFFFFF}
+.scard{position:relative;width:248px;height:300px;flex-shrink:0;border-radius:26px;overflow:hidden;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;scroll-snap-align:start}
+.scard:hover{outline:2px solid #0B0B0C;outline-offset:2px}
+.tag{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.85);font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:#0B0B0C}
+.step{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #EFEDE8}
+.step:last-child{border-bottom:0}
+.num{width:28px;height:28px;border-radius:999px;border:1px solid #0B0B0C;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;flex-shrink:0}
+.num.on{background:#0B0B0C;color:#FFFFFF}
+.num.off{border-color:#CFCDC7;color:#8A8985}
+.col{position:relative;height:132px;border-radius:22px;overflow:hidden;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;flex-shrink:0}
+.col:hover{outline:2px solid #0B0B0C;outline-offset:2px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#E6E4DF}
+.seg .tb{flex:1;height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#4A4A4E;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg .tb.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.cnt{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.seg .tb:not(.active) .cnt{background:#CFCDC7;color:#0B0B0C}
+.ul{display:flex;gap:22px;border-bottom:1px solid #DAD8D2}
+.ul .tb{height:46px;border:0;background:none;padding:0;font-size:15px;font-weight:500;color:#8A8985;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.ul .tb:hover{color:#0B0B0C}
+.ul .tb.active{color:#0B0B0C;font-weight:600;border-bottom-color:#0B0B0C}
+.ul .tb:not(.active) .cnt{background:#CFCDC7;color:#0B0B0C}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:13px;font-weight:500;color:#0B0B0C;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.chip.on{background:#0B0B0C;color:#FFFFFF;border-color:#0B0B0C}
+.qa{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#0B0B0C;text-decoration:none;min-width:0}
+.qa:hover > span:first-child{outline:2px solid #0B0B0C;outline-offset:2px}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 0 0 130px; display: flex; flex-direction: column; gap: 22px">
+    <div style="position: relative; height: 330px; flex-shrink: 0; overflow: hidden; border-radius: 0 0 32px 32px; color: #0B0B0C">
+      <img class="bg" src="../images/sky-day.jpg" alt="" style="object-position: center 25%">
+      <div style="position: relative; height: 100%; box-sizing: border-box; padding: 56px 24px 64px; display: flex; flex-direction: column; justify-content: space-between">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; opacity: 0.8">Welcome</span><span style="font-family: 'Inter Tight', Inter, sans-serif; font-size: 20px; font-weight: 500; letter-spacing: -0.02em">Arjun</span></span>
+          <span style="display: flex; gap: 8px">
+            <button aria-label="Alerts" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></button>
+            <button aria-label="Profile" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5"></path></svg></button>
+          </span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 36px; letter-spacing: -0.035em; line-height: 1.05">Start small.<br>Let it grow.</span>
+          <span style="font-size: 14px; max-width: 280px; line-height: 1.45">Put a few dollars into real-world assets every week or month.</span>
+        </div>
+      </div>
+    </div>
+    <div style="padding: 0 24px; margin-top: -60px; position: relative; display: flex; flex-direction: column; gap: 22px">
+      <div class="card" style="padding: 6px 16px 16px; box-shadow: 0 8px 24px rgba(11,11,12,0.08)">
+        <div class="step">
+          <span class="num on">1</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Add money</span><span class="sub" style="line-height: 1.45">Your SIPs are paid from this cash. Start with as little as $10.</span></span>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Pick a fund</span><span class="sub" style="line-height: 1.45">Tokenized ETFs, real-world income or RWA loops.</span></span>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Start your SIP</span><span class="sub" style="line-height: 1.45">Choose an amount and a day. Pause or stop any time.</span></span>
+        </div>
+        <a href="Add-Money.dc.html" class="btn-dark" style="width: 100%; margin-top: 6px; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add money</a>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Where to start</h2><a href="Funds.dc.html" style="font-size: 13px; font-weight: 500">All funds</a></div>
+        <a href="Collection-ETFs.dc.html" class="col" style="color: #0B0B0C">
+          <img class="bg" src="../images/sky-aura.jpg" alt="" style="object-position: center 40%">
+          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag"><span class="dot mid"></span>Medium risk</span></span>
+          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Tokenized ETFs</span><span style="font-size: 12px; font-weight: 500">5 funds →</span></span>
+        </a>
+        <a href="Collection-Income.dc.html" class="col" style="color: #0B0B0C">
+          <img class="bg" src="../images/sky-day.jpg" alt="" style="object-position: center 60%">
+          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag"><span class="dot mid"></span>Medium risk</span></span>
+          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Real-world income</span><span style="font-size: 12px; font-weight: 500">4 vaults →</span></span>
+        </a>
+        <a href="Collection-Loops.dc.html" class="col" style="color: #FFFFFF">
+          <img class="bg" src="../images/sky-night.jpg" alt="" style="object-position: center 80%">
+          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag" style="background: rgba(0,0,0,0.35); color: #FFFFFF"><span class="dot high"></span>Higher risk</span></span>
+          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">RWA loops</span><span style="font-size: 12px; font-weight: 500">4 strategies →</span></span>
+        </a>
+      </section>
+    </div>
+  </div>
+  <nav aria-label="Main" class="pill" style="{{ navStyle }}">
+      <button class="tab active" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg><span>Home</span></button>
+      <button class="tab" aria-label="Explore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></button>
+      <button class="tab" aria-label="Trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"></path></svg></button>
+      <a href="Funds.dc.html" class="tab" aria-label="Funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg></a>
+      <button class="tab" aria-label="Portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"></path></svg></button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'sips' };
+  }
+  renderVals() {
+    const v = this.renderValsNav() || {};
+    const base = v.onScroll;
+    v.navStyle = "position: absolute; left: 50%; bottom: 30px; height: 64px; box-sizing: border-box; padding: 8px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; gap: 4px; box-shadow: 0 10px 30px rgba(11,11,12,0.25); z-index: 5" + '; transform: translate(-50%, ' + ((this.state || {}).navHidden ? '120px' : '0') + '); transition: transform .45s cubic-bezier(.2,.8,.2,1)';
+    v.onScroll = (e) => {
+      if (base) base(e);
+      const ny = e && e.target ? e.target.scrollTop : 0;
+      const last = (this.state || {}).navY || 0;
+      const dy = ny - last;
+      if (Math.abs(dy) < 6) return;
+      const hidden = dy > 0 && ny > 80;
+      this.setState({ navY: ny, navHidden: hidden });
+    };
+    return v;
+  }
+  renderValsNav() {
+    const tab = this.state.tab;
+    const tabs = ['sips', 'up', 'act', 'you'];
+    const tabCls = {}, pick = {};
+    tabs.forEach((k) => { tabCls[k] = k === tab ? 'tb active' : 'tb'; pick[k] = () => this.setState({ tab: k }); });
+    const low = (this.props.cash ?? 'Low') === 'Low';
+    const alert = (this.props.loopAlert ?? 'Show') === 'Show';
+    const invested = 2436.40;
+    const cash = low ? 50 : 320;
+    const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return {
+      tabCls: tabCls, pick: pick, isSips: tab === 'sips', isUp: tab === 'up', isAct: tab === 'act', isYou: tab === 'you',
+      low: low, enough: !low, alert: alert, allGood: !low && !alert,
+      total: fmt(invested + cash),
+      cash: fmt(cash),
+      cashShort: low ? 'Covers Fri · short $25 for Mon' : 'Covers the next 2 weeks',
+      weekNote: low ? 'You have $50 in cash. Add $25 so Monday’s payment goes through.' : 'You have $320 in cash, enough for the next 2 weeks.',
+      monState: low ? 'Short $25' : 'Covered',
+      monPip: low ? 'pip short' : 'pip',
+      monColor: low ? 'color: #C2541C' : 'color: #2E7D4F'
+    };
+  }
+}
+</script>
+</body>
+</html>

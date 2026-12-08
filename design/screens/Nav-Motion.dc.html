@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nav motion · stretch + hide on scroll</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pill{position:absolute;left:50%;bottom:30px;height:64px;box-sizing:border-box;padding:8px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;gap:4px;box-shadow:0 10px 30px rgba(11,11,12,0.25);z-index:5;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.ind{position:absolute;top:8px;height:48px;border-radius:999px;background:#F4F3F0;z-index:0}
+.tab{position:relative;z-index:1;border:0;background:none;height:48px;min-width:48px;box-sizing:border-box;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;transition:color .3s,padding .42s cubic-bezier(.3,1.25,.4,1)}
+.tab:hover{color:#FFFFFF}
+.tab.active{color:#0B0B0C;padding:0 16px}
+.tab.active:hover{color:#0B0B0C}
+.lbl{display:inline-block;overflow:hidden;white-space:nowrap;text-align:left;transition:max-width .42s cubic-bezier(.3,1.25,.4,1),margin-left .42s cubic-bezier(.3,1.25,.4,1),opacity .25s}
+.tab.pop.active{background:#F4F3F0}
+.bounce-a{animation:bA .45s cubic-bezier(.3,1.6,.5,1)}
+.bounce-b{animation:bB .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bA{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes bB{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.tab.pop{transition:color .2s,padding .42s cubic-bezier(.3,1.25,.4,1),background .2s}
+.popin-a{animation:pA .35s cubic-bezier(.3,1.4,.5,1)}
+.popin-b{animation:pB .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pA{0%{transform:scale(.85)}100%{transform:scale(1)}}
+@keyframes pB{0%{transform:scale(.85)}100%{transform:scale(1)}}
+.screen{animation:fadeup .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:#FFFFFF;border-radius:22px}
+.ghost{height:14px;border-radius:7px;background:#E6E4DF}
+@media (prefers-reduced-motion: reduce){.pill,.tab,.lbl,.ind{transition:none!important}.bounce-a,.bounce-b,.popin-a,.popin-b,.screen{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 0 0 140px">
+    <div class="{{ screenCls }}" style="display: flex; flex-direction: column; gap: 18px">
+      <div style="position: relative; height: 280px; overflow: hidden; border-radius: 0 0 32px 32px; background: #DCE3EA">
+        <img src="../images/sky-day.jpg" alt="" style="{{ im0 }}"><img src="../images/sky-field.jpg" alt="" style="{{ im1 }}"><img src="../images/sky-dusk.jpg" alt="" style="{{ im2 }}"><img src="../images/sky-aura.jpg" alt="" style="{{ im3 }}"><img src="../images/sky-night.jpg" alt="" style="{{ im4 }}">
+        <div style="position: relative; height: 100%; box-sizing: border-box; padding: 60px 24px 26px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; color: {{ fg }}">
+          <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.035em; line-height: 1">{{ name }}</span>
+          <span style="font-size: 14px">{{ sub }}</span>
+        </div>
+      </div>
+      <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 14px">
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 40%"></span><span class="ghost" style="width: 80%"></span><span class="ghost" style="width: 65%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 55%"></span><span class="ghost" style="width: 90%"></span><span class="ghost" style="width: 70%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 35%"></span><span class="ghost" style="width: 85%"></span><span class="ghost" style="width: 60%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 50%"></span><span class="ghost" style="width: 75%"></span><span class="ghost" style="width: 66%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 50%"></span><span class="ghost" style="width: 75%"></span><span class="ghost" style="width: 66%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 50%"></span><span class="ghost" style="width: 75%"></span><span class="ghost" style="width: 66%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 50%"></span><span class="ghost" style="width: 75%"></span><span class="ghost" style="width: 66%"></span></div>
+        <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><span class="ghost" style="width: 50%"></span><span class="ghost" style="width: 75%"></span><span class="ghost" style="width: 66%"></span></div>
+        <p style="margin: 0; text-align: center; font-size: 12px; color: #8A8985">{{ hint }}</p>
+      </div>
+    </div>
+  </div>
+  <nav aria-label="Main" class="pill" style="{{ pillStyle }}">
+    <span class="ind" style="{{ indStyle }}"></span>
+      <button class="{{ t0.cls }}" aria-label="{{ t0.name }}" onClick="{{ t0.go }}"><svg class="{{ t0.icls }}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg><span class="lbl" style="{{ t0.lstyle }}">{{ t0.name }}</span></button>
+      <button class="{{ t1.cls }}" aria-label="{{ t1.name }}" onClick="{{ t1.go }}"><svg class="{{ t1.icls }}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg><span class="lbl" style="{{ t1.lstyle }}">{{ t1.name }}</span></button>
+      <button class="{{ t2.cls }}" aria-label="{{ t2.name }}" onClick="{{ t2.go }}"><svg class="{{ t2.icls }}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"></path></svg><span class="lbl" style="{{ t2.lstyle }}">{{ t2.name }}</span></button>
+      <button class="{{ t3.cls }}" aria-label="{{ t3.name }}" onClick="{{ t3.go }}"><svg class="{{ t3.icls }}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span class="lbl" style="{{ t3.lstyle }}">{{ t3.name }}</span></button>
+      <button class="{{ t4.cls }}" aria-label="{{ t4.name }}" onClick="{{ t4.go }}"><svg class="{{ t4.icls }}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"></path></svg><span class="lbl" style="{{ t4.lstyle }}">{{ t4.name }}</span></button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"motion":{"editor":"enum","options":["Slide","Stretch","Pop"],"default":"Stretch"},"hideOnScroll":{"editor":"enum","options":["Off","On"],"default":"On"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 0, prev: 0, n: 0, y: 0, hidden: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const motion = this.props.motion ?? 'Slide';
+    const hide = (this.props.hideOnScroll ?? 'Off') === 'On';
+    const names = ['Home', 'Explore', 'Trade', 'Funds', 'Portfolio'];
+    const lw = [42, 54, 40, 40, 66];          // label widths (14px semibold)
+    const subs = ['Your money at a glance', 'Coming later', 'Coming later', 'Find a fund, or check on your SIPs', 'Coming later'];
+    // tab geometry: inactive 48px, active 16+22+8+label+16; gaps 4; pill padding 8
+    const w = (i) => (i === s.tab ? 16 + 22 + 8 + lw[i] + 16 : 48);
+    let left = 8;
+    for (let i = 0; i < s.tab; i++) left += w(i) + 4;
+    const width = w(s.tab);
+    const ease = 'cubic-bezier(.3,1.25,.4,1)';
+    let ind;
+    if (motion === 'Pop') {
+      ind = 'display: none';
+    } else if (motion === 'Stretch') {
+      const right = s.tab > s.prev;
+      // leading edge leaves first, trailing edge catches up
+      const dl = right ? '.12s' : '0s', dr = right ? '0s' : '.12s';
+      let total = 8; for (let i = 0; i < 5; i++) total += w(i) + (i < 4 ? 4 : 0); total += 8;
+      const r = total - left - width;
+      ind = 'left: ' + left + 'px; right: ' + r + 'px; transition: left .5s ' + ease + ' ' + dl + ', right .5s ' + ease + ' ' + dr;
+    } else {
+      ind = 'left: ' + left + 'px; width: ' + width + 'px; transition: left .42s ' + ease + ', width .42s ' + ease;
+    }
+    const v = {
+      name: names[s.tab], sub: subs[s.tab], fg: s.tab === 4 ? '#FFFFFF' : '#0B0B0C',
+      screenCls: 'screen s' + (s.n % 2),
+      hint: hide ? 'Scroll down: the bar slides away. Scroll up: it comes back.' : 'Tap the tabs below.',
+      indStyle: ind,
+      pillStyle: 'transform: translate(-50%, ' + (s.hidden ? '120px' : '0') + ')',
+      onScroll: (e) => {
+        const ny = e && e.target ? e.target.scrollTop : 0;
+        if (!hide) return;
+        const dy = ny - s.y;
+        if (Math.abs(dy) < 6) return;
+        this.setState({ y: ny, hidden: dy > 0 && ny > 80 });
+      }
+    };
+    for (let k = 0; k < 5; k++) v['im' + k] = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: opacity .35s; opacity: ' + (k === s.tab ? 1 : 0);
+    names.forEach((nm, i) => {
+      const on = i === s.tab;
+      const pop = motion === 'Pop';
+      v['t' + i] = {
+        name: nm,
+        cls: 'tab' + (on ? ' active' : '') + (pop ? ' pop' : '') + (pop && on ? (s.n % 2 ? ' popin-a' : ' popin-b') : ''),
+        icls: on && s.n > 0 ? (s.n % 2 ? 'bounce-a' : 'bounce-b') : '',
+        lstyle: 'max-width: ' + (on ? lw[i] : 0) + 'px; width: ' + lw[i] + 'px; margin-left: ' + (on ? 8 : 0) + 'px; opacity: ' + (on ? 1 : 0),
+        go: () => { if (i !== s.tab) this.setState({ prev: s.tab, tab: i, n: s.n + 1, hidden: false }); }
+      };
+    });
+    return v;
+  }
+}
+</script>
+</body>
+</html>

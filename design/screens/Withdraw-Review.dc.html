@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Withdraw — review</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.btn-dark{height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.chip{flex:1;height:40px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.day{flex:1;height:40px;min-width:40px;border-radius:12px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:13px;font-weight:600;color:#0B0B0C;cursor:pointer}
+.day.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.seg{height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#3A3A3D;cursor:pointer}
+.seg.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.key{height:52px;border:0;border-radius:14px;background:none;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.key:hover{background:#ECEAE5}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid #E2E0DB;background:#FFFFFF;text-align:left;color:#0B0B0C;cursor:pointer}
+.opt.active{border:2px solid #0B0B0C;padding:15px}
+.radio{width:22px;height:22px;border-radius:999px;border:2px solid #B9B8B4;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.active .radio{border-color:#0B0B0C}
+.opt.active .radio::after{content:'';width:10px;height:10px;border-radius:999px;background:#0B0B0C}
+.ic{width:40px;height:40px;border-radius:999px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;background:#D4D2CC;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#0B0B0C}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#FFFFFF;transition:left .15s}
+.switch.on::after{left:23px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:#5E5E62}
+.row .v{font-weight:600;text-align:right}
+.slide{position:relative;height:64px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:16px;font-weight:500;text-decoration:none}
+.slide.off{background:#D4D2CC;color:#6B6A66;cursor:not-allowed}
+.knob{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.slide:hover .knob{left:12px}
+.tick{width:24px;height:24px;border-radius:7px;border:2px solid #8A8985;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tick.on{background:#F08A5D;border-color:#F08A5D}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 56px 24px 120px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 14px; flex-shrink: 0">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Withdraw-Amount-Pasted.dc.html" class="icon-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E0DB"><span style="width: 28px; height: 28px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></span><span style="font-size: 13px; font-weight: 600">Withdraw</span></span>
+      <span style="width: 44px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5E62">2/2</span>
+    </div>
+    <div aria-label="Step 2 of 2" style="display: flex; gap: 6px"><span style="flex: 1; height: 4px; border-radius: 999px; background: #0B0B0C"></span><span style="flex: 1; height: 4px; border-radius: 999px; background: #0B0B0C"></span></div>
+    </div>
+    <h1 style="margin: 6px 0 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em">Review withdrawal</h1>
+    <div style="background: #FFFFFF; border-radius: 22px; padding: 20px 18px 8px">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid #EFEDE8">
+        <span style="font-size: 13px; color: #5E5E62">You’re withdrawing</span>
+        <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.035em; line-height: 1">$100.00</span>
+      </div>
+        <div class="row"><span class="k">You receive</span><span class="v">100.00 USDC<br><span style="font-weight: 400; color: #5E5E62; font-size: 12px">on Solana</span></span></div>
+        <div class="row"><span class="k">To</span><span class="v" style="font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 13px">7Hc9…k2Qp</span></div>
+        <div class="row"><span class="k">From</span><span class="v">Your cash<br><span style="font-weight: 400; color: #5E5E62; font-size: 12px">$220.00 left after this</span></span></div>
+        <div class="row"><span class="k">Fee</span><span class="v">$[fee]</span></div>
+        <div class="row"><span class="k">Arrives</span><span class="v">Usually under a minute</span></div>
+    </div>
+    <div style="display: flex; gap: 10px; padding: 0 4px">
+      <span style="flex-shrink: 0; display: flex; padding-top: 1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5E62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg></span>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5E5E62">Check that this is a Solana address that accepts USDC. Withdrawals can’t be reversed.</p>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 24px 30px; background: #F4F3F0">
+    <a href="Withdraw-Result-Success.dc.html" class="slide" aria-label="Slide to withdraw">
+      <span class="knob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+      Slide to withdraw
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ack: false };
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      on: s.ack, off: !s.ack, ackd: s.ack ? 'true' : 'false',
+      tickCls: s.ack ? 'tick on' : 'tick',
+      toggle: () => this.setState({ ack: !s.ack })
+    };
+  }
+}
+</script>
+</body>
+</html>

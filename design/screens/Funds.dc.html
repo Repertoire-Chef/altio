@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Funds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.col{position:relative;height:216px;flex-shrink:0;border-radius:26px;overflow:hidden;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
+.col:hover{outline:2px solid #0B0B0C;outline-offset:2px}
+.h2{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-weight:500;font-size:21px;letter-spacing:-0.02em}
+.sub{font-size:12px;color:#5E5E62}
+.up{color:#2E7D4F}
+.hs{flex-shrink:0;display:flex;gap:10px;overflow-x:auto;margin:0 -24px;padding:2px 24px 4px;scroll-snap-type:x mandatory;scroll-padding:0 24px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.mini{width:196px;flex-shrink:0;box-sizing:border-box;padding:14px;border-radius:20px;background:#FFFFFF;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:#0B0B0C;scroll-snap-align:start;border:1px solid transparent}
+.mini:hover{border-color:#0B0B0C}
+.mono.s32{width:32px;height:32px;font-size:13px}
+.mono.s32.small{font-size:9px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#E6E4DF}
+.seg .tb{flex:1;height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#4A4A4E;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg .tb.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.cnt{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.seg .tb:not(.active) .cnt{background:#CFCDC7;color:#0B0B0C}
+.pos{flex-shrink:0;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:22px;background:#FFFFFF;text-decoration:none;color:#0B0B0C;border:1px solid transparent}
+.pos:hover{border-color:#0B0B0C}
+.kv{display:flex;flex-direction:column;gap:3px;flex:1}
+.kv .k{font-size:11px;color:#5E5E62}
+.kv .v{font-family:'JetBrains Mono',monospace;font-size:13px}
+.addrow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:22px;border:1px dashed #CFCDC7;background:none;text-decoration:none;color:#0B0B0C;font-size:15px;font-weight:600;cursor:pointer;width:100%;font-family:Inter,system-ui,sans-serif}
+.addrow:hover{border-color:#0B0B0C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 60px 24px 130px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 34px; letter-spacing: -0.03em; line-height: 1">Funds</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #4A4A4E">Find a fund, or check on your SIPs.</p>
+      </div>
+      <button class="icon-btn" aria-label="Search funds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+    </div>
+    <div class="seg" role="tablist" aria-label="Funds view" style="margin-top: 6px">
+      <button role="tab" class="{{ clsExplore }}" onClick="{{ toExplore }}">Explore</button>
+      <button role="tab" class="{{ clsSips }}" onClick="{{ toSips }}">Your SIPs <span class="cnt">3</span></button>
+    </div>
+    <sc-if value="{{ isExplore }}" hint-placeholder-val="{{ true }}">
+    <a href="Collection-ETFs.dc.html" class="col" style="color: #0B0B0C">
+      <img src="../images/sky-aura.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%">
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">01</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mid"></span>Medium risk</span></span>
+      <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">Tokenized ETFs</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">S&P 500, Nasdaq-100, total US market, gold and T-bills. Each token is backed by a real share.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">5 funds →</span>
+      </span>
+    </a>
+    <a href="Collection-Income.dc.html" class="col" style="color: #0B0B0C">
+      <img src="../images/sky-day.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%">
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">02</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mid"></span>Medium risk</span></span>
+      <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">Real-world income</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">Lend dollars against reinsurance, commodity loans and private credit.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">4 vaults →</span>
+      </span>
+    </a>
+    <a href="Collection-Loops.dc.html" class="col" style="color: #FFFFFF">
+      <img src="../images/sky-night.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 80%">
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">03</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,0.35); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot high"></span>Higher risk</span></span>
+      <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">RWA loops</span><span style="font-size: 13px; line-height: 1.4; color: #C9C9D0; max-width: 230px">Borrow dollars against RWA tokens to boost yield. For experienced investors.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">4 strategies →</span>
+      </span>
+    </a>
+    </sc-if>
+    <sc-if value="{{ isSips }}" hint-placeholder-val="{{ false }}">
+      <div style="position: relative; flex-shrink: 0; border-radius: 22px; overflow: hidden; padding: 18px; display: flex; flex-direction: column; gap: 14px; color: #0B0B0C">
+        <img src="../images/sky-day.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%">
+        <span style="position: relative; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">In your SIPs</span><span style="font-family: 'Inter Tight', Inter, sans-serif; font-size: 34px; font-weight: 500; letter-spacing: -0.035em; line-height: 1">$2,436.40</span><span style="font-size: 13px">You put in $2,350 · <strong>+$86.40 earned</strong></span></span>
+        <span style="position: relative; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,0.88); font-size: 13px"><span>Next: <strong>$25 into ONyc Loop</strong></span><span style="color: #5E5E62">Fri, 11 Dec</span></span>
+      </div>
+      <a href="Fund-Vault-SIP.dc.html" class="pos">
+        <span style="display: flex; align-items: center; gap: 12px"><span class="mono" aria-hidden="true">K</span><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">RWA Vault</span><span class="sub">$50 every Monday</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+        <span style="display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid #EFEDE8">
+          <span class="kv"><span class="k">Value</span><span class="v">$1,184.20</span></span>
+          <span class="kv"><span class="k">Earned</span><span class="v up">+$34.20</span></span>
+          <span class="kv"><span class="k">Next payment</span><span class="v" style="font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500">Mon, 14 Dec</span></span>
+        </span>
+      </a>
+      <a href="Fund-Etf-SIP.dc.html" class="pos">
+        <span style="display: flex; align-items: center; gap: 12px"><span class="mono small" aria-hidden="true">ETF</span><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">S&amp;P 500 ETF</span><span class="sub">$200 on the 20th</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+        <span style="display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid #EFEDE8">
+          <span class="kv"><span class="k">Value</span><span class="v">$836.40</span></span>
+          <span class="kv"><span class="k">Earned</span><span class="v up">+$36.40</span></span>
+          <span class="kv"><span class="k">Next payment</span><span class="v" style="font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500">Sun, 20 Dec</span></span>
+        </span>
+      </a>
+      <a href="Fund-Loop-SIP.dc.html" class="pos">
+        <span style="display: flex; align-items: center; gap: 12px"><span class="mono" aria-hidden="true">L</span><span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">ONyc Loop</span><span class="sub">$25 every Friday</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+        <span style="display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid #EFEDE8">
+          <span class="kv"><span class="k">Value</span><span class="v">$415.80</span></span>
+          <span class="kv"><span class="k">Earned</span><span class="v up">+$15.80</span></span>
+          <span class="kv"><span class="k">Next payment</span><span class="v" style="font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 500">Fri, 11 Dec</span></span>
+        </span>
+        <span style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #F4F3F0; font-size: 12px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 999px; background: #C2541C"></span>Room before auto-close: 12%</span>
+      </a>
+      <button class="addrow" onClick="{{ toExplore }}"><span style="width: 32px; height: 32px; border-radius: 999px; background: #0B0B0C; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span><span style="flex: 1; text-align: left">Start another SIP</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </sc-if>
+  </div>
+  <nav aria-label="Main" class="pill" style="{{ navStyle }}">
+      <a href="Home.dc.html" class="tab" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg></a>
+      <button class="tab" aria-label="Explore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></button>
+      <button class="tab" aria-label="Trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"></path></svg></button>
+      <button class="tab active" aria-label="Funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span>Funds</span></button>
+      <button class="tab" aria-label="Portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"></path></svg></button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["Explore","Your SIPs"],"default":"Explore"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: (props.tab ?? 'Explore') === 'Your SIPs' ? 'sips' : 'explore' };
+  }
+  renderVals() {
+    const v = this.renderValsNav() || {};
+    const base = v.onScroll;
+    v.navStyle = "position: absolute; left: 50%; bottom: 30px; height: 64px; box-sizing: border-box; padding: 8px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; gap: 4px; box-shadow: 0 10px 30px rgba(11,11,12,0.25); z-index: 5" + '; transform: translate(-50%, ' + ((this.state || {}).navHidden ? '120px' : '0') + '); transition: transform .45s cubic-bezier(.2,.8,.2,1)';
+    v.onScroll = (e) => {
+      if (base) base(e);
+      const ny = e && e.target ? e.target.scrollTop : 0;
+      const last = (this.state || {}).navY || 0;
+      const dy = ny - last;
+      if (Math.abs(dy) < 6) return;
+      const hidden = dy > 0 && ny > 80;
+      this.setState({ navY: ny, navHidden: hidden });
+    };
+    return v;
+  }
+  renderValsNav() {
+    const t = this.state.tab;
+    return {
+      isExplore: t === 'explore', isSips: t === 'sips',
+      clsExplore: t === 'explore' ? 'tb active' : 'tb', clsSips: t === 'sips' ? 'tb active' : 'tb',
+      toExplore: () => this.setState({ tab: 'explore' }), toSips: () => this.setState({ tab: 'sips' })
+    };
+  }
+}
+</script>
+</body>
+</html>

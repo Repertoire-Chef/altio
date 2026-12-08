@@ -1,0 +1,50 @@
+# [Brand] app — instructions for Claude Code
+
+## What we're building
+A mobile app (iOS + Android) for investing in real-world assets (tokenized ETFs, RWA vaults, RWA loops)
+through recurring SIPs. Users only ever see dollars. MVP = sign-in, Home, Funds, fund pages, Start a SIP,
+Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are not built yet.
+
+## Source of truth
+- `design/DESIGN.md` — the written spec: tokens, product rules, flows, motion. **Read it first.**
+- `design/screens/*.dc.html` — one file per screen (390×844). Match layout, copy, colours and spacing exactly.
+  How to read them is explained in DESIGN.md §1. They are references; do not ship them.
+- `design/screenshots/` — exported PNGs of the screens, if present. Use them for visual comparison.
+- `design/images/` — sky and cloud images. Copy them into the app's assets.
+- If the spec and a screen disagree on looks, the screen wins; on behaviour, DESIGN.md wins.
+  If something is unclear, ask instead of guessing.
+
+## Stack
+- Expo (latest SDK) + React Native + TypeScript (strict), Expo Router (file-based routes).
+- Reanimated for all motion (collapsing header, nav Stretch, hide on scroll, results); Gesture Handler
+  for the slide-to-confirm; React Native Skia only where needed (grain, cloud layers).
+- expo-haptics, expo-clipboard, expo-font (Inter, Inter Tight, JetBrains Mono), react-native-svg, a QR library.
+- State: keep it simple (React Query for server data later; local state otherwise).
+
+## Rules
+- Put all colours, type styles, radii and spacing in one theme file (`src/theme.ts`) from DESIGN.md §2.
+  No hard-coded hex values in screens.
+- Build reusable components first: Button (primary / secondary), Card, SkyHeader (collapsing),
+  NavPill, Keypad, SlideToConfirm, ResultFlyThrough, Row, RiskTag, Monogram.
+- Use **sample data** from a `src/mock/` folder until the backend exists. Money is always formatted as
+  dollars with 2 decimals.
+- Respect the OS "Reduce motion" setting.
+- Work one phase at a time (below). After each phase: run the app, screenshot each screen in the simulator,
+  compare against `design/screenshots/` (or the screen file), fix differences, then stop and summarise.
+- Don't add features, screens or copy that aren't in the design. Keep `[Brand]` placeholders as they are.
+
+## Build order
+1. Project setup, theme, fonts, images, NavPill (Stretch + hide on scroll), tab routes
+2. Sign-in: Welcome → Email → Code (mock auth)
+3. Home + Home-New, Activity, Add money (collapsing header)
+4. Funds (Explore | Your SIPs), fund groups, fund pages before/after investing
+5. Start a SIP: amount + schedule sheet → review → slide → result
+6. Withdraw: amount → review → slide → result
+7. Later, separately: real backend (auth + embedded wallets, SIP scheduler, deposits/withdrawals)
+
+## Running locally (Linux, Android emulator)
+- `npx expo start`, then on the emulator: `adb reverse tcp:8081 tcp:8081` and open `exp://127.0.0.1:8081` in Expo Go.
+  Expo Go works until Privy is added (phase 7), which needs a development build (`expo-dev-client`).
+- iOS can't be tested from this machine; use a Mac or EAS.
+- Before calling a phase done: `npx tsc --noEmit` and `npx expo lint`.
+- Shared values: use `.get()` / `.set()` (React Compiler is on; `.value` writes fail lint).

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RWA loops</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.stat{padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.stat .k{font-size:11px;font-weight:500;color:#5E5E62}
+.stat .v{font-family:'Inter Tight',Inter,sans-serif;font-size:17px;font-weight:500;letter-spacing:-0.01em}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:13px;font-weight:500;color:#0B0B0C;white-space:nowrap;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;text-decoration:none;color:#0B0B0C}
+.row:last-of-type{border-bottom:0}
+.crow{position:absolute;left:0;right:0;bottom:0;height:56px;box-sizing:border-box;padding:0 20px 12px;display:flex;align-items:center;gap:12px;z-index:3}
+.cb-btn{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:0;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.cb-pill{height:36px;padding:0 14px;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 0 0 130px; display: flex; flex-direction: column">
+    <div style="{{ heroBox }}">
+      <div class="crow" style="{{ rowStyle }}">
+      <a href="Funds.dc.html" class="cb-btn" aria-label="Back to Funds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; color: #FFFFFF"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1">RWA loops</span><span style="font-size: 11px; color: #C9C9D0">{{ count }}</span></span>
+      <span style="padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,0.35); color: #FFFFFF; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap"><span class="dot high"></span>Higher risk</span>
+      </div>
+
+      <img src="../images/sky-night.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 80%">
+      <div style="{{ heroStyle }}">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <a href="Funds.dc.html" aria-label="Back to Funds" style="width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <span style="padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,0.35); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot high"></span>Higher risk</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.035em; line-height: 1">RWA loops</h1>
+          <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #C9C9D0; max-width: 320px">Your dollars buy an RWA token, then more dollars are borrowed against it to buy more. Yield and losses both grow.</p>
+        </div>
+      </div>
+    </div>
+    <div style="padding: 24px 24px 0; display: flex; flex-direction: column; gap: 24px">
+      <div role="note" style="{{ warnBox }}">
+        <span style="{{ warnIcon }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg></span>
+        <p style="{{ warnText }}"><strong style="{{ warnStrong }}">Uses borrowed money.</strong> If the token’s price drops sharply or borrowing gets expensive, the position can be closed automatically and you can lose most of what you put in.</p>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 22px; letter-spacing: -0.02em">Pick one</h2>
+          <span style="font-size: 13px; color: #5E5E62">{{ count }}</span>
+        </div>
+        <div class="scroll" role="group" aria-label="Filter" style="display: flex; gap: 8px; overflow-x: auto">
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+            <button class="{{ c.cls }}" onClick="{{ c.pick }}">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 22px; padding: 4px 16px">
+          <sc-for list="{{ list }}" as="f" hint-placeholder-count="4">
+            <a href="Fund-Loop.dc.html" class="row">
+              <span class="{{ f.monoCls }}" aria-hidden="true">{{ f.mono }}</span>
+              <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ f.name }}</span><span style="font-size: 12px; color: #5E5E62">{{ f.src }}</span><span style="font-size: 12px; color: #3A3A3D; margin-top: 2px">Backed by {{ f.back }}</span></span>
+              <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="metric">{{ f.metric }}</span><span class="risk"><span class="{{ f.dotCls }}"></span>{{ f.riskWord }}</span></span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 22px; letter-spacing: -0.02em">How it works</h2>
+        <div style="display: flex; gap: 14px">
+          <span style="width: 28px; height: 28px; border-radius: 999px; border: 1px solid #0B0B0C; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0">1</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Your SIP buys the RWA token</span><span style="font-size: 13px; color: #5E5E62; line-height: 1.4">For example ONyc, which earns reinsurance yield.</span></span>
+        </div>
+        <div style="display: flex; gap: 14px">
+          <span style="width: 28px; height: 28px; border-radius: 999px; border: 1px solid #0B0B0C; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0">2</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Dollars are borrowed against it</span><span style="font-size: 13px; color: #5E5E62; line-height: 1.4">Then used to buy more of the same token, a few times over.</span></span>
+        </div>
+        <div style="display: flex; gap: 14px">
+          <span style="width: 28px; height: 28px; border-radius: 999px; border: 1px solid #0B0B0C; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0">3</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">You earn the gap</span><span style="font-size: 13px; color: #5E5E62; line-height: 1.4">Token yield minus borrowing cost, multiplied by the leverage.</span></span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <nav aria-label="Main" class="pill" style="{{ navStyle }}">
+      <a href="Home.dc.html" class="tab" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg></a>
+      <button class="tab" aria-label="Explore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></button>
+      <button class="tab" aria-label="Trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"></path></svg></button>
+      <button class="tab active" aria-label="Funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span>Funds</span></button>
+      <button class="tab" aria-label="Portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"></path></svg></button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["Top","Scrolled"],"default":"Top"},"warnTone":{"editor":"enum","options":["ink","stone","ember"],"default":"ink"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { f: 0 };
+  }
+  renderVals() {
+    const v = this.renderValsNav() || {};
+    const base = v.onScroll;
+    v.navStyle = "position: absolute; left: 50%; bottom: 30px; height: 64px; box-sizing: border-box; padding: 8px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; gap: 4px; box-shadow: 0 10px 30px rgba(11,11,12,0.25); z-index: 5" + '; transform: translate(-50%, ' + ((this.state || {}).navHidden ? '120px' : '0') + '); transition: transform .45s cubic-bezier(.2,.8,.2,1)';
+    v.onScroll = (e) => {
+      if (base) base(e);
+      const ny = e && e.target ? e.target.scrollTop : 0;
+      const last = (this.state || {}).navY || 0;
+      const dy = ny - last;
+      if (Math.abs(dy) < 6) return;
+      const hidden = dy > 0 && ny > 80;
+      this.setState({ navY: ny, navHidden: hidden });
+    };
+    return v;
+  }
+  renderValsNav() {
+    const v = this.renderValsBase() || {};
+    const y = this.state.y || 0;
+    const T = 252;                     // scroll distance until the sky becomes the bar
+    const p = Math.min(1, Math.max(0, y / T));
+    const stuck = y >= T - 0.5;
+    const OV = 0;                   // how far the next card overlaps the sky
+    v.heroBox = "position: relative; height: 360px; flex-shrink: 0; overflow: hidden; border-radius: 0 0 32px 32px; color: #FFFFFF" + '; background: #1B2030; position: sticky; top: -' + T + 'px; z-index: ' + (stuck || !OV ? 7 : 1) + (stuck ? '; box-shadow: 0 8px 24px rgba(20,40,70,0.14)' : '');
+    v.heroStyle = "position: relative; height: 100%; box-sizing: border-box; padding: 56px 24px 24px; display: flex; flex-direction: column; justify-content: space-between" + '; opacity: ' + Math.max(0, 1 - p * 1.8).toFixed(3);
+    const q = Math.min(1, Math.max(0, (p - 0.65) / 0.35));
+    v.rowStyle = 'opacity: ' + q.toFixed(3) + '; transform: translateY(' + ((1 - q) * 10).toFixed(1) + 'px); pointer-events: ' + (q > 0.5 ? 'auto' : 'none');
+    v.lowStyle = "" + '; transform: translateY(' + (OV * p).toFixed(1) + 'px)';
+    v.onScroll = (e) => {
+      const ny = e && e.target ? e.target.scrollTop : 0;
+      if (Math.abs(ny - (this.state.y || 0)) > 0.5) this.setState({ y: ny });
+    };
+    return v;
+  }
+  componentDidMount() {
+    if (this.__base_mount) this.__base_mount();
+    if ((this.props.start ?? 'Top') === 'Scrolled') {
+      setTimeout(() => {
+        const el = document.querySelector('.scroll');
+        if (el) { el.scrollTop = 420; this.setState({ y: 420 }); }
+      }, 300);
+    }
+  }
+  renderValsBase() {
+    const items = [{"name": "ONyc Loop", "src": "Loopscale \u00b7 leveraged", "risk": "high", "riskWord": "Higher", "dotCls": "dot high", "mono": "L", "monoCls": "mono", "metric": "x.x% APY", "back": "Reinsurance"}, {"name": "PRIME Loop", "src": "Loopscale \u00b7 leveraged", "risk": "high", "riskWord": "Higher", "dotCls": "dot high", "mono": "L", "monoCls": "mono", "metric": "x.x% APY", "back": "RWA yield token"}, {"name": "ACRED Loop", "src": "Loopscale \u00b7 leveraged", "risk": "high", "riskWord": "Higher", "dotCls": "dot high", "mono": "L", "monoCls": "mono", "metric": "x.x% APY", "back": "Apollo credit fund"}, {"name": "ONyc Multiply", "src": "Kamino \u00b7 leveraged", "risk": "high", "riskWord": "Higher", "dotCls": "dot high", "mono": "K", "monoCls": "mono", "metric": "x.x% APY", "back": "Reinsurance"}];
+    const filters = [{"label": "All", "field": null, "value": null}, {"label": "Kamino", "field": "mono", "value": "K"}, {"label": "Loopscale", "field": "mono", "value": "L"}];
+    const cur = filters[this.state.f];
+    const list = cur.field ? items.filter((x) => (cur.field === 'mono' ? x.mono === cur.value : x.back === cur.value)) : items;
+    return {
+      list: list,
+      count: list.length + (list.length === 1 ? ' strategy' : ' strategies'),
+      chips: filters.map((x, i) => ({ label: x.label, cls: i === this.state.f ? 'chip active' : 'chip', pick: () => this.setState({ f: i }) })),
+      ...this.tone()
+    };
+  }
+  tone() {
+    const tones = {
+      ink: { bg: '#0B0B0C', text: '#D9D8D4', strong: '#FFFFFF', icon: '#F08A5D' },
+      stone: { bg: '#E9E7E1', text: '#3A3A3D', strong: '#0B0B0C', icon: '#C2541C' },
+      ember: { bg: '#F4ECE6', text: '#3A3A3D', strong: '#0B0B0C', icon: '#C2541C' }
+    };
+    const t = tones[this.props.warnTone] || tones.ink;
+    return {
+      warnBox: 'border-radius: 22px; background: ' + t.bg + '; padding: 18px; display: flex; gap: 12px',
+      warnIcon: 'color: ' + t.icon + '; flex-shrink: 0; display: flex',
+      warnText: 'margin: 0; font-size: 13px; line-height: 1.5; color: ' + t.text,
+      warnStrong: 'color: ' + t.strong + '; font-weight: 600'
+    };
+  }
+}
+</script>
+</body>
+</html>
