@@ -54,6 +54,8 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="activity" />
+        <Stack.Screen name="add-money" />
       </Stack.Protected>
     </Stack>
   );

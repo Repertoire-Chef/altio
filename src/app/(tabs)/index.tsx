@@ -1,6 +1,8 @@
-import { PlaceholderTab } from '@/components/PlaceholderTab';
+import { HomeActive } from '@/features/home/HomeActive';
+import { HomeNew } from '@/features/home/HomeNew';
+import { isNewAccount } from '@/mock/account';
 
-// Placeholder until phase 3 (Home).
+/** Home and Home-New share this route: Home-New until there is any money or SIP. */
 export default function HomeTab() {
-  return <PlaceholderTab title="Home" subtitle="Your money at a glance" sky="day" />;
+  return isNewAccount ? <HomeNew /> : <HomeActive />;
 }

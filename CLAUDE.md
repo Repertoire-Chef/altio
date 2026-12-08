@@ -43,6 +43,8 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 7. Later, separately: real backend (auth + embedded wallets, SIP scheduler, deposits/withdrawals)
 
 ## Running locally (Linux, Android emulator)
+- Start the emulator with `scripts/emulator.sh` (renders on the NVIDIA GPU; the AVD has 4 GB RAM —
+  at 2 GB Android's low-memory killer closed Expo Go).
 - `npx expo start`, then on the emulator: `adb reverse tcp:8081 tcp:8081` and open `exp://127.0.0.1:8081` in Expo Go.
   Expo Go works until Privy is added (phase 7), which needs a development build (`expo-dev-client`).
 - iOS can't be tested from this machine; use a Mac or EAS.
@@ -52,3 +54,5 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   ignores horizontal padding (pad a wrapping `View` instead).
 - Mock auth keeps the session in SecureStore. To see sign-in again on the emulator:
   `adb shell pm clear host.exp.exponent` (resets Expo Go).
+- Sample data lives in `src/mock/account.ts`. Flip `MOCK_ACCOUNT` ('active' | 'new') to see Home vs Home-New,
+  and `MOCK_CASH` ('low' | 'enough') for the low-cash warning. Sample dates assume today is Mon 7 Dec 2026.

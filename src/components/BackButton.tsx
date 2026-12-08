@@ -4,14 +4,15 @@ import { Pressable, StyleSheet } from 'react-native';
 import { ChevronLeftIcon } from '@/components/icons';
 import { colors, radii, sizes } from '@/theme';
 
-export function BackButton({ onPress }: { onPress?: () => void }) {
+/** glass = sign-in screens, solid = white page buttons (Activity). */
+export function BackButton({ onPress, variant = 'glass' }: { onPress?: () => void; variant?: 'glass' | 'solid' }) {
   return (
     <Pressable
       role="button"
       accessibilityLabel="Back"
       onPress={onPress ?? (() => router.back())}
       hitSlop={6}
-      style={({ pressed }) => [styles.btn, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.btn, variant === 'solid' && styles.solid, pressed && styles.pressed]}>
       <ChevronLeftIcon />
     </Pressable>
   );
@@ -28,5 +29,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  solid: { backgroundColor: colors.card },
   pressed: { backgroundColor: colors.card },
 });

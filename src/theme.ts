@@ -40,6 +40,9 @@ export const colors = {
   chip: 'rgba(255,255,255,0.85)',
   paperClear: 'rgba(244,243,240,0)',
   paperHaze: 'rgba(244,243,240,0.85)',
+  // Home, Activity, Add money
+  frost: 'rgba(255,255,255,0.9)',
+  tagOnDark: 'rgba(0,0,0,0.35)',
 } as const;
 
 /** Font family names as registered by @expo-google-fonts in app/_layout. */
@@ -71,6 +74,7 @@ export const type = {
   brand: { fontFamily: fonts.tight600, fontSize: 19, letterSpacing: em(-0.02, 19) },
   lead: { fontFamily: fonts.inter400, fontSize: 15, lineHeight: 22 },
   button: { fontFamily: fonts.inter500, fontSize: 16 },
+  buttonSm: { fontFamily: fonts.inter500, fontSize: 15 },
   input: { fontFamily: fonts.inter400, fontSize: 16 },
   fieldLabel: { fontFamily: fonts.inter500, fontSize: 13 },
   small: { fontFamily: fonts.inter400, fontSize: 13 },
@@ -78,6 +82,28 @@ export const type = {
   chip: { fontFamily: fonts.inter500, fontSize: 12 },
   legal: { fontFamily: fonts.inter400, fontSize: 12, lineHeight: 18 },
   digit: { fontFamily: fonts.tight500, fontSize: 24, fontVariant: ['tabular-nums'] },
+  // Home, Activity, Add money
+  name: { fontFamily: fonts.tight500, fontSize: 20, letterSpacing: em(-0.02, 20) },
+  total: { fontFamily: fonts.tight500, fontSize: 46, lineHeight: 46, letterSpacing: em(-0.04, 46) },
+  totalSlim: { fontFamily: fonts.tight500, fontSize: 20, lineHeight: 22, letterSpacing: em(-0.02, 20) },
+  cardMoney: { fontFamily: fonts.tight500, fontSize: 22, letterSpacing: em(-0.02, 22) },
+  pageTitle: { fontFamily: fonts.tight500, fontSize: 28, lineHeight: 28, letterSpacing: em(-0.03, 28) },
+  welcomeTitle: { fontFamily: fonts.tight500, fontSize: 36, lineHeight: 38, letterSpacing: em(-0.035, 36) },
+  groupTitle: { fontFamily: fonts.tight500, fontSize: 24, letterSpacing: em(-0.03, 24) },
+  featureTitle: { fontFamily: fonts.tight500, fontSize: 26, lineHeight: 26, letterSpacing: em(-0.03, 26) },
+  dateDay: { fontFamily: fonts.tight500, fontSize: 19, lineHeight: 21 },
+  dateDow: { fontFamily: fonts.inter600, fontSize: 10 },
+  sub: { fontFamily: fonts.inter400, fontSize: 12 },
+  subStrong: { fontFamily: fonts.inter500, fontSize: 12 },
+  rowTitle14: { fontFamily: fonts.inter500, fontSize: 14 },
+  itemTitle: { fontFamily: fonts.inter600, fontSize: 15 },
+  noticeTitle: { fontFamily: fonts.inter600, fontSize: 14 },
+  badge: { fontFamily: fonts.inter600, fontSize: 11 },
+  chipLabel: { fontFamily: fonts.inter500, fontSize: 13 },
+  slimLabel: { fontFamily: fonts.inter500, fontSize: 11 },
+  address: { fontFamily: fonts.mono500, fontSize: 13, lineHeight: 20, letterSpacing: em(0.01, 13) },
+  toast: { fontFamily: fonts.inter500, fontSize: 14 },
+  numeral: { fontFamily: fonts.mono500, fontSize: 12 },
 } as const;
 
 export const radii = {
@@ -88,6 +114,10 @@ export const radii = {
   ghost: 7,
   field: 16,
   digit: 14,
+  notice: 20,
+  tile: 18,
+  dateTile: 14,
+  qr: 24,
   pill: 999,
 } as const;
 
@@ -110,12 +140,22 @@ export const sizes = {
   field: 56,
   digitW: 48,
   digitH: 60,
+  buttonMd: 52,
+  buttonSm: 36,
+  chip: 36,
+  tile: 52,
+  avatar: 40,
+  /** Height of the pinned sky strip once a collapsing header is stuck. */
+  pinnedStrip: 108,
 } as const;
 
 export const shadows = {
   navPill: '0 10px 30px rgba(11,11,12,0.25)',
   pinnedHeader: '0 8px 24px rgba(20,40,70,0.14)',
   focusRing: '0 0 0 4px rgba(11,11,12,0.08)',
+  card: '0 8px 24px rgba(11,11,12,0.08)',
+  qr: '0 10px 30px rgba(11,11,12,0.12)',
+  chip: '0 1px 3px rgba(11,11,12,0.08)',
 } as const;
 
 /** Motion curves from DESIGN.md §7 (CSS cubic-béziers). */

@@ -46,7 +46,9 @@ function highlightEdges(index: number, labelWidths: number[]) {
  * end state when the OS "Reduce motion" setting is on.
  */
 export function NavPill({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const hidden = useNavHidden();
+  const maybeHidden = useNavHidden();
+  if (!maybeHidden) throw new Error('NavPill must be inside NavVisibilityProvider');
+  const hidden = maybeHidden;
   const bottom = useBottomOffset();
   const routes = state.routes.filter((r) => TABS[r.name]);
   const activeIndex = routes.findIndex((r) => r.key === state.routes[state.index]?.key);

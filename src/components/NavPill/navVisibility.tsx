@@ -11,27 +11,28 @@ export function NavVisibilityProvider({ children }: { children: ReactNode }) {
   return <NavHiddenContext.Provider value={hidden}>{children}</NavHiddenContext.Provider>;
 }
 
+/** The pill's hidden flag, or null on screens outside the tabs (no pill). */
 export function useNavHidden() {
-  const hidden = useContext(NavHiddenContext);
-  if (!hidden) throw new Error('useNavHidden must be used inside NavVisibilityProvider');
-  return hidden;
+  return useContext(NavHiddenContext);
 }
 
 /**
- * Scroll handler for tab screens (DESIGN.md §7.2): hide the pill when scrolling
- * down more than 6pt past y=80, show it on any upward move of more than 6pt.
+ * Hide-on-scroll rule (DESIGN.md §7.2) as a worklet: hide when scrolling down
+ * more than 6pt past y=80, show on any upward move of more than 6pt.
  */
+export function updateNavOnScroll(y: number, lastY: SharedValue<number>, hidden: SharedValue<number> | null) {
+  'worklet';
+  const dy = y - lastY.get();
+  if (Math.abs(dy) < nav.hideThreshold) return;
+  lastY.set(y);
+  hidden?.set(dy > 0 && y > nav.hideAfterY ? 1 : 0);
+}
+
+/** Scroll handler for tab screens that only need hide-on-scroll. */
 export function useHideNavOnScroll() {
   const hidden = useNavHidden();
   const lastY = useSharedValue(0);
-
   return useAnimatedScrollHandler({
-    onScroll: (event) => {
-      const y = event.contentOffset.y;
-      const dy = y - lastY.get();
-      if (Math.abs(dy) < nav.hideThreshold) return;
-      lastY.set(y);
-      hidden.set(dy > 0 && y > nav.hideAfterY ? 1 : 0);
-    },
+    onScroll: (event) => updateNavOnScroll(event.contentOffset.y, lastY, hidden),
   });
 }
