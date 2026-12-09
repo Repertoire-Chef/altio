@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
-import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -14,8 +14,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { Icon, type IconName } from '@/components/icons/Icon';
 import { clouds, skies } from '@/constants/skies';
-import { colors, easings, radii, shadows, sizes } from '@/theme';
+import { colors, easings, radii, shadows, sizes, type } from '@/theme';
 
 export type ResultPhase = 'wait' | 'ok' | 'fail';
 
@@ -243,6 +244,27 @@ const styles = StyleSheet.create({
     borderColor: colors.line2Stronger,
     borderTopColor: colors.ink,
   },
+  ink: { color: colors.ink },
+  steps: { backgroundColor: colors.card, borderRadius: radii.notice, paddingVertical: 4, paddingHorizontal: 16 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  stepLine: { borderTopWidth: 1, borderTopColor: colors.line },
+  note: {
+    backgroundColor: colors.card,
+    borderRadius: radii.notice,
+    padding: 16,
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+  },
+  noteIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.pill,
+    backgroundColor: colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noteBody: { flex: 1, gap: 2 },
   doneDot: {
     width: 18,
     height: 18,
@@ -252,3 +274,70 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+/**
+ * Runs a result screen: calls `request` once, counts seconds while waiting,
+ * and blocks the hardware back button until there is an answer (then it calls `onBack`).
+ */
+export function useResultRun<T extends 'ok' | 'fail'>(request: () => Promise<T>, onBack: () => void) {
+  const [phase, setPhase] = useState<ResultPhase>('wait');
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    request().then((r) => live && setPhase(r));
+    return () => {
+      live = false;
+    };
+    // Start once per visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'wait') return;
+    const iv = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(iv);
+  }, [phase]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (phase !== 'wait') onBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [phase, onBack]);
+
+  return { phase, elapsed };
+}
+
+/** "Checking your balance" (done after 2s) + the second step, with spinners. */
+export function WaitSteps({ elapsed, second }: { elapsed: number; second: string }) {
+  return (
+    <View style={styles.steps}>
+      <View style={styles.step}>
+        {elapsed >= 2 ? <DoneDot /> : <Spinner />}
+        <Text style={[type.body, styles.ink]}>Checking your balance</Text>
+      </View>
+      <View style={[styles.step, styles.stepLine]}>
+        <Spinner />
+        <Text style={[type.body, styles.ink]}>{second}</Text>
+      </View>
+    </View>
+  );
+}
+
+export const SLOW_NOTE =
+  'This is taking longer than usual. You can leave this screen. We’ll send you a notification when it’s done.';
+
+/** White card with a 40pt paper icon circle (result notes). */
+export function NoteCard({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <View style={styles.note}>
+      <View style={styles.noteIcon}>
+        <Icon name={icon} />
+      </View>
+      <View style={styles.noteBody}>{children}</View>
+    </View>
+  );
+}
+

@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -20,6 +21,14 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
   const max = Math.max(1, width - sizes.knob - INSET * 2);
   const x = useSharedValue(0);
   const done = useSharedValue(false);
+
+  // Coming back to the screen (e.g. "Try again") puts the knob back at the start.
+  useFocusEffect(
+    useCallback(() => {
+      done.set(false);
+      x.set(0);
+    }, [done, x]),
+  );
 
   const confirm = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

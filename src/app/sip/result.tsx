@@ -1,18 +1,17 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { useCallback } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/icons/Icon';
-import { DoneDot, ResultSky, Rise, SlideIn, Spinner, type ResultPhase } from '@/components/ResultFlyThrough';
+import { NoteCard, ResultSky, Rise, SLOW_NOTE, SlideIn, useResultRun, WaitSteps } from '@/components/ResultFlyThrough';
 import { scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { firstPaymentText, scheduleSentence } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
 import { fundById } from '@/mock/funds';
 import { startSip } from '@/mock/sipApi';
-import { colors, radii, spacing, type } from '@/theme';
+import { colors, spacing, type } from '@/theme';
 
 /** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). */
 export default function SipResult() {
@@ -20,40 +19,15 @@ export default function SipResult() {
   const fund = fundById(params.fund) ?? fundById('rwa-vault')!;
   const amount = Number(params.amount) || 0;
   const schedule = scheduleFromParams(params);
-  const [phase, setPhase] = useState<ResultPhase>('wait');
-  const [elapsed, setElapsed] = useState(0);
   const { paddingBottom } = useEdgePadding(0, spacing.bottom);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
-
-  useEffect(() => {
-    let live = true;
-    startSip(fund.id, amount, schedule).then((r) => live && setPhase(r));
-    return () => {
-      live = false;
-    };
-    // Start once per visit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (phase !== 'wait') return;
-    const iv = setInterval(() => setElapsed((e) => e + 1), 1000);
-    return () => clearInterval(iv);
-  }, [phase]);
 
   const backToFunds = useCallback(() => {
     router.dismissAll();
     router.navigate('/funds');
   }, []);
-
   // Hardware back: nothing while waiting, then the same as "Back to Funds".
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (phase !== 'wait') backToFunds();
-      return true;
-    });
-    return () => sub.remove();
-  }, [phase, backToFunds]);
+  const { phase, elapsed } = useResultRun(() => startSip(fund.id, amount, schedule), backToFunds);
 
   const sentence = `${scheduleSentence(amount, schedule)} into ${fund.name}.`;
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
@@ -76,24 +50,14 @@ export default function SipResult() {
                 </Rise>
               </View>
               <Rise delay={t[2]}>
-                <View style={styles.steps}>
-                  <View style={styles.step}>
-                    {elapsed >= 2 ? <DoneDot /> : <Spinner />}
-                    <Text style={[type.body, styles.ink]}>Checking your balance</Text>
-                  </View>
-                  <View style={[styles.step, styles.stepLine]}>
-                    <Spinner />
-                    <Text style={[type.body, styles.ink]}>
-                      Setting up your {schedule.every === 'week' ? 'weekly' : 'monthly'} payments
-                    </Text>
-                  </View>
-                </View>
+                <WaitSteps
+                  elapsed={elapsed}
+                  second={`Setting up your ${schedule.every === 'week' ? 'weekly' : 'monthly'} payments`}
+                />
               </Rise>
               {elapsed >= 10 ? (
                 <Rise delay={0}>
-                  <Text style={[type.small, styles.slow]}>
-                    This is taking longer than usual. You can leave this screen. We’ll send you a notification when it’s done.
-                  </Text>
+                  <Text style={[type.small, styles.slow]}>{SLOW_NOTE}</Text>
                 </Rise>
               ) : null}
             </>
@@ -112,12 +76,9 @@ export default function SipResult() {
                 </Rise>
               </View>
               <Rise delay={t[2]}>
-                <View style={styles.remind}>
-                  <View style={styles.bell}>
-                    <Icon name="bell" />
-                  </View>
+                <NoteCard icon="bell">
                   <Text style={[type.small, styles.remindText]}>We’ll remind you the day before each payment.</Text>
-                </View>
+                </NoteCard>
               </Rise>
             </>
           ) : (
@@ -166,25 +127,6 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingTop: 28, paddingHorizontal: spacing.screenX },
   copy: { flex: 1, gap: 18 },
   heading: { gap: 10 },
-  steps: { backgroundColor: colors.card, borderRadius: radii.notice, paddingVertical: 4, paddingHorizontal: 16 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  stepLine: { borderTopWidth: 1, borderTopColor: colors.line },
   slow: { color: colors.ink2, lineHeight: 19.5 },
-  remind: {
-    backgroundColor: colors.card,
-    borderRadius: radii.notice,
-    padding: 16,
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'center',
-  },
-  bell: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.pill,
-    backgroundColor: colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  remindText: { flex: 1, color: colors.ink2, lineHeight: 19 },
+  remindText: { color: colors.ink2, lineHeight: 19 },
 });

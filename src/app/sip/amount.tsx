@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/icons/Icon';
 import { Keypad, useAmountInput } from '@/components/Keypad';
-import { FlowHeader } from '@/features/sip/FlowHeader';
+import { FlowHeader } from '@/components/FlowHeader';
 import { ScheduleSheet } from '@/features/sip/ScheduleSheet';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';

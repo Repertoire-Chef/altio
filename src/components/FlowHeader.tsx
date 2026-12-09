@@ -7,8 +7,11 @@ import { RISK_DOT } from '@/components/RiskTag';
 import type { Fund } from '@/mock/funds';
 import { colors, radii, sizes, type } from '@/theme';
 
-/** Back · fund chip · "1/2", then the two-part progress bar (SIP-Amount / SIP-Review). */
-export function FlowHeader({ fund, step }: { fund: Fund; step: 1 | 2 }) {
+/**
+ * Back · chip · "1/2", then the two-part progress bar.
+ * The chip names the fund (Start a SIP) or, without one, reads "Withdraw".
+ */
+export function FlowHeader({ fund, step }: { fund?: Fund; step: 1 | 2 }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
@@ -21,9 +24,20 @@ export function FlowHeader({ fund, step }: { fund: Fund; step: 1 | 2 }) {
           <Icon name="back" size={18} strokeWidth={2} />
         </Pressable>
         <View style={styles.chip}>
-          <Monogram text={fund.mono} size={28} />
-          <Text style={[type.fieldLabel, styles.chipName]}>{fund.name}</Text>
-          <View style={[styles.dot, { backgroundColor: RISK_DOT[fund.risk] }]} />
+          {fund ? (
+            <>
+              <Monogram text={fund.mono} size={28} />
+              <Text style={[type.fieldLabel, styles.chipName]}>{fund.name}</Text>
+              <View style={[styles.dot, { backgroundColor: RISK_DOT[fund.risk] }]} />
+            </>
+          ) : (
+            <>
+              <View style={styles.chipIcon}>
+                <Icon name="arrowUp" size={14} strokeWidth={2.2} color={colors.white} />
+              </View>
+              <Text style={[type.fieldLabel, styles.chipName]}>Withdraw</Text>
+            </>
+          )}
         </View>
         <Text style={[type.numeral, styles.step]}>{step}/2</Text>
       </View>
@@ -62,6 +76,14 @@ const styles = StyleSheet.create({
     borderColor: colors.line2,
   },
   chipName: { color: colors.ink, fontFamily: type.bodyStrong.fontFamily },
+  chipIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: radii.pill,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dot: { width: 8, height: 8, borderRadius: radii.pill },
   step: { width: sizes.iconButton, textAlign: 'right', color: colors.ink3 },
   bars: { flexDirection: 'row', gap: 6 },

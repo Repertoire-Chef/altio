@@ -76,8 +76,13 @@ export default function FundScreen() {
         <BottomBar>
           {sip ? (
             <>
-              {/* Withdraw is built in phase 6; Invest extra is not in a flow yet. */}
-              <Button label="Withdraw" variant="outline" style={styles.barBtn} />
+              {/* The designed Withdraw flow sends cash out; there is no design for leaving a fund. */}
+              <Button
+                label="Withdraw"
+                variant="outline"
+                style={styles.barBtn}
+                onPress={() => router.push('/withdraw/amount')}
+              />
               <Button
                 label="Invest extra"
                 style={styles.barBtn}

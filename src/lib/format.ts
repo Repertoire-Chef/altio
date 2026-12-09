@@ -71,3 +71,6 @@ export function usdCompact(n: number) {
 }
 /** $2,679 — whole dollars for estimates. */
 export const usdWhole = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+/** 100.00 USDC — 1 USDC = $1, shown with 2 decimals. */
+export const usdc = (n: number) =>
+  `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`;

@@ -60,6 +60,9 @@ function RootNavigator() {
         <Stack.Screen name="sip/amount" />
         <Stack.Screen name="sip/review" />
         <Stack.Screen name="sip/result" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen name="withdraw/amount" />
+        <Stack.Screen name="withdraw/review" />
+        <Stack.Screen name="withdraw/result" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack.Protected>
     </Stack>
   );

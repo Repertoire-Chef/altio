@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Monogram } from '@/components/Monogram';
 import { RiskDot } from '@/components/RiskTag';
 import { SlideToConfirm } from '@/components/SlideToConfirm';
-import { FlowHeader } from '@/features/sip/FlowHeader';
+import { FlowHeader } from '@/components/FlowHeader';
 import { scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';

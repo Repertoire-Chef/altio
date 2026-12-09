@@ -71,8 +71,7 @@ export function HomeActive() {
           </View>
           <View role="navigation" aria-label="Quick actions" style={styles.actions}>
             <QuickAction icon="plus" label="Add money" dark onPress={goAddMoney} />
-            {/* Withdraw is built in phase 6. */}
-            <QuickAction icon="arrowUp" label="Withdraw" />
+            <QuickAction icon="arrowUp" label="Withdraw" onPress={() => router.push('/withdraw/amount')} />
             <QuickAction icon="repeat" label="Your SIPs" badge={account.sipCount} onPress={() => router.navigate('/funds?tab=sips')} />
             <QuickAction icon="list" label="Activity" onPress={() => router.push('/activity')} />
           </View>

@@ -22,6 +22,8 @@ const ICONS = {
   warning: ['M12 3.5L21.5 20h-19z', 'M12 10v4.5M12 17.2v.3'],
   wallet: ['r:3,6,18,13,2.5', 'M3 10h18', 'c:16.5,14.5,1.2'],
   backspace: ['M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z', 'M12 9l6 6M18 9l-6 6'],
+  walletOut: ['M4 7.5A2.5 2.5 0 0 1 6.5 5H18v4', 'M4 7.5V17a2 2 0 0 0 2 2h14v-5', 'M20 10h-4a2 2 0 0 0 0 4h4z'],
+  external: ['M7 17L17 7M9 7h8v8'],
   chevronDown: ['M6 9l6 6 6-6'],
   arrowRight: ['M5 12h14M13 6l6 6-6 6'],
   back: ['M15 5l-7 7 7 7'],
