@@ -35,7 +35,7 @@ export const account = {
   earned: 86.4,
   sipCount: 3,
   depositAddress: 'MASi45ub7Qe4ZE36UT5G6cU4ud8Fhhe4deS4F3cw9KTA',
-  loopAlert: { fund: 'ONyc Loop', roomLeft: 12 } as { fund: string; roomLeft: number } | null,
+  loopAlert: { fund: 'ONyc Loop', fundId: 'onyc-loop', roomLeft: 12 } as { fund: string; fundId: string; roomLeft: number } | null,
 };
 
 export const isNewAccount = MOCK_ACCOUNT === 'new';
@@ -50,13 +50,10 @@ export const featured = {
   name: 'Gold ETF',
   sub: '1-year return x.x% · SIP from $10',
   risk: 'mid' as RiskLevel,
+  /** "Worth a look" opens this fund group (DESIGN.md §5). */
+  group: 'etfs' as const,
 };
 
-export const fundGroups = [
-  { key: 'etfs', name: 'Tokenized ETFs', count: '5 funds', risk: 'mid' as RiskLevel, sky: 'aura' as const, focusY: '40%' as const },
-  { key: 'income', name: 'Real-world income', count: '4 vaults', risk: 'mid' as RiskLevel, sky: 'day' as const, focusY: '60%' as const },
-  { key: 'loops', name: 'RWA loops', count: '4 strategies', risk: 'high' as RiskLevel, sky: 'night' as const, focusY: '80%' as const },
-];
 
 export const activity: ActivityItem[] = [
   { id: 'a1', kind: 'sip-paid', title: 'SIP paid · RWA Vault', date: new Date(2026, 11, 7, 9, 0), amount: -50 },

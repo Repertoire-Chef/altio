@@ -10,7 +10,8 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { TabScreen } from '@/components/TabScreen';
 import { skies } from '@/constants/skies';
-import { account, fundGroups } from '@/mock/account';
+import { account } from '@/mock/account';
+import { countLabel, fundsIn, groupOrder, groups } from '@/mock/funds';
 import { colors, radii, shadows, spacing, type } from '@/theme';
 
 const STEPS = [
@@ -71,18 +72,25 @@ export function HomeNew() {
 
         <View style={styles.section}>
           <SectionHeader title="Where to start" link="All funds" onPress={() => router.navigate('/funds')} />
-          {fundGroups.map((g) => {
+          {groupOrder.map((key) => {
+            const g = groups[key];
             const night = g.sky === 'night';
             const fg = night ? colors.white : colors.ink;
+            const count = countLabel(g, fundsIn(key).length);
             return (
-              // Opens the fund group once phase 4 builds it.
-              <SkyCard key={g.key} sky={g.sky} focusY={g.focusY} height={132} label={`${g.name}, ${g.count}`}>
+              <SkyCard
+                key={key}
+                sky={g.sky}
+                focusY={g.homeFocusY}
+                height={132}
+                label={`${g.name}, ${count}`}
+                onPress={() => router.push(`/funds/${key}`)}>
                 <View style={styles.groupTop}>
                   <RiskTag risk={g.risk} onDark={night} />
                 </View>
                 <View style={styles.groupBottom}>
                   <Text style={[type.groupTitle, { color: fg }]}>{g.name}</Text>
-                  <Text style={[type.subStrong, { color: fg }]}>{g.count} →</Text>
+                  <Text style={[type.subStrong, { color: fg }]}>{count} →</Text>
                 </View>
               </SkyCard>
             );

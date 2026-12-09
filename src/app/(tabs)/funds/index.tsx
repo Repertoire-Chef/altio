@@ -1,0 +1,101 @@
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { TabScreen } from '@/components/TabScreen';
+import { ExploreList } from '@/features/funds/ExploreList';
+import { Segmented } from '@/features/funds/parts';
+import { SipList } from '@/features/funds/SipList';
+import { useEdgePadding } from '@/hooks/useEdgePadding';
+import { Icon } from '@/components/icons/Icon';
+import { sips } from '@/mock/funds';
+import { colors, radii, sizes, spacing, type } from '@/theme';
+
+type Tab = 'explore' | 'sips';
+
+/** Funds — design/screens/Funds.dc.html and Funds-SIPs.dc.html. `?tab=sips` opens Your SIPs. */
+export default function FundsScreen() {
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const tab: Tab = params.tab === 'sips' ? 'sips' : 'explore';
+  const setTab = (t: Tab) => router.setParams({ tab: t });
+  const { paddingTop } = useEdgePadding(60, 0);
+  useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
+
+  return (
+    <TabScreen>
+      <View style={[styles.content, { paddingTop }]}>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <Text role="heading" style={[type.tabTitle, styles.ink]}>
+              Funds
+            </Text>
+            <Text style={[type.body, styles.lead]}>Find a fund, or check on your SIPs.</Text>
+          </View>
+          {/* Search is not designed yet. */}
+          <Pressable role="button" accessibilityLabel="Search funds" style={styles.iconBtn}>
+            <Icon name="search" />
+          </Pressable>
+        </View>
+
+        <View style={styles.seg}>
+          <Segmented
+            label="Funds view"
+            value={tab}
+            onChange={setTab}
+            height={40}
+            track={colors.stone}
+            muted={colors.bodyMuted}
+            options={[
+              { key: 'explore', label: 'Explore' },
+              {
+                key: 'sips',
+                label: (
+                  <>
+                    <Text style={[tab === 'sips' ? type.segmentOn : type.segment, { color: tab === 'sips' ? colors.ink : colors.bodyMuted }]}>
+                      Your SIPs
+                    </Text>
+                    <View style={[styles.cnt, tab !== 'sips' && styles.cntOff]}>
+                      <Text style={[type.badge, { color: tab === 'sips' ? colors.white : colors.ink }]}>{sips.length}</Text>
+                    </View>
+                  </>
+                ),
+              },
+            ]}
+          />
+        </View>
+
+        {tab === 'explore' ? <ExploreList /> : <SipList onStartAnother={() => setTab('explore')} />}
+      </View>
+    </TabScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  ink: { color: colors.ink },
+  content: { paddingHorizontal: spacing.screenX, gap: 14 },
+  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 },
+  headerText: { flex: 1, gap: 6 },
+  lead: { color: colors.bodyMuted, lineHeight: 20 },
+  iconBtn: {
+    width: sizes.iconButton,
+    height: sizes.iconButton,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.line2Strong,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  seg: { marginTop: 6 },
+  cnt: {
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cntOff: { backgroundColor: colors.outline },
+});

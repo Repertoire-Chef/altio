@@ -20,6 +20,11 @@ const ICONS = {
   copy: ['r:9,9,11,11,2.5', 'M5 15V6a2 2 0 0 1 2-2h8'],
   share: ['M12 15V3M7.5 7.5L12 3l4.5 4.5', 'M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7'],
   warning: ['M12 3.5L21.5 20h-19z', 'M12 10v4.5M12 17.2v.3'],
+  triangle: ['M12 4l9 16H3z', 'M12 10v4M12 17v.5'],
+  info: ['c:12,12,9', 'M12 11v5M12 8v.5'],
+  minus: ['M5 12h14'],
+  search: ['c:11,11,7', 'M20 20l-3.5-3.5'],
+  calendar: ['r:4,5,16,15,2.5', 'M4 10h16M9 3v4M15 3v4'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

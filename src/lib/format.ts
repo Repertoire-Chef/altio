@@ -53,3 +53,19 @@ export function greeting(now: Date) {
   const h = now.getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
+
+const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** "Monday" */
+export const dowLong = (weekday: number) => DOW_LONG[weekday];
+/** "21 Sep" */
+export const dayMonthShort = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+/** 1st, 2nd, 3rd, 20th, 21st */
+export function ordinal(n: number) {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+}
+/** $1K, $5K, $10K, $250 — compact amounts on the estimate stepper. */
+export function usdCompact(n: number) {
+  return n >= 1000 ? `$${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : `$${n}`;
+}

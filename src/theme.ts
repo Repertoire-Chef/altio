@@ -43,6 +43,15 @@ export const colors = {
   // Home, Activity, Add money
   frost: 'rgba(255,255,255,0.9)',
   tagOnDark: 'rgba(0,0,0,0.35)',
+  // Funds, fund groups, fund pages
+  chipStrong: 'rgba(255,255,255,0.88)',
+  glassOnDark: 'rgba(255,255,255,0.16)',
+  nightMuted: '#C9C9D0',
+  noteOnDark: '#D9D8D4',
+  ember: '#F08A5D',
+  segBg: '#E9E7E1',
+  barInvested: '#D8D6D0',
+  shadow: 'rgba(11,11,12,0.35)',
 } as const;
 
 /** Font family names as registered by @expo-google-fonts in app/_layout. */
@@ -104,6 +113,24 @@ export const type = {
   address: { fontFamily: fonts.mono500, fontSize: 13, lineHeight: 20, letterSpacing: em(0.01, 13) },
   toast: { fontFamily: fonts.inter500, fontSize: 14 },
   numeral: { fontFamily: fonts.mono500, fontSize: 12 },
+  // Funds, fund groups, fund pages
+  tabTitle: { fontFamily: fonts.tight500, fontSize: 34, lineHeight: 34, letterSpacing: em(-0.03, 34) },
+  segment: { fontFamily: fonts.inter500, fontSize: 14 },
+  segmentOn: { fontFamily: fonts.inter600, fontSize: 14 },
+  collectionTitle: { fontFamily: fonts.tight500, fontSize: 30, lineHeight: 30, letterSpacing: em(-0.03, 30) },
+  sipsTotal: { fontFamily: fonts.tight500, fontSize: 34, lineHeight: 34, letterSpacing: em(-0.035, 34) },
+  slimTitle: { fontFamily: fonts.tight500, fontSize: 19, lineHeight: 21, letterSpacing: em(-0.02, 19) },
+  sectionTitle: { fontFamily: fonts.tight500, fontSize: 22, letterSpacing: em(-0.02, 22) },
+  statValue: { fontFamily: fonts.tight500, fontSize: 17, letterSpacing: em(-0.01, 17) },
+  statKey: { fontFamily: fonts.inter500, fontSize: 11 },
+  estimate: { fontFamily: fonts.tight500, fontSize: 38, lineHeight: 40, letterSpacing: em(-0.035, 38) },
+  sipValue: { fontFamily: fonts.tight500, fontSize: 42, lineHeight: 42, letterSpacing: em(-0.035, 42) },
+  tileValue: { fontFamily: fonts.tight500, fontSize: 15 },
+  axis: { fontFamily: fonts.inter400, fontSize: 11 },
+  sampleTag: { fontFamily: fonts.mono500, fontSize: 10, letterSpacing: em(0.06, 10) },
+  note: { fontFamily: fonts.inter400, fontSize: 13, lineHeight: 19.5 },
+  footnote: { fontFamily: fonts.inter400, fontSize: 12, lineHeight: 18 },
+  monoLetter: { fontFamily: fonts.tight600, fontSize: 15 },
 } as const;
 
 export const radii = {
@@ -118,6 +145,9 @@ export const radii = {
   tile: 18,
   dateTile: 14,
   qr: 24,
+  schedule: 16,
+  bar: 5,
+  swatch: 3,
   pill: 999,
 } as const;
 

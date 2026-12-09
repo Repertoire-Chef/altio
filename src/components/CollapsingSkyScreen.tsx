@@ -1,19 +1,29 @@
-import { Image } from 'expo-image';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image } from "expo-image";
+import { useFocusEffect } from "expo-router";
+import { setStatusBarStyle } from "expo-status-bar";
+import {
+  useCallback,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+  type SharedValue,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
-import { updateNavOnScroll, useNavHidden } from '@/components/NavPill/navVisibility';
-import { skies, type SkyName } from '@/constants/skies';
-import { colors, durations, easings, radii, shadows, sizes } from '@/theme';
+import {
+  updateNavOnScroll,
+  useNavHidden,
+} from "@/components/NavPill/navVisibility";
+import { skies, type SkyName } from "@/constants/skies";
+import { colors, durations, easings, radii, shadows, sizes } from "@/theme";
 
 type Props = {
   /** Full height of the sky header (Home 330, fund groups 360, fund pages 230). */
@@ -33,6 +43,10 @@ type Props = {
   bottomPadding?: number;
   /** Fade content up when the screen gains focus (tab screens, §7.4). */
   fadeOnFocus?: boolean;
+  /** Night sky: dark fallback colour and light status bar. */
+  night?: boolean;
+  /** Extra layers over the screen (bottom action bars). */
+  overlay?: ReactNode;
   children: ReactNode;
 };
 
@@ -52,15 +66,14 @@ export function CollapsingSkyScreen({
   gap = 22,
   bottomPadding = 130,
   fadeOnFocus = false,
+  night = false,
+  overlay,
   children,
 }: Props) {
   const T = heroHeight - sizes.pinnedStrip;
   const y = useSharedValue(0);
   const lastY = useSharedValue(0);
   const navHidden = useNavHidden();
-  const [stuck, setStuck] = useState(false);
-  const [slimActive, setSlimActive] = useState(false);
-
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
       y.set(e.contentOffset.y);
@@ -68,34 +81,32 @@ export function CollapsingSkyScreen({
     },
   });
 
-  // Only touch React state when crossing a threshold.
-  useAnimatedReaction(
-    () => {
-      const p = Math.min(1, Math.max(0, y.get() / T));
-      const q = Math.min(1, Math.max(0, (p - 0.65) / 0.35));
-      return { stuck: y.get() >= T - 0.5, slim: q > 0.5 };
-    },
-    (now, prev) => {
-      if (now.stuck !== prev?.stuck) scheduleOnRN(setStuck, now.stuck);
-      if (now.slim !== prev?.slim) scheduleOnRN(setSlimActive, now.slim);
-    },
+  useFocusEffect(
+    useCallback(() => setStatusBarStyle(night ? "light" : "dark"), [night]),
   );
+  const fallback = {
+    backgroundColor: night ? colors.skyFallbackNight : colors.skyFallback,
+  };
 
   const fade = useSharedValue(1);
   useFocusEffect(
     useCallback(() => {
       if (!fadeOnFocus) return;
       fade.set(0);
-      fade.set(withTiming(1, { duration: durations.fadeUp, easing: easings.standard }));
+      fade.set(
+        withTiming(1, { duration: durations.fadeUp, easing: easings.standard }),
+      );
     }, [fade, fadeOnFocus]),
   );
 
   const progress = () => {
-    'worklet';
+    "worklet";
     return Math.min(1, Math.max(0, y.get() / T));
   };
 
-  const heroStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - progress() * 1.8) }));
+  const heroStyle = useAnimatedStyle(() => ({
+    opacity: Math.max(0, 1 - progress() * 1.8),
+  }));
   const slimStyle = useAnimatedStyle(() => {
     const q = Math.min(1, Math.max(0, (progress() - 0.65) / 0.35));
     return { opacity: q, transform: [{ translateY: (1 - q) * 10 }] };
@@ -104,14 +115,16 @@ export function CollapsingSkyScreen({
     opacity: fade.get(),
     transform: [{ translateY: overlap * progress() + (1 - fade.get()) * 8 }],
   }));
-  const pinnedStyle = useAnimatedStyle(() => ({ opacity: y.get() >= T - 0.5 ? 1 : 0 }));
+  const pinnedStyle = useAnimatedStyle(() => ({
+    opacity: y.get() >= T - 0.5 ? 1 : 0,
+  }));
 
   const skyImage = (
     <Image
       source={skies[sky]}
       style={StyleSheet.absoluteFill}
       contentFit="cover"
-      contentPosition={{ left: '50%', top: skyFocusY }}
+      contentPosition={{ left: "50%", top: skyFocusY }}
     />
   );
 
@@ -121,52 +134,104 @@ export function CollapsingSkyScreen({
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomPadding }}>
-        <View style={[styles.hero, { height: heroHeight }]}>
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
+      >
+        <View style={[styles.hero, fallback, { height: heroHeight }]}>
           {skyImage}
-          <Animated.View style={[StyleSheet.absoluteFill, heroStyle]}>{hero}</Animated.View>
-          <Animated.View style={[styles.slim, slimStyle]} pointerEvents={slimActive ? 'box-none' : 'none'}>
-            {slim}
+          <Animated.View style={[StyleSheet.absoluteFill, heroStyle]}>
+            {hero}
           </Animated.View>
+          <TouchGate
+            y={y}
+            active={(v) => {
+              "worklet";
+              return Math.min(1, Math.max(0, (v / T - 0.65) / 0.35)) > 0.5;
+            }}
+            style={[styles.slim, slimStyle]}
+          >
+            {slim}
+          </TouchGate>
         </View>
-        <Animated.View style={[{ marginTop: overlap ? -overlap : gap }, contentStyle]}>{children}</Animated.View>
+        <Animated.View
+          style={[{ marginTop: overlap ? -overlap : gap }, contentStyle]}
+        >
+          {children}
+        </Animated.View>
       </Animated.ScrollView>
 
       {/* Pinned strip: the bottom 108pt of the header, shown once stuck. */}
-      <Animated.View style={[styles.pinned, pinnedStyle]} pointerEvents={stuck ? 'box-none' : 'none'}>
-        <View style={styles.pinnedClip}>
+      <TouchGate
+        y={y}
+        active={(v) => {
+          "worklet";
+          return v >= T - 0.5;
+        }}
+        style={[styles.pinned, pinnedStyle]}
+      >
+        <View style={[styles.pinnedClip, fallback]}>
           <View style={[styles.pinnedInner, { height: heroHeight, top: -T }]}>
             {skyImage}
             <View style={styles.slim}>{slim}</View>
           </View>
         </View>
-      </Animated.View>
+      </TouchGate>
+      {overlay}
     </View>
+  );
+}
+
+/**
+ * Animated.View that only takes touches while `active(y)` is true. It keeps
+ * its own React state so the screen (and its scroll handler) never re-renders
+ * while scrolling — re-rendering detached the handler on Android.
+ */
+function TouchGate({
+  y,
+  active,
+  style,
+  children,
+}: {
+  y: SharedValue<number>;
+  active: (y: number) => boolean;
+  style: ComponentProps<typeof Animated.View>["style"];
+  children: ReactNode;
+}) {
+  const [on, setOn] = useState(false);
+  useAnimatedReaction(
+    () => active(y.get()),
+    (now, prev) => {
+      if (now !== prev) scheduleOnRN(setOn, now);
+    },
+  );
+  return (
+    <Animated.View style={style} pointerEvents={on ? "box-none" : "none"}>
+      {children}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   hero: {
-    overflow: 'hidden',
+    overflow: "hidden",
     borderBottomLeftRadius: radii.skyHeader,
     borderBottomRightRadius: radii.skyHeader,
     backgroundColor: colors.skyFallback,
   },
   slim: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
     height: 56,
     paddingHorizontal: 20,
     paddingBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   pinned: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
@@ -177,10 +242,10 @@ const styles = StyleSheet.create({
   },
   pinnedClip: {
     flex: 1,
-    overflow: 'hidden',
+    overflow: "hidden",
     borderBottomLeftRadius: radii.skyHeader,
     borderBottomRightRadius: radii.skyHeader,
     backgroundColor: colors.skyFallback,
   },
-  pinnedInner: { position: 'absolute', left: 0, right: 0 },
+  pinnedInner: { position: "absolute", left: 0, right: 0 },
 });

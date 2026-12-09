@@ -1,0 +1,155 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Icon } from '@/components/icons/Icon';
+import { Monogram } from '@/components/Monogram';
+import { skies } from '@/constants/skies';
+import { dayMonth, usd, usdShort, usdSigned } from '@/lib/format';
+import { scheduleText } from '@/lib/sip';
+import { fundById, sips } from '@/mock/funds';
+import { colors, radii, type } from '@/theme';
+
+/** Funds · Your SIPs: totals on a sky card, one card per SIP, "Start another SIP". */
+export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
+  const value = sips.reduce((a, s) => a + s.value, 0);
+  const putIn = sips.reduce((a, s) => a + s.putIn, 0);
+  const next = [...sips].sort((a, b) => a.next.getTime() - b.next.getTime())[0];
+  const nextFund = next ? fundById(next.fundId) : undefined;
+
+  return (
+    <>
+      <View style={styles.summary}>
+        <Image source={skies.day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '50%', top: '25%' }} />
+        <View style={styles.summaryText}>
+          <Text style={[type.smallStrong, styles.ink]}>In your SIPs</Text>
+          <Text style={[type.sipsTotal, styles.ink]}>{usd(value)}</Text>
+          <Text style={[type.small, styles.ink]}>
+            You put in {usdShort(putIn)} · <Text style={styles.strong}>+{usd(value - putIn)} earned</Text>
+          </Text>
+        </View>
+        {next && nextFund ? (
+          <View style={styles.nextPill}>
+            <Text style={[type.small, styles.ink]}>
+              Next:{' '}
+              <Text style={styles.strong}>
+                {usdShort(next.amount)} into {nextFund.name}
+              </Text>
+            </Text>
+            <Text style={[type.small, { color: colors.ink3 }]}>{dayMonth(next.next)}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      {sips.map((sip) => {
+        const fund = fundById(sip.fundId);
+        if (!fund) return null;
+        return (
+          <Pressable
+            key={sip.fundId}
+            role="link"
+            onPress={() => router.push(`/fund/${fund.id}`)}
+            style={({ pressed }) => [styles.pos, pressed && styles.posPressed]}>
+            <View style={styles.posTop}>
+              <Monogram text={fund.mono} />
+              <View style={styles.posName}>
+                <Text style={[type.itemTitle, styles.ink]}>{fund.name}</Text>
+                <Text style={[type.sub, { color: colors.ink3 }]}>{scheduleText(sip.amount, sip.schedule)}</Text>
+              </View>
+              <Icon name="chevronRight" size={16} strokeWidth={2} color={colors.ink4} />
+            </View>
+            <View style={styles.kvRow}>
+              <KV k="Value" v={usd(sip.value)} />
+              <KV k="Earned" v={usdSigned(sip.value - sip.putIn)} up />
+              <KV k="Next payment" v={dayMonth(sip.next)} plain />
+            </View>
+            {sip.roomLeft !== undefined ? (
+              <View style={styles.room}>
+                <View style={styles.roomDot} />
+                <Text style={[type.subStrong, styles.ink]}>Room before auto-close: {sip.roomLeft}%</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        );
+      })}
+
+      <Pressable role="button" onPress={onStartAnother} style={({ pressed }) => [styles.addRow, pressed && styles.addPressed]}>
+        <View style={styles.addIcon}>
+          <Icon name="plus" size={18} strokeWidth={2} color={colors.white} />
+        </View>
+        <Text style={[type.itemTitle, styles.ink, styles.flex]}>Start another SIP</Text>
+        <Icon name="chevronRight" size={16} strokeWidth={2} color={colors.ink4} />
+      </Pressable>
+    </>
+  );
+}
+
+function KV({ k, v, up = false, plain = false }: { k: string; v: string; up?: boolean; plain?: boolean }) {
+  return (
+    <View style={styles.kv}>
+      <Text style={[type.slimLabel, styles.kvKey]}>{k}</Text>
+      <Text style={[plain ? type.smallStrong : type.metric, { color: up ? colors.up : colors.ink }]}>{v}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  ink: { color: colors.ink },
+  flex: { flex: 1 },
+  strong: { fontFamily: type.bodyStrong.fontFamily },
+  summary: { borderRadius: radii.card, overflow: 'hidden', padding: 18, gap: 14, backgroundColor: colors.skyFallback },
+  summaryText: { gap: 6 },
+  nextPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: radii.pill,
+    backgroundColor: colors.chipStrong,
+  },
+  pos: {
+    padding: 16,
+    gap: 14,
+    borderRadius: radii.card,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  posPressed: { borderColor: colors.ink },
+  posTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  posName: { flex: 1, gap: 3 },
+  kvRow: { flexDirection: 'row', gap: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
+  kv: { flex: 1, gap: 3 },
+  kvKey: { fontFamily: type.sub.fontFamily, color: colors.ink3 },
+  room: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: radii.dateTile,
+    backgroundColor: colors.paper,
+  },
+  roomDot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.riskHigh },
+  addRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.outline,
+  },
+  addPressed: { borderColor: colors.ink },
+  addIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.pill,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

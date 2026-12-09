@@ -73,7 +73,7 @@ export function HomeActive() {
             <QuickAction icon="plus" label="Add money" dark onPress={goAddMoney} />
             {/* Withdraw is built in phase 6. */}
             <QuickAction icon="arrowUp" label="Withdraw" />
-            <QuickAction icon="repeat" label="Your SIPs" badge={account.sipCount} onPress={() => router.navigate('/funds')} />
+            <QuickAction icon="repeat" label="Your SIPs" badge={account.sipCount} onPress={() => router.navigate('/funds?tab=sips')} />
             <QuickAction icon="list" label="Activity" onPress={() => router.push('/activity')} />
           </View>
         </View>
@@ -117,8 +117,10 @@ export function HomeActive() {
         </View>
 
         {account.loopAlert ? (
-          // Opens the loop's "your SIP" page once phase 4 builds it.
-          <Pressable role="link" style={({ pressed }) => [styles.notice, pressed && styles.noticePressed]}>
+          <Pressable
+            role="link"
+            onPress={() => router.push(`/fund/${account.loopAlert?.fundId}`)}
+            style={({ pressed }) => [styles.notice, pressed && styles.noticePressed]}>
             <View style={styles.noticeIcon}>
               <Icon name="gauge" color={colors.riskHigh} />
             </View>
@@ -134,8 +136,12 @@ export function HomeActive() {
 
         <View style={styles.section}>
           <SectionHeader title="Worth a look" link="All funds" onPress={() => router.navigate('/funds')} />
-          {/* Opens the Tokenized ETFs group once phase 4 builds it. */}
-          <SkyCard sky="dusk" focusY="45%" height={164} label={`${featured.name}, ${featured.label}`}>
+          <SkyCard
+            sky="dusk"
+            focusY="45%"
+            height={164}
+            label={`${featured.name}, ${featured.label}`}
+            onPress={() => router.navigate(`/funds/${featured.group}`)}>
             <View style={styles.featureTop}>
               <Text style={[type.label, styles.ink]}>{featured.label}</Text>
               <RiskTag risk={featured.risk} />

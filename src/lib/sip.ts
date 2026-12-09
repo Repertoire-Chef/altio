@@ -1,0 +1,119 @@
+import { dayMonth, dayMonthShort, dowLong, ordinal, sameDay, usdShort } from '@/lib/format';
+import type { Schedule, Sip } from '@/mock/funds';
+
+/** "$50 every Monday" / "$200 on the 20th" */
+export function scheduleText(amount: number, s: Schedule) {
+  return s.every === 'week' ? `${usdShort(amount)} every ${dowLong(s.weekday)}` : `${usdShort(amount)} on the ${ordinal(s.day)}`;
+}
+
+/** Every payment date from the first one up to and including today, newest first. */
+function paymentDates(sip: Sip, today: Date) {
+  const out: Date[] = [];
+  const d = new Date(sip.since);
+  while (d <= today) {
+    out.push(new Date(d));
+    if (sip.schedule.every === 'week') d.setDate(d.getDate() + 7);
+    else d.setMonth(d.getMonth() + 1);
+  }
+  return out.reverse();
+}
+
+export type Payment = { date: Date; paid: boolean };
+
+export function sipPayments(sip: Sip, today: Date): Payment[] {
+  return paymentDates(sip, today).map((date) => ({ date, paid: !sip.skipped.some((s) => sameDay(s, date)) }));
+}
+
+/** "11 weeks · since 21 Sep · 10 paid, 1 skipped" */
+export function historyLine(sip: Sip, today: Date) {
+  const all = sipPayments(sip, today);
+  const paid = all.filter((p) => p.paid).length;
+  const skipped = all.length - paid;
+  const unit = sip.schedule.every === 'week' ? 'week' : 'month';
+  const parts = [`${all.length} ${unit}${all.length === 1 ? '' : 's'}`, `since ${dayMonthShort(sip.since)}`];
+  parts.push(skipped ? `${paid} paid, ${skipped} skipped` : `${paid} paid`);
+  return parts.join(' · ');
+}
+
+/** "Next payment Fri, 11 Dec · in 4 days" */
+export function nextLine(sip: Sip, today: Date) {
+  const days = Math.round((startOfDay(sip.next) - startOfDay(today)) / 86_400_000);
+  const when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
+  return `Next payment ${dayMonth(sip.next)} · ${when}`;
+}
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+// ---- "Estimate earnings" (Fund-*.dc.html est()) --------------------------------
+
+export type EstimateMode = 'sip' | 'once';
+export type EstimatePeriod = '1m' | '3m' | '1y' | '3y';
+
+export const ESTIMATE_STEPS: Record<EstimateMode, number[]> = {
+  sip: [10, 25, 50, 100, 250],
+  once: [100, 500, 1000, 5000, 10000],
+};
+export const ESTIMATE_PERIODS: { key: EstimatePeriod; weeks: number; inWords: string; end: string }[] = [
+  { key: '1m', weeks: 4, inWords: 'in 1 month', end: 'In 1 month' },
+  { key: '3m', weeks: 13, inWords: 'in 3 months', end: 'In 3 months' },
+  { key: '1y', weeks: 52, inWords: 'in 1 year', end: 'In 1 year' },
+  { key: '3y', weeks: 156, inWords: 'in 3 years', end: 'In 3 years' },
+];
+
+/** Weekly SIP (or one payment) compounding at `rate` a year; 12 bars of invested + earnings. */
+export function estimate(mode: EstimateMode, amount: number, weeks: number, ratePct: number) {
+  const rate = ratePct / 100;
+  const valueAt = (w: number) => {
+    if (mode === 'once') return amount * Math.pow(1 + rate, w / 52);
+    let v = 0;
+    for (let k = 0; k < w; k++) v += amount * Math.pow(1 + rate, (w - k) / 52);
+    return v;
+  };
+  const investedAt = (w: number) => (mode === 'sip' ? amount * w : amount);
+  const total = valueAt(weeks);
+  const invested = investedAt(weeks);
+  const bars = Array.from({ length: 12 }, (_, i) => {
+    const w = Math.max(1, Math.round((weeks * (i + 1)) / 12));
+    const v = valueAt(w);
+    const inv = investedAt(w);
+    return { invested: inv / total, earnings: (v - inv) / total };
+  });
+  return { total, invested, earnings: total - invested, bars };
+}
+
+// ---- "Your value" sample chart ------------------------------------------------
+
+export type ChartRange = '1M' | '6M' | '1Y' | 'All';
+export const CHART_RANGES: ChartRange[] = ['1M', '6M', '1Y', 'All'];
+const RANGE_DAYS: Record<ChartRange, number> = { '1M': 31, '6M': 183, '1Y': 365, All: Infinity };
+
+/**
+ * Deterministic sample series: one step per payment (as many as `putIn`
+ * covers), wiggling in between and ending at today's value.
+ */
+export function sampleValueSeries(sip: Sip, today: Date, range: ChartRange) {
+  let seed = sip.fundId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  const rand = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  const n = Math.max(2, Math.round(sip.putIn / sip.amount));
+  const gapMs = (sip.schedule.every === 'week' ? 7 : 30.4) * 86_400_000;
+  const end = today.getTime();
+  const first = end - n * gapMs;
+  const raw: { t: number; v: number }[] = [];
+  let value = 0;
+  for (let i = 0; i < n; i++) {
+    value += sip.amount;
+    for (let s = 0; s < 5; s++) {
+      if (s > 0) value *= 1 + (rand() - 0.4) * 0.01;
+      raw.push({ t: first + (i + s / 5) * gapMs, v: value });
+    }
+  }
+  raw.push({ t: end, v: value });
+  const scale = sip.value / value;
+  const points = raw.map((p) => ({ t: p.t, v: p.v * scale }));
+  const start = end - RANGE_DAYS[range] * 86_400_000;
+  const shown = points.filter((p) => p.t >= start);
+  return shown.length > 1 ? shown : points.slice(-2);
+}

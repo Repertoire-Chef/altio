@@ -12,6 +12,8 @@ export function SkyCard({
   height,
   onPress,
   label,
+  radius = radii.card,
+  padding = 16,
   children,
 }: {
   sky: SkyName;
@@ -19,6 +21,8 @@ export function SkyCard({
   height: number;
   onPress?: () => void;
   label: string;
+  radius?: number;
+  padding?: number;
   children: ReactNode;
 }) {
   return (
@@ -26,7 +30,7 @@ export function SkyCard({
       role="link"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { height }, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.card, { height, borderRadius: radius, padding }, pressed && styles.pressed]}>
       <Image source={skies[sky]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '50%', top: focusY }} />
       {children}
     </Pressable>

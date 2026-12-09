@@ -56,6 +56,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="activity" />
         <Stack.Screen name="add-money" />
+        <Stack.Screen name="fund/[id]" />
       </Stack.Protected>
     </Stack>
   );
