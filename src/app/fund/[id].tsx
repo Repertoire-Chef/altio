@@ -11,7 +11,7 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { EstimateCard } from '@/features/funds/EstimateCard';
 import { BottomBar, Footnote, HowItWorks, LeverageNote, StatsCard } from '@/features/funds/parts';
 import { PaymentsSection, RoomCard, ValueChart, YourSipCard } from '@/features/funds/SipSections';
-import { fundById, fundFootnote, fundStats, groups, kindLabel, kindOf, riskLabel, sipFor } from '@/mock/funds';
+import { fundById, fundFootnote, fundStats, groups, kindLabel, kindOf, riskLabel, useSip } from '@/mock/funds';
 import { colors, spacing, type } from '@/theme';
 
 /**
@@ -23,7 +23,8 @@ export default function FundScreen() {
   const { id, view } = useLocalSearchParams<{ id: string; view?: string }>();
   const fund = fundById(id) ?? fundById('rwa-vault')!;
   const group = groups[fund.group];
-  const sip = view === 'about' ? undefined : sipFor(fund.id);
+  const held = useSip(fund.id);
+  const sip = view === 'about' ? undefined : held;
   const loop = kindOf(fund) === 'loop';
   const night = group.sky === 'night';
   const fg = night ? colors.white : colors.ink;
@@ -86,8 +87,11 @@ export default function FundScreen() {
           ) : (
             <>
               <Button label="Invest once" variant="outline" style={styles.barBtn} />
-              {/* Opens SIP-Amount in phase 5. */}
-              <Button label="Start a SIP" style={styles.barBtn} />
+              <Button
+                label="Start a SIP"
+                style={styles.barBtn}
+                onPress={() => router.push({ pathname: '/sip/amount', params: { fund: fund.id } })}
+              />
             </>
           )}
         </BottomBar>
@@ -96,9 +100,9 @@ export default function FundScreen() {
         {sip ? (
           <>
             <YourSipCard sip={sip} />
-            <ValueChart sip={sip} />
+            {sip.putIn > 0 ? <ValueChart sip={sip} /> : null}
             {loop ? <RoomCard /> : null}
-            <PaymentsSection sip={sip} />
+            {sip.putIn > 0 ? <PaymentsSection sip={sip} /> : null}
             <View style={styles.section}>
               <SectionHeader
                 title="About this fund"

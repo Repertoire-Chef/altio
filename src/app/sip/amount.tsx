@@ -1,0 +1,143 @@
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/icons/Icon';
+import { Keypad, useAmountInput } from '@/components/Keypad';
+import { FlowHeader } from '@/features/sip/FlowHeader';
+import { ScheduleSheet } from '@/features/sip/ScheduleSheet';
+import { useEdgePadding } from '@/hooks/useEdgePadding';
+import { usd, usdWhole } from '@/lib/format';
+import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
+import { account } from '@/mock/account';
+import { fundById, type Schedule } from '@/mock/funds';
+import { colors, radii, spacing, type } from '@/theme';
+
+/** Start a SIP, step 1 — design/screens/SIP-Amount.dc.html (+ -WeeklySheet, -Monthly). */
+export default function SipAmount() {
+  const { fund: fundId } = useLocalSearchParams<{ fund: string }>();
+  const fund = fundById(fundId) ?? fundById('rwa-vault')!;
+  const amount = useAmountInput('50');
+  const [schedule, setSchedule] = useState<Schedule>({ every: 'week', weekday: 1 });
+  const [sheet, setSheet] = useState(false);
+  const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
+  useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
+
+  const ok = amount.value >= MIN_SIP;
+  const hint = ok
+    ? `≈ ${usdWhole(yearProjection(amount.value, schedule, fund.rate))} in 1 year at today’s rate`
+    : `SIPs start at $${MIN_SIP}`;
+
+  const next = () =>
+    router.push({
+      pathname: '/sip/review',
+      params: {
+        fund: fund.id,
+        amount: String(amount.value),
+        every: schedule.every,
+        day: String(schedule.every === 'week' ? schedule.weekday : schedule.day),
+      },
+    });
+
+  return (
+    <View style={styles.screen}>
+      <View style={[styles.body, { paddingTop }]}>
+        <FlowHeader fund={fund} step={1} />
+        <View style={styles.amountBlock}>
+          <Text style={[type.body, styles.ink3]}>Investment amount</Text>
+          <Text style={[type.amount, styles.ink]} adjustsFontSizeToFit numberOfLines={1} aria-live="polite">
+            ${amount.text}
+          </Text>
+          <Text style={[type.small, styles.ink3]}>{hint}</Text>
+        </View>
+        <View style={styles.pillRow}>
+          <Pressable
+            role="button"
+            aria-haspopup="dialog"
+            onPress={() => setSheet(true)}
+            style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}>
+            <Icon name="calendar" size={18} />
+            <Text style={[type.bodyStrong, styles.ink]}>{scheduleChoice(schedule)}</Text>
+            <Icon name="chevronDown" size={16} strokeWidth={2} />
+          </Pressable>
+        </View>
+        <View style={styles.flex} />
+        <View style={styles.balance}>
+          <View style={styles.walletIcon}>
+            <Icon name="wallet" />
+          </View>
+          <View style={styles.balanceText}>
+            <Text style={[type.bodyStrong, styles.ink]}>[Brand] balance</Text>
+            <Text style={[type.sub, styles.ink3]}>{usd(account.cash)} available</Text>
+          </View>
+        </View>
+        <Keypad onKey={amount.press} />
+      </View>
+
+      <View style={[styles.bottom, { paddingBottom }]}>
+        <Button label="Continue" disabled={!ok} onPress={next} />
+      </View>
+
+      <ScheduleSheet
+        open={sheet}
+        value={schedule}
+        onClose={() => setSheet(false)}
+        onApply={(s) => {
+          setSchedule(s);
+          setSheet(false);
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  ink: { color: colors.ink },
+  ink3: { color: colors.ink3 },
+  flex: { flex: 1 },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  body: { flex: 1, paddingHorizontal: spacing.screenX, paddingBottom: 100 },
+  amountBlock: { alignItems: 'center', gap: 6, paddingTop: 56 },
+  pillRow: { alignItems: 'center', paddingTop: 22 },
+  pill: {
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.line2Stronger,
+    backgroundColor: colors.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pillPressed: { borderColor: colors.ink },
+  balance: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.line2,
+  },
+  walletIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.pill,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  balanceText: { gap: 2 },
+  bottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: 14,
+    paddingHorizontal: spacing.screenX,
+    backgroundColor: colors.paper,
+  },
+});

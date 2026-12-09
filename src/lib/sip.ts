@@ -117,3 +117,47 @@ export function sampleValueSeries(sip: Sip, today: Date, range: ChartRange) {
   const shown = points.filter((p) => p.t >= start);
   return shown.length > 1 ? shown : points.slice(-2);
 }
+
+// ---- Start a SIP: schedule choice ------------------------------------------------
+
+export const WEEKDAYS = [1, 2, 3, 4, 5]; // Mon–Fri
+const SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const weekdayShort = (d: number) => SHORT[d];
+
+/** First payment on or after today. */
+export function firstPayment(s: Schedule, today: Date) {
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (s.every === 'week') {
+    t.setDate(t.getDate() + ((s.weekday - t.getDay() + 7) % 7));
+    return t;
+  }
+  if (s.day < t.getDate()) t.setMonth(t.getMonth() + 1);
+  t.setDate(s.day);
+  return t;
+}
+
+/** "Mon, 7 Dec" for weekly, "20 Dec" for monthly (as the screens write it). */
+export const firstPaymentText = (s: Schedule, today: Date) =>
+  s.every === 'week' ? dayMonth(firstPayment(s, today)) : dayMonthShort(firstPayment(s, today));
+
+/** Amount screen pill: "Weekly on Monday" / "Monthly on the 20th". */
+export const scheduleChoice = (s: Schedule) =>
+  s.every === 'week' ? `Weekly on ${dowLong(s.weekday)}` : `Monthly on the ${ordinal(s.day)}`;
+
+/** Review row: "Every Monday" / "20th of every month". */
+export const scheduleShort = (s: Schedule) =>
+  s.every === 'week' ? `Every ${dowLong(s.weekday)}` : `${ordinal(s.day)} of every month`;
+
+/** Result text: "$50 every Monday" / "$200 on the 20th of every month". */
+export const scheduleSentence = (amount: number, s: Schedule) =>
+  s.every === 'week' ? `${usdShort(amount)} every ${dowLong(s.weekday)}` : `${usdShort(amount)} on the ${ordinal(s.day)} of every month`;
+
+/** Value after a year of payments at `ratePct` a year (SIP-Amount.dc.html). */
+export function yearProjection(amount: number, s: Schedule, ratePct: number) {
+  const per = s.every === 'week' ? 52 : 12;
+  let v = 0;
+  for (let k = 0; k < per; k++) v += amount * Math.pow(1 + ratePct / 100, (per - k) / per);
+  return v;
+}
+
+export const MIN_SIP = 10;

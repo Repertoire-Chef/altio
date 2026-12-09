@@ -1,0 +1,70 @@
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Icon } from '@/components/icons/Icon';
+import { Monogram } from '@/components/Monogram';
+import { RISK_DOT } from '@/components/RiskTag';
+import type { Fund } from '@/mock/funds';
+import { colors, radii, sizes, type } from '@/theme';
+
+/** Back · fund chip · "1/2", then the two-part progress bar (SIP-Amount / SIP-Review). */
+export function FlowHeader({ fund, step }: { fund: Fund; step: 1 | 2 }) {
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.row}>
+        <Pressable
+          role="button"
+          accessibilityLabel="Back"
+          onPress={() => router.back()}
+          hitSlop={6}
+          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
+          <Icon name="back" size={18} strokeWidth={2} />
+        </Pressable>
+        <View style={styles.chip}>
+          <Monogram text={fund.mono} size={28} />
+          <Text style={[type.fieldLabel, styles.chipName]}>{fund.name}</Text>
+          <View style={[styles.dot, { backgroundColor: RISK_DOT[fund.risk] }]} />
+        </View>
+        <Text style={[type.numeral, styles.step]}>{step}/2</Text>
+      </View>
+      <View aria-label={`Step ${step} of 2`} style={styles.bars}>
+        <View style={[styles.bar, styles.barOn]} />
+        <View style={[styles.bar, step === 2 && styles.barOn]} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  back: {
+    width: sizes.iconButton,
+    height: sizes.iconButton,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.line2Strong,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backPressed: { borderColor: colors.ink },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 6,
+    paddingLeft: 6,
+    paddingRight: 12,
+    borderRadius: radii.pill,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line2,
+  },
+  chipName: { color: colors.ink, fontFamily: type.bodyStrong.fontFamily },
+  dot: { width: 8, height: 8, borderRadius: radii.pill },
+  step: { width: sizes.iconButton, textAlign: 'right', color: colors.ink3 },
+  bars: { flexDirection: 'row', gap: 6 },
+  bar: { flex: 1, height: 4, borderRadius: radii.pill, backgroundColor: colors.line2Strong },
+  barOn: { backgroundColor: colors.ink },
+});

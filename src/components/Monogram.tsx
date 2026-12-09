@@ -3,9 +3,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, radii, type } from '@/theme';
 
 /** Black circle with a fund's letter (K, L) or "ETF". `onDark` on night skies. */
-export function Monogram({ text, size = 40, onDark = false }: { text: string; size?: 40 | 32; onDark?: boolean }) {
+export function Monogram({ text, size = 40, onDark = false }: { text: string; size?: 40 | 32 | 28; onDark?: boolean }) {
   const long = text.length > 1;
-  const fontSize = size === 40 ? (long ? 10 : 15) : long ? 9 : 13;
+  const fontSize = size === 40 ? (long ? 10 : 15) : size === 32 ? (long ? 9 : 13) : long ? 8 : 12;
   return (
     <View
       aria-hidden

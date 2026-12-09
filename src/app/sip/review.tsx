@@ -1,0 +1,99 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { Monogram } from '@/components/Monogram';
+import { RiskDot } from '@/components/RiskTag';
+import { SlideToConfirm } from '@/components/SlideToConfirm';
+import { FlowHeader } from '@/features/sip/FlowHeader';
+import { scheduleFromParams, type SipParams } from '@/features/sip/params';
+import { useEdgePadding } from '@/hooks/useEdgePadding';
+import { usd, usdWhole } from '@/lib/format';
+import { firstPaymentText, scheduleShort, yearProjection } from '@/lib/sip';
+import { account, MOCK_TODAY } from '@/mock/account';
+import { fundById, riskLabel } from '@/mock/funds';
+import { colors, radii, spacing, type } from '@/theme';
+
+/** Start a SIP, step 2 — design/screens/SIP-Review.dc.html (+ -Monthly). */
+export default function SipReview() {
+  const params = useLocalSearchParams<SipParams>();
+  const fund = fundById(params.fund) ?? fundById('rwa-vault')!;
+  const amount = Number(params.amount) || 0;
+  const schedule = scheduleFromParams(params);
+  const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop }]} showsVerticalScrollIndicator={false}>
+        <FlowHeader fund={fund} step={2} />
+        <Text role="heading" style={[type.reviewTitle, styles.ink, styles.title]}>
+          Review your SIP
+        </Text>
+        <View style={styles.card}>
+          <View style={[styles.row, styles.fundRow]}>
+            <Monogram text={fund.mono} />
+            <View style={styles.fundText}>
+              <Text style={[type.option, styles.ink, styles.semibold]}>{fund.name}</Text>
+              <RiskDot risk={fund.risk} label={riskLabel(fund.risk)} />
+            </View>
+          </View>
+          <Row k="Amount" v={usd(amount)} />
+          <Row k="Schedule" v={scheduleShort(schedule)} />
+          <Row k="First payment" v={firstPaymentText(schedule, MOCK_TODAY)} />
+          <Row k="Paid from" v="[Brand] balance" sub={`${usd(account.cash)} available`} />
+          <Row k="Fees" v="$[fee]" />
+          <Row
+            k="In 1 year"
+            v={`≈ ${usdWhole(yearProjection(amount, schedule, fund.rate))}`}
+            sub="at today’s rate, not guaranteed"
+            last
+          />
+        </View>
+        <Text style={[type.footnote, styles.terms]}>Pause or stop anytime. By continuing you agree to the SIP terms.</Text>
+      </ScrollView>
+      <View style={[styles.bottom, { paddingBottom }]}>
+        <SlideToConfirm
+          label="Slide to start SIP"
+          onConfirm={() => router.push({ pathname: '/sip/result', params })}
+        />
+      </View>
+    </View>
+  );
+}
+
+function Row({ k, v, sub, last = false }: { k: string; v: string; sub?: string; last?: boolean }) {
+  return (
+    <View style={[styles.row, !last && styles.line]}>
+      <Text style={[type.body, styles.ink3]}>{k}</Text>
+      <View style={styles.vBlock}>
+        <Text style={[type.bodyStrong, styles.ink, styles.right]}>{v}</Text>
+        {sub ? <Text style={[type.sub, styles.ink3, styles.right]}>{sub}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  ink: { color: colors.ink },
+  ink3: { color: colors.ink3 },
+  semibold: { fontFamily: type.bodyStrong.fontFamily },
+  right: { textAlign: 'right' },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  content: { paddingHorizontal: spacing.screenX, paddingBottom: 120, gap: 16 },
+  title: { marginTop: 6 },
+  card: { backgroundColor: colors.card, borderRadius: radii.card, paddingVertical: 8, paddingHorizontal: 18 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 14 },
+  fundRow: { justifyContent: 'flex-start', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.line },
+  fundText: { gap: 2 },
+  line: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  vBlock: { flexShrink: 1, alignItems: 'flex-end' },
+  terms: { color: colors.ink3, textAlign: 'center' },
+  bottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingTop: 14,
+    paddingHorizontal: spacing.screenX,
+    backgroundColor: colors.paper,
+  },
+});

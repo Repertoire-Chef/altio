@@ -9,7 +9,7 @@ import { Segmented } from '@/features/funds/parts';
 import { SipList } from '@/features/funds/SipList';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { Icon } from '@/components/icons/Icon';
-import { sips } from '@/mock/funds';
+import { useSips } from '@/mock/funds';
 import { colors, radii, sizes, spacing, type } from '@/theme';
 
 type Tab = 'explore' | 'sips';
@@ -17,6 +17,7 @@ type Tab = 'explore' | 'sips';
 /** Funds — design/screens/Funds.dc.html and Funds-SIPs.dc.html. `?tab=sips` opens Your SIPs. */
 export default function FundsScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
+  const sips = useSips();
   const tab: Tab = params.tab === 'sips' ? 'sips' : 'explore';
   const setTab = (t: Tab) => router.setParams({ tab: t });
   const { paddingTop } = useEdgePadding(60, 0);

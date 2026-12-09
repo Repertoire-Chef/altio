@@ -69,3 +69,5 @@ export function ordinal(n: number) {
 export function usdCompact(n: number) {
   return n >= 1000 ? `$${(n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K` : `$${n}`;
 }
+/** $2,679 — whole dollars for estimates. */
+export const usdWhole = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;

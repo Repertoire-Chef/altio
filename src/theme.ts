@@ -52,6 +52,9 @@ export const colors = {
   segBg: '#E9E7E1',
   barInvested: '#D8D6D0',
   shadow: 'rgba(11,11,12,0.35)',
+  // Keypad, sheets, results
+  keyPressed: '#ECEAE5',
+  scrimSheet: 'rgba(11,11,12,0.35)',
 } as const;
 
 /** Font family names as registered by @expo-google-fonts in app/_layout. */
@@ -131,6 +134,17 @@ export const type = {
   note: { fontFamily: fonts.inter400, fontSize: 13, lineHeight: 19.5 },
   footnote: { fontFamily: fonts.inter400, fontSize: 12, lineHeight: 18 },
   monoLetter: { fontFamily: fonts.tight600, fontSize: 15 },
+  // Start a SIP / Withdraw
+  amount: { fontFamily: fonts.tight500, fontSize: 64, lineHeight: 67, letterSpacing: em(-0.04, 64) },
+  key: { fontFamily: fonts.tight500, fontSize: 26 },
+  sheetTitle: { fontFamily: fonts.tight500, fontSize: 24, letterSpacing: em(-0.02, 24) },
+  option: { fontFamily: fonts.inter500, fontSize: 16 },
+  reviewTitle: { fontFamily: fonts.tight500, fontSize: 30, letterSpacing: em(-0.03, 30) },
+  resultTitle: { fontFamily: fonts.tight500, fontSize: 40, lineHeight: 40, letterSpacing: em(-0.035, 40) },
+  waitTitle: { fontFamily: fonts.tight500, fontSize: 36, lineHeight: 37, letterSpacing: em(-0.035, 36) },
+  resultBody: { fontFamily: fonts.inter400, fontSize: 15, lineHeight: 22 },
+  calDay: { fontFamily: fonts.inter500, fontSize: 14, fontVariant: ['tabular-nums'] },
+  calDayOn: { fontFamily: fonts.inter600, fontSize: 14, fontVariant: ['tabular-nums'] },
 } as const;
 
 export const radii = {
@@ -148,6 +162,10 @@ export const radii = {
   schedule: 16,
   bar: 5,
   swatch: 3,
+  sheetTop: 32,
+  result: 36,
+  key: 14,
+  calDay: 12,
   pill: 999,
 } as const;
 
@@ -177,6 +195,10 @@ export const sizes = {
   avatar: 40,
   /** Height of the pinned sky strip once a collapsing header is stuck. */
   pinnedStrip: 108,
+  key: 60,
+  slide: 64,
+  knob: 52,
+  badge: 76,
 } as const;
 
 export const shadows = {
@@ -185,12 +207,19 @@ export const shadows = {
   focusRing: '0 0 0 4px rgba(11,11,12,0.08)',
   card: '0 8px 24px rgba(11,11,12,0.08)',
   qr: '0 10px 30px rgba(11,11,12,0.12)',
+  badgeOk: '0 10px 30px rgba(20,50,90,0.25)',
+  badgeFail: '0 10px 30px rgba(20,20,30,0.3)',
   chip: '0 1px 3px rgba(11,11,12,0.08)',
 } as const;
 
 /** Motion curves from DESIGN.md §7 (CSS cubic-béziers). */
 export const easings = {
   stretch: Easing.bezier(0.3, 1.25, 0.4, 1),
+  reveal: Easing.bezier(0.2, 0.7, 0.2, 1),
+  pop: Easing.bezier(0.3, 1.4, 0.5, 1),
+  easeIn: Easing.bezier(0.42, 0, 1, 1),
+  easeOut: Easing.bezier(0, 0, 0.58, 1),
+  easeInOut: Easing.bezier(0.42, 0, 0.58, 1),
   bounce: Easing.bezier(0.3, 1.6, 0.5, 1),
   standard: Easing.bezier(0.2, 0.8, 0.2, 1),
   /** CSS `ease`, used where the design only says "transition: … .3s". */
@@ -206,6 +235,7 @@ export const durations = {
   bounce: 450,
   navHide: 450,
   fadeUp: 350,
+  sheet: 350,
 } as const;
 
 export const nav = {

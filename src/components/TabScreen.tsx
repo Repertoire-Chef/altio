@@ -3,7 +3,7 @@ import { useCallback, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { useHideNavOnScroll } from '@/components/NavPill/navVisibility';
+import { useHideNavOnScroll, useNavHidden } from '@/components/NavPill/navVisibility';
 import { colors, durations, easings, spacing } from '@/theme';
 
 /**
@@ -13,12 +13,15 @@ import { colors, durations, easings, spacing } from '@/theme';
 export function TabScreen({ children }: { children: ReactNode }) {
   const onScroll = useHideNavOnScroll();
   const progress = useSharedValue(0);
+  const navHidden = useNavHidden();
 
   useFocusEffect(
     useCallback(() => {
+      // Coming back to a screen always shows the nav pill again.
+      navHidden?.set(0);
       progress.set(0);
       progress.set(withTiming(1, { duration: durations.fadeUp, easing: easings.standard }));
-    }, [progress]),
+    }, [progress, navHidden]),
   );
 
   const fadeUp = useAnimatedStyle(() => ({

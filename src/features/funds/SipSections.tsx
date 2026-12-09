@@ -13,7 +13,8 @@ import { colors, radii, sizes, type } from '@/theme';
 /** "YOUR SIP" card: status, value, schedule, history. */
 export function YourSipCard({ sip }: { sip: Sip }) {
   const earned = sip.value - sip.putIn;
-  const pct = ((earned / sip.putIn) * 100).toFixed(1);
+  const pct = (sip.putIn ? (earned / sip.putIn) * 100 : 0).toFixed(1);
+  const started = sip.putIn > 0;
   return (
     <View style={[styles.card, styles.sipCard]}>
       <View style={styles.between}>
@@ -42,7 +43,8 @@ export function YourSipCard({ sip }: { sip: Sip }) {
           <Text style={[type.sub, { color: colors.bodyMuted }]}>{nextLine(sip, MOCK_TODAY)}</Text>
         </View>
       </View>
-      <Text style={[type.sub, styles.ink3]}>{historyLine(sip, MOCK_TODAY)}</Text>
+      {/* A SIP that was just started has no history yet. */}
+      {started ? <Text style={[type.sub, styles.ink3]}>{historyLine(sip, MOCK_TODAY)}</Text> : null}
     </View>
   );
 }

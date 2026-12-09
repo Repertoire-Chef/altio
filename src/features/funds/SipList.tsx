@@ -7,11 +7,12 @@ import { Monogram } from '@/components/Monogram';
 import { skies } from '@/constants/skies';
 import { dayMonth, usd, usdShort, usdSigned } from '@/lib/format';
 import { scheduleText } from '@/lib/sip';
-import { fundById, sips } from '@/mock/funds';
+import { fundById, useSips } from '@/mock/funds';
 import { colors, radii, type } from '@/theme';
 
 /** Funds · Your SIPs: totals on a sky card, one card per SIP, "Start another SIP". */
 export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
+  const sips = useSips();
   const value = sips.reduce((a, s) => a + s.value, 0);
   const putIn = sips.reduce((a, s) => a + s.putIn, 0);
   const next = [...sips].sort((a, b) => a.next.getTime() - b.next.getTime())[0];

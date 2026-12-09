@@ -2,6 +2,8 @@
  * Fund catalogue and the user's SIPs (sample data, DESIGN.md §8).
  * Fund figures written as x.x% / $x.xx are the design's placeholders.
  */
+import { useSyncExternalStore } from 'react';
+
 import type { SkyName } from '@/constants/skies';
 import type { RiskLevel } from '@/mock/account';
 
@@ -236,7 +238,7 @@ export type Sip = {
   roomLeft?: number;
 };
 
-export const sips: Sip[] = [
+let sips: Sip[] = [
   {
     fundId: 'rwa-vault',
     amount: 50,
@@ -270,4 +272,23 @@ export const sips: Sip[] = [
   },
 ];
 
-export const sipFor = (fundId: string) => sips.find((s) => s.fundId === fundId);
+// A tiny in-memory store so a SIP started in the app shows up straight away.
+const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const getSips = () => sips;
+
+export function addSip(sip: Sip) {
+  sips = [...sips.filter((s) => s.fundId !== sip.fundId), sip];
+  listeners.forEach((l) => l());
+}
+
+export function useSips() {
+  return useSyncExternalStore(subscribe, getSips);
+}
+
+export function useSip(fundId: string) {
+  return useSips().find((s) => s.fundId === fundId);
+}
