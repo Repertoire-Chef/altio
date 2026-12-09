@@ -4,10 +4,11 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useAuth } from '@/auth/AuthProvider';
+import { googleSignIn, useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/Button';
 import { BrandMark, GoogleIcon, MailIcon } from '@/components/icons';
 import { skies } from '@/constants/skies';
+import { useErrorToast } from '@/components/Toast';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { colors, radii, spacing, type } from '@/theme';
 
@@ -15,6 +16,7 @@ import { colors, radii, spacing, type } from '@/theme';
 export default function Welcome() {
   const { signInWithGoogle } = useAuth();
   const pad = useEdgePadding(64, spacing.authBottom);
+  const [toast, showError] = useErrorToast(pad.paddingTop);
   useFocusEffect(useCallback(() => setStatusBarStyle('light'), []));
 
   return (
@@ -48,7 +50,7 @@ export default function Welcome() {
                 <GoogleIcon />
               </View>
             }
-            onPress={signInWithGoogle}
+            onPress={() => googleSignIn(signInWithGoogle, showError)}
           />
           <Button
             label="Continue with email"
@@ -63,6 +65,7 @@ export default function Welcome() {
           </Text>
         </View>
       </View>
+      {toast}
     </View>
   );
 }

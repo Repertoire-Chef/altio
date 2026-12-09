@@ -45,14 +45,16 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 ## Running locally (Linux, Android emulator)
 - Start the emulator with `scripts/emulator.sh` (renders on the NVIDIA GPU; the AVD has 4 GB RAM —
   at 2 GB Android's low-memory killer closed Expo Go).
-- `npx expo start`, then on the emulator: `adb reverse tcp:8081 tcp:8081` and open `exp://127.0.0.1:8081` in Expo Go.
-  Expo Go works until Privy is added (phase 7), which needs a development build (`expo-dev-client`).
+- The app uses Privy, so it runs in a **development build**, not Expo Go. Build and install it with
+  `npx expo run:android` (native folders are generated and git-ignored). After that, start Metro with
+  `npx expo start --dev-client` and `adb reverse tcp:8081 tcp:8081`. Rebuild only when native packages change.
 - iOS can't be tested from this machine; use a Mac or EAS.
 - Before calling a phase done: `npx tsc --noEmit` and `npx expo lint`.
 - Shared values: use `.get()` / `.set()` (React Compiler is on; `.value` writes fail lint).
 - Android quirks: nested `<Text>` loses its underline after a re-render (use `TextLink`), and `TextInput`
   ignores horizontal padding (pad a wrapping `View` instead).
-- Mock auth keeps the session in SecureStore. To see sign-in again on the emulator:
-  `adb shell pm clear host.exp.exponent` (resets Expo Go).
+- Sign-in is Privy (Google, or email + code). Public IDs live in `.env.local`; server secrets in
+  git-ignored `server/.env`. Privy keeps the session on the device; to see sign-in again on the emulator:
+  `adb shell pm clear com.altio.app`.
 - Sample data lives in `src/mock/account.ts`. Flip `MOCK_ACCOUNT` ('active' | 'new') to see Home vs Home-New,
   and `MOCK_CASH` ('low' | 'enough') for the low-cash warning. Sample dates assume today is Mon 7 Dec 2026.

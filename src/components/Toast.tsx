@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { Icon } from '@/components/icons/Icon';
+import { Icon, type IconName } from '@/components/icons/Icon';
 import { colors, durations, easings, radii, type } from '@/theme';
 
 /** Black pill that drops in from the top (DESIGN.md §7.4). Mount to show. */
-export function Toast({ message, top }: { message: string; top: number }) {
+export function Toast({ message, top, icon = 'check' }: { message: string; top: number; icon?: IconName }) {
   const t = useSharedValue(0);
   useEffect(() => {
     t.set(withTiming(1, { duration: durations.fadeUp, easing: easings.standard }));
@@ -16,7 +16,7 @@ export function Toast({ message, top }: { message: string; top: number }) {
   return (
     <View pointerEvents="none" style={[styles.wrap, { top }]}>
       <Animated.View role="status" aria-live="polite" style={[styles.toast, style]}>
-        <Icon name="check" size={18} strokeWidth={2.2} color={colors.white} />
+        <Icon name={icon} size={18} strokeWidth={2.2} color={colors.white} />
         <Text style={[type.toast, { color: colors.white }]}>{message}</Text>
       </Animated.View>
     </View>
@@ -35,3 +35,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
 });
+
+/** Shows an error toast for a few seconds: `const [toast, showError] = useErrorToast(top)`. */
+export function useErrorToast(top: number) {
+  const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(() => setMessage(null), 3500);
+    return () => clearTimeout(t);
+  }, [message]);
+  const node = message ? <Toast key={message} message={message} top={top} icon="alertCircle" /> : null;
+  return [node, setMessage] as const;
+}

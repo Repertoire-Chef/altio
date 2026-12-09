@@ -1,14 +1,18 @@
-import * as SecureStore from 'expo-secure-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-
-import { MOCK_GOOGLE_EMAIL } from '@/mock/auth';
+import {
+  PrivyProvider,
+  useEmbeddedSolanaWallet,
+  useLoginWithEmail,
+  useLoginWithOAuth,
+  usePrivy,
+} from '@privy-io/expo';
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 
 /**
- * Mock auth (phase 2). The shape mirrors what Privy will provide in phase 7:
- * Google OAuth, or email + 6-digit one-time code. Any 6 digits are accepted.
- * The session is kept in SecureStore so it survives reloads during development.
+ * Sign-in with Privy: Google OAuth, or email + 6-digit one-time code.
+ * Every user gets an embedded Solana wallet on first sign-in (never shown in the UI).
+ * Screens only use this hook, so they don't depend on Privy directly.
  */
-export type Session = { email: string; method: 'google' | 'email' };
+export type Session = { email: string | null; userId: string; walletAddress: string | null };
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
 type AuthContextValue = {
@@ -18,50 +22,74 @@ type AuthContextValue = {
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Privy access token for calls to our backend. */
+  getAccessToken: () => Promise<string | null>;
 };
 
-const STORAGE_KEY = 'mock-session';
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const APP_ID = process.env.EXPO_PUBLIC_PRIVY_APP_ID ?? '';
+const CLIENT_ID = process.env.EXPO_PUBLIC_PRIVY_CLIENT_ID ?? '';
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<Status>('loading');
-  const [session, setSession] = useState<Session | null>(null);
+  return (
+    <PrivyProvider
+      appId={APP_ID}
+      clientId={CLIENT_ID}
+      config={{ embedded: { solana: { createOnLogin: 'users-without-wallets' } } }}>
+      <AuthBridge>{children}</AuthBridge>
+    </PrivyProvider>
+  );
+}
 
+function AuthBridge({ children }: { children: ReactNode }) {
+  const { isReady, user, logout, getAccessToken } = usePrivy();
+  const email = useLoginWithEmail();
+  const oauth = useLoginWithOAuth();
+  const solana = useEmbeddedSolanaWallet();
+
+  // Safety net: create the Solana wallet if the user somehow has none.
+  const needsWallet = !!user && solana.status === 'not-created';
   useEffect(() => {
-    SecureStore.getItemAsync(STORAGE_KEY)
-      .then((raw) => {
-        const saved = raw ? (JSON.parse(raw) as Session) : null;
-        setSession(saved);
-        setStatus(saved ? 'signedIn' : 'signedOut');
-      })
-      .catch(() => setStatus('signedOut'));
-  }, []);
+    if (needsWallet && solana.create) solana.create().catch(() => {});
+  }, [needsWallet, solana]);
 
-  const start = useCallback(async (next: Session) => {
-    await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(next));
-    setSession(next);
-    setStatus('signedIn');
-  }, []);
+  const session = useMemo<Session | null>(() => {
+    if (!user) return null;
+    let mail: string | null = null;
+    for (const a of user.linked_accounts) {
+      if (a.type === 'email') mail = a.address;
+      else if (a.type === 'google_oauth' && !mail) mail = a.email;
+    }
+    const wallet = solana.wallets?.[0]?.address ?? null;
+    return { email: mail, userId: user.id, walletAddress: wallet };
+  }, [user, solana.wallets]);
+
+  // Development check: who is signed in, their wallet, and whether a backend token is available.
+  useEffect(() => {
+    if (!__DEV__ || !session) return;
+    getAccessToken().then((t) =>
+      console.log('[auth]', JSON.stringify({ ...session, wallet: solana.status, accessToken: t ? `${t.length} chars` : null })),
+    );
+  }, [session, solana.status, getAccessToken]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      status,
+      status: !isReady ? 'loading' : user ? 'signedIn' : 'signedOut',
       session,
-      signInWithGoogle: () => start({ email: MOCK_GOOGLE_EMAIL, method: 'google' }),
-      sendCode: async () => {
-        // Mock: nothing is sent. Phase 7 calls Privy here.
+      signInWithGoogle: async () => {
+        await oauth.login({ provider: 'google' });
       },
-      verifyCode: async (email, code) => {
-        if (!/^\d{6}$/.test(code)) throw new Error('Enter all 6 digits');
-        await start({ email: email.trim(), method: 'email' });
+      sendCode: async (address) => {
+        await email.sendCode({ email: address.trim() });
       },
-      signOut: async () => {
-        await SecureStore.deleteItemAsync(STORAGE_KEY);
-        setSession(null);
-        setStatus('signedOut');
+      verifyCode: async (address, code) => {
+        await email.loginWithCode({ email: address.trim(), code });
       },
+      signOut: logout,
+      getAccessToken,
     }),
-    [status, session, start],
+    [isReady, user, session, oauth, email, logout, getAccessToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -71,6 +99,17 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
+}
+
+/** Runs Google sign-in; closing the browser sheet is not an error. */
+export async function googleSignIn(signIn: () => Promise<void>, onError: (message: string) => void) {
+  try {
+    await signIn();
+  } catch (e) {
+    if (/cancel|dismiss/i.test(String(e))) return;
+    if (__DEV__) console.warn('Google sign-in failed', e);
+    onError('Couldn’t sign in with Google. Try again.');
+  }
 }
 
 /** Same check as Email.dc.html. */

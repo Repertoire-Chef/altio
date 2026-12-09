@@ -3,12 +3,13 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { isValidEmail, useAuth } from '@/auth/AuthProvider';
+import { googleSignIn, isValidEmail, useAuth } from '@/auth/AuthProvider';
 import { BackButton } from '@/components/BackButton';
 import { Button } from '@/components/Button';
 import { ArrowRightIcon } from '@/components/icons';
 import { StepSky } from '@/components/StepSky';
 import { TextLink } from '@/components/TextLink';
+import { useErrorToast } from '@/components/Toast';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 
@@ -18,13 +19,23 @@ export default function EmailScreen() {
   const pad = useEdgePadding(spacing.authTop, spacing.authBottom);
   const [email, setEmail] = useState('');
   const [focused, setFocused] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [toast, showError] = useErrorToast(pad.paddingTop);
   const valid = isValidEmail(email);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
 
   const submit = async () => {
-    if (!valid) return;
-    await sendCode(email.trim());
-    router.push({ pathname: '/code', params: { email: email.trim() } });
+    if (!valid || busy) return;
+    setBusy(true);
+    try {
+      await sendCode(email.trim());
+      router.push({ pathname: '/code', params: { email: email.trim() } });
+    } catch (e) {
+      if (__DEV__) console.warn('sendCode failed', e);
+      showError('Couldn’t send the code. Try again.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -78,9 +89,10 @@ export default function EmailScreen() {
             onPress={submit}
             trailing={(c) => <ArrowRightIcon color={c} />}
           />
-          <TextLink prefix="Prefer Google?" link="Continue with Google" onPress={signInWithGoogle} style={styles.center} />
+          <TextLink prefix="Prefer Google?" link="Continue with Google" onPress={() => googleSignIn(signInWithGoogle, showError)} style={styles.center} />
         </View>
       </View>
+      {toast}
     </KeyboardAvoidingView>
   );
 }

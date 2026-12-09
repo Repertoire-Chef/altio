@@ -9,8 +9,9 @@ import { Button } from '@/components/Button';
 import { CodeInput } from '@/components/CodeInput';
 import { StepSky } from '@/components/StepSky';
 import { TextLink } from '@/components/TextLink';
+import { useErrorToast } from '@/components/Toast';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
-import { RESEND_SECONDS } from '@/mock/auth';
+import { RESEND_SECONDS } from '@/auth/constants';
 import { colors, spacing, type } from '@/theme';
 
 /** One-time code — design/screens/Code.dc.html */
@@ -20,7 +21,24 @@ export default function CodeScreen() {
   const pad = useEdgePadding(spacing.authTop, spacing.authBottom);
   const [code, setCode] = useState('');
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  const [busy, setBusy] = useState(false);
+  const [toast, showError] = useErrorToast(pad.paddingTop);
   const complete = code.length === 6;
+
+  // On success the root navigator swaps to the signed-in screens by itself.
+  const verify = async () => {
+    if (!complete || busy) return;
+    setBusy(true);
+    try {
+      await verifyCode(email, code);
+    } catch (e) {
+      if (__DEV__) console.warn('verifyCode failed', e);
+      showError('That code didn’t work. Try again.');
+      setCode('');
+    } finally {
+      setBusy(false);
+    }
+  };
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
 
   useEffect(() => {
@@ -32,7 +50,11 @@ export default function CodeScreen() {
   const resend = async () => {
     setCode('');
     setSeconds(RESEND_SECONDS);
-    await sendCode(email);
+    try {
+      await sendCode(email);
+    } catch {
+      showError('Couldn’t send the code. Try again.');
+    }
   };
 
   return (
@@ -65,10 +87,11 @@ export default function CodeScreen() {
         <View style={styles.spacer} />
 
         <View style={styles.footer}>
-          <Button label="Verify and continue" disabled={!complete} onPress={() => verifyCode(email, code)} />
+          <Button label="Verify and continue" disabled={!complete || busy} onPress={verify} />
           <TextLink prefix="Wrong address?" link="Change email" onPress={() => router.back()} style={styles.center} />
         </View>
       </View>
+      {toast}
     </KeyboardAvoidingView>
   );
 }
