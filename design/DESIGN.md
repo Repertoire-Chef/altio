@@ -111,6 +111,13 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 | `Withdraw-Review` | Step 2: review + **Slide to withdraw** |
 | `Withdraw-Result-Success` / `-Failure` | Fly-through result; success has **View transaction** (Orb explorer) |
 | `Nav-Motion` | Reference for the confirmed nav animation (tap the tabs, scroll) |
+| `Login-Google-Button` (+`-Slow`, `-Error`) | Welcome screen while the app finishes Google sign-in after the browser hands back (see §7.5) |
+| `Login-Email-Send` (+`-Slow`, `-Error`) | Email screen while the code is being sent |
+| `Login-Code-Verify` (+`-Error`, `-Slow`) | Code screen while the code is checked (auto after the 6th digit) |
+| `Tap-Feedback` | Reference for press states and haptics on every tappable thing (see §7.6) |
+
+The `Login-*` boards play on a loop (welcome → tap → waiting → result) to show timing; the `ending`
+Tweak in `data-props` picks Success / Slow / Error.
 
 ---
 
@@ -222,6 +229,64 @@ or springs with a similar feel.
 - Screen content fade-up on tab change: 0.35s, translateY 8 → 0.
 - Toasts drop in from the top: 0.35s `cubic-bezier(.2,.8,.2,1)`.
 - Bottom sheets slide up 0.35s with a 40% black scrim.
+
+### 7.5 Sign-in feedback
+**General rule:** whenever we are waiting on the network, the thing the user tapped shows a spinner, stops
+accepting taps, and everything else that could start a second request is dimmed (opacity .35). Spinner labels
+have **no "…"** ("Signing you in", "Sending code", "Verifying").
+
+**Google (after the browser returns to the app)** — the Welcome screen stays; the **Continue with Google**
+button becomes the progress indicator:
+- Immediately: spinner + "Signing you in"; after ~1.8s if still waiting: "Getting your account ready".
+  Continue with email and the terms line dim and can't be tapped.
+- Slow: at ~6s add a soft note above the email button ("Taking a little longer than usual…"); at ~9s
+  change the note to "This is taking longer than usual. You can wait, or use email instead." and re-enable the
+  email button labelled **Use email instead**.
+- Success: tick + "You're in" (0.35s swap, tick pops), then the sky zooms 1 → 1.12 over 1.6s while the
+  page fades out and a `paper` veil fades in → Home. Success haptic.
+- Error: button returns to "Try Google again" (tapping restarts); black note "We couldn't finish signing you
+  in with Google. Please try again."; email button reads **Use email instead**. Warning haptic.
+
+**Email · Send code** (Email screen):
+- Tap → button: spinner + "Sending code"; email field locks (background `#ECEAE5`, text `#6B6A66`). One spinner only.
+- Success: tick + "Code sent", then slide to the Code screen (content moves left 30 and fades, 0.5s).
+- Slow: white note above the button at ~5s ("This is taking a little longer than usual…"), then
+  "Your connection seems slow. We'll keep trying — the code may take a minute to arrive."
+- Error: black note "We couldn't send the code. Check your connection and try again."; field border `#C2541C`;
+  button label becomes "Try again".
+
+**Code · Verify** (Code screen):
+- Verification starts automatically when the 6th digit is entered (no need to tap the button). Button shows
+  spinner + "Verifying"; status line "Checking your code".
+- **Wave:** each box moves up 6pt and back, 1.2s ease-in-out loop, staggered 0.1s per box.
+- Success: boxes fill black with white digits one by one (0.07s stagger), button "Verified" with tick,
+  status "Signed in. Taking you home…" → Home. Success haptic.
+- Wrong code: boxes' border and text turn `#C2541C`, the row shakes (0.45s), message "That code didn't work.
+  Check the email and try again."; after ~1.4s the boxes clear and the message becomes "Enter the code again,
+  or resend a new one." Warning haptic.
+- Slow: "Still verifying" on the button; status "Taking a little longer than usual…" then
+  "Your connection seems slow. Hang on — we'll keep checking."
+- Timings (6s / 9s / 5s) are starting points; tune them in the app.
+
+### 7.6 Tap feedback (whole app)
+Same rules on iOS and Android; no ripple, no sounds, no per-button colours.
+
+| Element | Pressed state |
+|---|---|
+| Black button | scale .97, background `#26262A` |
+| Outlined button | scale .97, border `ink`, background `#F9F8F6` |
+| List row | background `#EFEDE8` |
+| Sky card | scale .98 |
+| Icon button | background `#E6E4DF`, scale .94 |
+| Chip / choice | scale .95, then selected (black) |
+| Keypad key | background `#E6E4DF` flash |
+
+Press-in 80ms; release springs back over ~180ms with `cubic-bezier(.3,1.4,.5,1)`.
+Slow actions (> ~0.3s): swap the label for a spinner and ignore further taps until done.
+
+Haptics: **light** — primary/outlined buttons, nav tabs, keypad keys; **selection** — picking a day/option;
+**firm** (impact medium) — slide-to-confirm reaching the end; **success** — SIP started, money sent, signed in;
+**warning** — wrong code, payment failed; **none** — rows, cards, links, back, scrolling.
 
 ---
 

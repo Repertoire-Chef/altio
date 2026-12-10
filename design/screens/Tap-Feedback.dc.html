@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tap feedback · demo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;color:#3A3A3D;display:flex;align-items:center;justify-content:space-between}
+.hap{font-family:Inter,sans-serif;font-size:11px;letter-spacing:0;padding:3px 8px;border-radius:999px;background:#E6E4DF;color:#3A3A3D;white-space:nowrap}
+/* --- the press rules --- */
+.p{transition:transform .18s cubic-bezier(.3,1.4,.5,1),background .12s,border-color .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none}
+.p:active{transition:transform .08s ease-out,background .08s,border-color .08s}
+.btn-dark{height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn-dark:active{transform:scale(.97);background:#26262A}
+.btn-line{height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;width:100%}
+.btn-line:active{transform:scale(.97);border-color:#0B0B0C;background:#F9F8F6}
+.rows{background:#FFFFFF;border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EFEDE8;background:#FFFFFF}
+.row:last-child{border-bottom:0}
+.row:active{background:#EFEDE8}
+.sky{position:relative;height:120px;border-radius:22px;overflow:hidden;display:flex;align-items:flex-end;padding:16px;box-sizing:border-box;background:#DCE3EA}
+.sky:active{transform:scale(.98)}
+.ib{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.ib:active{background:#E6E4DF;transform:scale(.94)}
+.key{height:52px;border:0;border-radius:14px;background:transparent;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;transition:background .15s}
+.key:active{background:#E6E4DF;transition:background 0s}
+.chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:14px;font-weight:500;color:#0B0B0C}
+.chip.on{background:#0B0B0C;color:#FFFFFF;border-color:#0B0B0C}
+.chip:active{transform:scale(.95)}
+.spin{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#FFFFFF;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.swap{animation:swap .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes swap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.p,.p:active{transform:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 56px 24px 40px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em">Tap feedback</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #4A4A4E">Press and hold anything below. Grey tags show the haptic to play.</p>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">MAIN BUTTON · SHRINK + LIGHTEN<span class="hap">Light tap</span></span>
+      <button class="p btn-dark">Continue</button>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">OUTLINED BUTTON · SHRINK + DARK EDGE<span class="hap">Light tap</span></span>
+      <button class="p btn-line">Continue with email</button>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">SLOW ACTION · SPINNER, NO DOUBLE TAP<span class="hap">Light tap</span></span>
+      <button class="p btn-dark" onClick="{{ go }}" style="{{ goStyle }}">
+        <sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}"><span>Send code</span></sc-if>
+        <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><span class="swap" style="display: flex; align-items: center; gap: 12px"><span class="spin"></span>Sending code</span></sc-if>
+        <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><span class="swap" style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Code sent</span></sc-if>
+      </button>
+      <span style="font-size: 12px; color: #67666A">{{ taps }}</span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">ROWS · BACKGROUND DIMS<span class="hap">None</span></span>
+      <div class="rows">
+        <div class="p row"><span style="width: 40px; height: 40px; border-radius: 999px; background: #0B0B0C; color: #F4F3F0; display: flex; align-items: center; justify-content: center; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 600">K</span><span style="flex: 1; font-size: 15px; font-weight: 600">RWA Vault</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+        <div class="p row"><span style="width: 40px; height: 40px; border-radius: 999px; background: #0B0B0C; color: #F4F3F0; display: flex; align-items: center; justify-content: center; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 600">L</span><span style="flex: 1; font-size: 15px; font-weight: 600">ONyc Loop</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">SKY CARD · SHRINK<span class="hap">None</span></span>
+      <div class="p sky"><img src="../images/sky-aura.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><span style="position: relative; font-family: 'Inter Tight', Inter, sans-serif; font-size: 22px; font-weight: 500; letter-spacing: -0.02em">Tokenized ETFs</span></div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">ICON BUTTONS · GREY CIRCLE<span class="hap">None</span></span>
+      <div style="display: flex; gap: 10px"><button class="p ib" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><button class="p ib" aria-label="Alerts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></button></div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">CHOICES · SHRINK, THEN SELECT<span class="hap">Selection tick</span></span>
+      <div style="display: flex; gap: 8px">
+        <button class="{{ c0 }}" onClick="{{ p0 }}">Mon</button><button class="{{ c1 }}" onClick="{{ p1 }}">Tue</button><button class="{{ c2 }}" onClick="{{ p2 }}">Wed</button><button class="{{ c3 }}" onClick="{{ p3 }}">Thu</button><button class="{{ c4 }}" onClick="{{ p4 }}">Fri</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span class="lbl">KEYPAD · KEY FLASHES GREY<span class="hap">Light tap</span></span>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px"><button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key">7</button><button class="key">8</button><button class="key">9</button><button class="key">.</button><button class="key">0</button><button class="key">⌫</button></div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: #FFFFFF">
+      <span class="lbl">RESULT MOMENTS · NO PRESS, JUST HAPTIC</span>
+      <span style="font-size: 13px; line-height: 1.6; color: #3A3A3D">Slide reaches the end → <strong>firm tick</strong><br>SIP started · money sent · signed in → <strong>success</strong><br>Wrong code · payment failed → <strong>warning</strong></span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ph: 'idle', ignored: 0, day: 0 };
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  renderVals() {
+    const s = this.state;
+    const v = {
+      idle: s.ph === 'idle', busy: s.ph === 'busy', done: s.ph === 'done',
+      goStyle: s.ph === 'busy' ? 'cursor: default' : '',
+      taps: s.ignored ? 'Extra taps ignored while sending: ' + s.ignored : 'Tap it, then tap again quickly — extra taps are ignored.',
+      go: () => {
+        if (s.ph === 'busy') { this.setState({ ignored: s.ignored + 1 }); return; }
+        if (s.ph === 'done') { this.setState({ ph: 'idle', ignored: 0 }); return; }
+        this.setState({ ph: 'busy', ignored: 0 });
+        this.t1 = setTimeout(() => this.setState({ ph: 'done' }), 1800);
+        this.t2 = setTimeout(() => this.setState({ ph: 'idle' }), 3800);
+      }
+    };
+    for (let i = 0; i < 5; i++) {
+      v['c' + i] = 'p chip' + (s.day === i ? ' on' : '');
+      v['p' + i] = () => this.setState({ day: i });
+    }
+    return v;
+  }
+}
+</script>
+</body>
+</html>

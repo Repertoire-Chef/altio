@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code · verifying</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}a:hover{color:#3A3A3D}
+.spin{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#FFFFFF;animation:spin .8s linear infinite;flex-shrink:0}
+.spin.dark{border-color:rgba(11,11,12,.15);border-top-color:#0B0B0C}
+@keyframes spin{to{transform:rotate(360deg)}}
+.swap{animation:swap .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pop{animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.shake{animation:shake .45s ease-in-out both}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.bar{position:relative;height:4px;border-radius:999px;background:#ECEAE5;overflow:hidden}
+.bar::after{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:999px;background:#0B0B0C;animation:indet 1.3s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes indet{from{left:-40%}to{left:100%}}
+.dim{opacity:.35;pointer-events:none;transition:opacity .3s}
+.undim{opacity:1;transition:opacity .3s}
+.tapflash{animation:tap .25s ease-out}
+@keyframes tap{50%{transform:scale(.97)}}
+@media (prefers-reduced-motion: reduce){.spin,.swap,.pop,.shake,.bar::after,.cdrift-l,.cdrift-r,.a-wave .digit,.a-shimmer::after,.a-chase .digit,.a-breathe .digit,.joinbar::after{animation:none!important}}
+.digit{width:48px;height:60px;box-sizing:border-box;border-radius:14px;border:1px solid #D4D2CC;background:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;transition:background .3s,color .3s,border-color .3s}
+.digit.filled{border-color:#0B0B0C}
+.digit.bad{border-color:#C2541C;color:#C2541C}
+.digit.good{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.a-wave .digit{animation:wave 1.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}60%{transform:translateY(0)}}
+.a-shimmer{position:relative;overflow:hidden;border-radius:14px}
+.a-shimmer .digit{background:#ECEAE5;border-color:#ECEAE5}
+.a-shimmer::after{content:"";position:absolute;top:0;bottom:0;width:120px;left:-140px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));animation:sweep 1.3s ease-in-out infinite}
+@keyframes sweep{to{left:380px}}
+.a-chase .digit{animation:chase 1.2s ease-in-out infinite}
+@keyframes chase{0%,100%{border-color:#D4D2CC;box-shadow:none}15%{border-color:#0B0B0C;box-shadow:0 0 0 4px rgba(11,11,12,.08)}35%{border-color:#D4D2CC;box-shadow:none}}
+.a-breathe .digit{animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.35}}
+.joinbar{height:3px;border-radius:999px;background:#ECEAE5;overflow:hidden;position:relative;transition:opacity .3s}
+.joinbar::after{content:"";position:absolute;top:0;bottom:0;width:35%;background:#0B0B0C;border-radius:999px;animation:indet 1.2s cubic-bezier(.4,0,.2,1) infinite}
+</style>
+</helmet>
+<div style="{{ pageStyle }}">
+  <a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 999px; border: 1px solid #DAD8D2; background: rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+  <div style="height: 140px; border-radius: 22px; overflow: hidden; position: relative">
+    <img src="../images/sky-day.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: center 62%; display: block">
+    <span style="position: absolute; left: 14px; bottom: 14px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; color: #0B0B0C">Step 2 of 2</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 34px; line-height: 1.05; letter-spacing: -0.03em">Check your inbox</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4A4A4E">Enter the 6-digit code we sent to <span style="color: #0B0B0C; font-weight: 500">you@example.com</span></p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <span style="font-size: 13px; font-weight: 500; color: #3A3A3D">Verification code</span>
+    <div class="{{ rowCls }}" style="{{ rowStyle }}"><span class="{{ c0 }}" style="{{ dd0 }}">{{ v0 }}</span><span class="{{ c1 }}" style="{{ dd1 }}">{{ v1 }}</span><span class="{{ c2 }}" style="{{ dd2 }}">{{ v2 }}</span><span class="{{ c3 }}" style="{{ dd3 }}">{{ v3 }}</span><span class="{{ c4 }}" style="{{ dd4 }}">{{ v4 }}</span><span class="{{ c5 }}" style="{{ dd5 }}">{{ v5 }}</span></div>
+    <sc-if value="{{ isJoin }}" hint-placeholder-val="{{ false }}"><div class="joinbar" style="{{ joinStyle }}"></div></sc-if>
+    <p class="swap" role="status" style="{{ msgStyle }}">{{ msg }}</p>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <button style="{{ btnStyle }}" aria-live="polite">
+      <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}"><span>Verify and continue</span></sc-if>
+      <sc-if value="{{ isBusy }}" hint-placeholder-val="{{ false }}"><span class="swap" style="display: flex; align-items: center; gap: 12px"><span class="spin"></span>{{ busyText }}</span></sc-if>
+      <sc-if value="{{ isOk }}" hint-placeholder-val="{{ false }}"><span class="swap" style="display: flex; align-items: center; gap: 10px"><span class="pop" style="display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Verified</span></sc-if>
+    </button>
+    <p style="margin: 0; font-size: 13px; color: #67666A; text-align: center">Wrong address? <a href="Email.dc.html" style="font-weight: 500">Change email</a></p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ending":{"editor":"enum","options":["Success","Slow","Error"],"default":"Success"},"boxes":{"editor":"enum","options":["wave","shimmer","chase","breathe","join"],"default":"wave"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ph: 'idle', k: 0, t: 0 };
+  }
+  componentDidMount() { this.run(); }
+  componentWillUnmount() { (this.ts || []).forEach(clearTimeout); clearInterval(this.tick); }
+  at(ms, fn) { this.ts.push(setTimeout(fn, ms)); }
+  run() {
+    (this.ts || []).forEach(clearTimeout); this.ts = [];
+    clearInterval(this.tick);
+    this.setState({ ph: 'idle', k: this.state.k + 1, t: 0 });
+    const end = this.props.ending ?? 'Success';
+    const plan = {"Success": [[900, "d1"], [1100, "d2"], [1300, "d3"], [1500, "d4"], [1700, "d5"], [1900, "d6"], [2050, "load"], [5200, "ok"], [6800, "leave"], [8600, "restart"]], "Slow": [[900, "d1"], [1100, "d2"], [1300, "d3"], [1500, "d4"], [1700, "d5"], [1900, "d6"], [2050, "load"], [5500, "slow"], [9000, "slow2"], [13500, "restart"]], "Error": [[900, "d1"], [1100, "d2"], [1300, "d3"], [1500, "d4"], [1700, "d5"], [1900, "d6"], [2050, "load"], [3800, "err"], [5200, "cleared"], [9000, "restart"]]};
+    plan[end].forEach(([ms, ph]) => this.at(ms, () => {
+      if (ph === 'restart') return this.run();
+      this.setState({ ph: ph });
+    }));
+    const t0 = Date.now();
+    this.tick = setInterval(() => this.setState({ t: Date.now() - t0 }), 250);
+  }
+  renderVals() {
+    const s = this.state, ph = s.ph;
+    const VAR = this.props.boxes ?? 'wave';
+    const order = ['idle', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6'];
+    const typed = order.indexOf(ph) >= 0 ? order.indexOf(ph) : (ph === 'cleared' ? 0 : 6);
+    const code = '482913';
+    const busy = ph === 'load' || ph === 'slow' || ph === 'slow2';
+    const ok = ph === 'ok' || ph === 'leave';
+    const err = ph === 'err';
+    const v = {
+      pageStyle: 'width: 390px; height: 844px; box-sizing: border-box; padding: 60px 24px 30px; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C; display: flex; flex-direction: column; gap: 24px; transition: opacity .4s .3s, transform .5s .3s cubic-bezier(.2,.8,.2,1); opacity: ' + (ph === 'leave' ? 0 : 1) + '; transform: translateX(' + (ph === 'leave' ? -30 : 0) + 'px)',
+      rowCls: err ? 'shake' : (busy && VAR !== 'join' ? 'a-' + VAR : ''),
+      rowStyle: 'display: flex; gap: ' + (VAR === 'join' && busy ? 0 : 10.8) + 'px; transition: gap .45s cubic-bezier(.3,1.2,.4,1)',
+      isJoin: VAR === 'join',
+      joinStyle: 'opacity: ' + (busy ? 1 : 0),
+      btnStyle: "height: 56px; border: 0; border-radius: 999px; font-family: Inter, sans-serif; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; transition: background .3s, color .3s" + '; background: ' + (typed === 6 || busy || ok ? '#0B0B0C' : '#DEDCD6') + '; color: ' + (typed === 6 || busy || ok ? '#FFFFFF' : '#6B6A66'),
+      isIdle: !busy && !ok, isBusy: busy, isOk: ok,
+      busyText: ph === 'load' ? 'Verifying' : 'Still verifying',
+      msg: err ? 'That code didn’t work. Check the email and try again.' : (ph === 'cleared' ? 'Enter the code again, or resend a new one.' : (ph === 'slow' ? 'Taking a little longer than usual…' : (ph === 'slow2' ? 'Your connection seems slow. Hang on — we’ll keep checking.' : (busy ? 'Checking your code' : (ok ? 'Signed in. Taking you home…' : 'Didn’t get it? Resend in 0:24'))))),
+      msgStyle: 'margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: ' + (err || ph === 'cleared' ? '#C2541C' : '#67666A')
+    };
+    for (let i = 0; i < 6; i++) {
+      const has = i < typed && ph !== 'cleared';
+      v['v' + i] = has ? code[i] : '';
+      v['c' + i] = 'digit' + (err ? ' bad' : (ok ? ' good' : (has ? ' filled' : '')));
+      const joined = VAR === 'join' && busy;
+      const rad = joined ? (i === 0 ? '14px 0 0 14px' : (i === 5 ? '0 14px 14px 0' : '0')) : '14px';
+      v['dd' + i] = 'animation-delay: ' + (i * (VAR === 'chase' ? 0.2 : 0.1)).toFixed(1) + 's; transition: background .3s ' + (ok ? (i * 0.07).toFixed(2) : 0) + 's, color .3s ' + (ok ? (i * 0.07).toFixed(2) : 0) + 's, border-color .3s, width .45s cubic-bezier(.3,1.2,.4,1), border-radius .45s; border-radius: ' + rad + '; width: ' + (joined ? 57 : 48) + 'px' + (joined && i > 0 ? '; margin-left: -1px' : '');
+    }
+    return v;
+  }
+}
+</script>
+</body>
+</html>
