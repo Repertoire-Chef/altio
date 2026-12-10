@@ -1,7 +1,8 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -10,15 +11,22 @@ import { NoteCard, ResultSky, Rise, SLOW_NOTE, SlideIn, useResultRun, WaitSteps 
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { orbTxUrl, shortAddress } from '@/lib/address';
 import { usd, usdc } from '@/lib/format';
+import type { WithdrawalResponse } from '../../../shared/api';
+import { useApi } from '@/api/client';
 import { useCash } from '@/api/queries';
-import { SAMPLE_SIGNATURE, withdraw } from '@/mock/withdrawApi';
+import { sendWithdrawal } from '@/api/withdrawals';
 import { colors, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /** Withdraw result — design/screens/Withdraw-Result-Success / -Failure. */
 export default function WithdrawResult() {
-  const cash = useCash();
-  const params = useLocalSearchParams<{ amount: string; to: string }>();
+  // Cash as it was before this withdrawal (the balance refreshes once it's sent).
+  const cashNow = useCash();
+  const [cash] = useState(cashNow);
+  const params = useLocalSearchParams<{ amount: string; to: string; key: string }>();
+  const request = useApi();
+  const queryClient = useQueryClient();
+  const [sent, setSent] = useState<WithdrawalResponse | null>(null);
   const amount = Number(params.amount) || 0;
   const to = shortAddress(params.to ?? '');
   const { paddingBottom } = useEdgePadding(0, spacing.bottom);
@@ -29,7 +37,23 @@ export default function WithdrawResult() {
     router.navigate('/');
   }, []);
   // Hardware back: nothing while waiting, then the same as "Back to Home".
-  const { phase, elapsed } = useResultRun(() => withdraw(amount, params.to ?? ''), backToHome);
+  const { phase, elapsed } = useResultRun(async () => {
+    try {
+      const w = await sendWithdrawal(request, {
+        amount: String(amount),
+        to: { kind: 'address', address: params.to ?? '' },
+        idempotencyKey: params.key ?? '',
+      });
+      setSent(w);
+      // 'sent' means broadcast; it usually lands within seconds, as the success copy says.
+      return w.status === 'confirmed' || w.status === 'sent' ? 'ok' : 'fail';
+    } catch (e) {
+      if (__DEV__) console.warn('[api] withdrawal failed', e instanceof Error ? e.message : e);
+      return 'fail';
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['balance'] });
+    }
+  }, backToHome);
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
 
   return (
@@ -84,7 +108,7 @@ export default function WithdrawResult() {
                   <Tap feedback="card"
                     role="link"
                     accessibilityHint="Opens in your browser"
-                    onPress={() => WebBrowser.openBrowserAsync(orbTxUrl(SAMPLE_SIGNATURE))}
+                    onPress={() => sent?.txHash && WebBrowser.openBrowserAsync(orbTxUrl(sent.txHash, sent.cluster))}
                     >
                     <NoteCard icon="search">
                       <View style={styles.linkRow}>

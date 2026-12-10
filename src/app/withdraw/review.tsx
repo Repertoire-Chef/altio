@@ -8,6 +8,7 @@ import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { shortAddress } from '@/lib/address';
 import { usd, usdc } from '@/lib/format';
 import { useCash } from '@/api/queries';
+import { newIdempotencyKey } from '@/api/withdrawals';
 import { colors, radii, spacing, type } from '@/theme';
 
 /** Withdraw, step 2 — design/screens/Withdraw-Review.dc.html. */
@@ -33,7 +34,7 @@ export default function WithdrawReview() {
           <Row k="You receive" v={usdc(amount)} sub="on Solana" />
           <Row k="To" v={shortAddress(to)} mono />
           <Row k="From" v="Your cash" sub={`${usd((cash ?? 0) - amount)} left after this`} />
-          <Row k="Fee" v="$[fee]" />
+          <Row k="Fee" v="$0.00" />
           <Row k="Arrives" v="Usually under a minute" last />
         </View>
         <View style={styles.note}>
@@ -46,7 +47,7 @@ export default function WithdrawReview() {
       <View style={[styles.bottom, { paddingBottom }]}>
         <SlideToConfirm
           label="Slide to withdraw"
-          onConfirm={() => router.push({ pathname: '/withdraw/result', params: { amount: String(amount), to } })}
+          onConfirm={() => router.push({ pathname: '/withdraw/result', params: { amount: String(amount), to, key: newIdempotencyKey() } })}
         />
       </View>
     </View>

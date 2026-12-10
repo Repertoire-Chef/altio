@@ -33,4 +33,33 @@ export type BalanceResponse = {
   asOf: string;
 };
 
+/**
+ * Where a withdrawal goes. 'address' is any Solana wallet address the user pastes. 'wallet' (a wallet the
+ * user connected, e.g. through Mobile Wallet Adapter) comes later.
+ */
+export type WithdrawalDestination = { kind: 'address'; address: string } | { kind: 'wallet'; walletId: string };
+
+/** POST /withdrawals */
+export type CreateWithdrawalRequest = {
+  /** Dollars as a decimal string, e.g. "25" or "12.50". At least $1. */
+  amount: string;
+  to: WithdrawalDestination;
+  /** Which wallet pays: the user's embedded wallet. 'external' (a connected wallet signing itself) comes later. */
+  source: 'embedded' | 'external';
+  /** Made by the app once per confirm; sending the same key again returns the same withdrawal. */
+  idempotencyKey: string;
+};
+
+/** POST /withdrawals and GET /withdrawals/:id */
+export type WithdrawalResponse = {
+  id: string;
+  /** 'sent' = broadcast, usually confirmed within seconds; 'confirmed' = on chain. */
+  status: 'pending' | 'sent' | 'confirmed' | 'failed';
+  amountUsd: string;
+  toAddress: string;
+  txHash: string | null;
+  cluster: 'devnet' | 'mainnet-beta';
+  createdAt: string;
+};
+
 export type ApiError = { error: string };
