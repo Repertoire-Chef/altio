@@ -56,5 +56,10 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - Sign-in is Privy (Google, or email + code). Public IDs live in `.env.local`; server secrets in
   git-ignored `server/.env`. Privy keeps the session on the device; to see sign-in again on the emulator:
   `adb shell pm clear com.altio.app`.
+- Backend (`server/`, its own package: Hono + Drizzle + Postgres, `@privy-io/node`): `cd server`, then
+  `npm run db:start` (first time: `npm run db:up`, Postgres in podman), `npm run db:migrate`, `npm run dev`
+  (port 8787). On a device/emulator also `adb reverse tcp:8787 tcp:8787`. `npm run smoke` checks the API with a
+  Privy test account. Types shared by app and server live in `shared/api.ts` (types only).
+- After changing the DB schema: `npm run db:generate` then `npm run db:migrate` (in `server/`).
 - Sample data lives in `src/mock/account.ts`. Flip `MOCK_ACCOUNT` ('active' | 'new') to see Home vs Home-New,
   and `MOCK_CASH` ('low' | 'enough') for the low-cash warning. Sample dates assume today is Mon 7 Dec 2026.

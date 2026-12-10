@@ -1,0 +1,29 @@
+{
+  "name": "altio-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/index.ts",
+    "start": "tsx --env-file=.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "db:up": "podman run -d --name altio-pg -e POSTGRES_USER=altio -e POSTGRES_PASSWORD=altio -e POSTGRES_DB=altio -p 5432:5432 -v altio-pg:/var/lib/postgresql/data docker.io/library/postgres:17",
+    "db:start": "podman start altio-pg",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
+    "smoke": "tsx --env-file=.env scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@privy-io/node": "^0.43.0",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.1",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

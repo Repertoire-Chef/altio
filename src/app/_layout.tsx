@@ -7,8 +7,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { queryClient, useMe } from '@/api/queries';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { colors } from '@/theme';
 
@@ -28,10 +30,12 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <AuthProvider>
-        <StatusBar style="dark" />
-        <RootNavigator />
-      </AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <RootNavigator />
+        </AuthProvider>
+      </QueryClientProvider>
     </GestureHandlerRootView>
   );
 }
@@ -40,6 +44,14 @@ export default function RootLayout() {
 function RootNavigator() {
   const { status } = useAuth();
   const signedIn = status === 'signedIn';
+
+  // Register the signed-in user with the backend. Nothing in the UI depends on it yet.
+  const me = useMe(signedIn);
+  useEffect(() => {
+    if (!__DEV__) return;
+    if (me.data) console.log('[api] /me', JSON.stringify(me.data));
+    if (me.error) console.warn('[api] /me failed', me.error.message);
+  }, [me.data, me.error]);
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hideAsync();
