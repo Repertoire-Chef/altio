@@ -11,6 +11,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { queryClient, useMe } from '@/api/queries';
+import { useServerSigner } from '@/api/signer';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { colors } from '@/theme';
 
@@ -45,8 +46,9 @@ function RootNavigator() {
   const { status } = useAuth();
   const signedIn = status === 'signedIn';
 
-  // Register the signed-in user with the backend. Nothing in the UI depends on it yet.
+  // Register the signed-in user with the backend and make sure the server signer is on their wallet.
   const me = useMe(signedIn);
+  useServerSigner(me.data);
   useEffect(() => {
     if (!__DEV__) return;
     if (me.data) console.log('[api] /me', JSON.stringify(me.data));

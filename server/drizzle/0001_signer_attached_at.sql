@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "signer_attached_at" timestamp with time zone;
