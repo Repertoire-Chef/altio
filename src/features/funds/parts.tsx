@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import type { Step } from '@/mock/funds';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Numbered "How it works" steps (fund groups and fund pages). */
 export function HowItWorks({ steps, titleSize = 21 }: { steps: Step[]; titleSize?: 21 | 22 }) {
@@ -89,7 +90,7 @@ export function Segmented<K extends string>({
       {options.map((o) => {
         const on = o.key === value;
         return (
-          <Pressable
+          <Tap feedback="chip" haptic="selection"
             key={o.key}
             role="radio"
             aria-checked={on}
@@ -100,7 +101,7 @@ export function Segmented<K extends string>({
             ) : (
               o.label
             )}
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -110,9 +111,9 @@ export function Segmented<K extends string>({
 /** Outlined filter chip; black when selected. */
 export function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable role="radio" aria-checked={on} onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
+    <Tap feedback="chip" haptic="selection" role="radio" aria-checked={on} onPress={onPress} style={[styles.chip, on && styles.chipOn]}>
       <Text style={[type.chipLabel, { color: on ? colors.white : colors.ink }]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 

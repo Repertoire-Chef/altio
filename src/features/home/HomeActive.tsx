@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
@@ -11,6 +11,7 @@ import { coverageNote, coverPayments, inDays, lowCashWarning } from '@/lib/cover
 import { dowUpper, greeting, usd, usdShort } from '@/lib/format';
 import { account, featured, MOCK_TODAY, upcoming } from '@/mock/account';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Signed-in Home — design/screens/Home.dc.html */
 export function HomeActive() {
@@ -53,10 +54,10 @@ export function HomeActive() {
             <Text style={[type.slimLabel, styles.ink]}>Total value</Text>
             <Text style={[type.totalSlim, styles.ink]}>{total}</Text>
           </View>
-          <Pressable role="button" onPress={goAddMoney} style={({ pressed }) => [styles.slimPill, pressed && styles.darkPressed]}>
+          <Tap feedback="button" haptic="light" role="button" onPress={goAddMoney} style={[styles.slimPill]} pressedStyle={styles.darkPressed}>
             <Icon name="plus" size={16} strokeWidth={2.2} color={colors.white} />
             <Text style={[type.chipLabel, { color: colors.white }]}>Add money</Text>
-          </Pressable>
+          </Tap>
         </>
       }>
       <View style={styles.content}>
@@ -86,9 +87,9 @@ export function HomeActive() {
               <Text style={[type.itemTitle, { color: colors.paper }]}>{warning.title}</Text>
               <Text style={[type.small, styles.warnBody]}>{warning.body}</Text>
             </View>
-            <Pressable role="button" onPress={goAddMoney} style={({ pressed }) => [styles.smallLight, pressed && styles.lightPressed]}>
+            <Tap feedback="button" haptic="light" role="button" onPress={goAddMoney} style={[styles.smallLight]} pressedStyle={styles.lightPressed}>
               <Text style={[type.chipLabel, styles.ink]}>Add</Text>
-            </Pressable>
+            </Tap>
           </View>
         ) : null}
 
@@ -116,10 +117,10 @@ export function HomeActive() {
         </View>
 
         {account.loopAlert ? (
-          <Pressable
+          <Tap feedback="row"
             role="link"
             onPress={() => router.push(`/fund/${account.loopAlert?.fundId}`)}
-            style={({ pressed }) => [styles.notice, pressed && styles.noticePressed]}>
+            style={[styles.notice]} pressedStyle={styles.noticePressed}>
             <View style={styles.noticeIcon}>
               <Icon name="gauge" color={colors.riskHigh} />
             </View>
@@ -130,7 +131,7 @@ export function HomeActive() {
               </Text>
             </View>
             <Icon name="chevronRight" size={16} strokeWidth={2} color={colors.ink4} />
-          </Pressable>
+          </Tap>
         ) : null}
 
         <View style={styles.section}>
@@ -173,10 +174,10 @@ function QuickAction({
   onPress?: () => void;
 }) {
   return (
-    <Pressable role="link" accessibilityLabel={badge ? `${label}, ${badge}` : label} onPress={onPress} style={styles.qa}>
+    <Tap feedback="icon" role="link" accessibilityLabel={badge ? `${label}, ${badge}` : label} onPress={onPress} style={styles.qa}>
       {({ pressed }) => (
         <>
-          <View style={[styles.tile, dark ? styles.tileDark : styles.tileLight, pressed && styles.tilePressed]}>
+          <View style={[styles.tile, dark ? styles.tileDark : styles.tileLight, pressed && (dark ? styles.tileDarkPressed : styles.tilePressed)]}>
             <Icon name={icon} size={22} strokeWidth={1.9} color={dark ? colors.white : colors.ink} />
             {badge ? (
               <View style={styles.badge}>
@@ -189,7 +190,7 @@ function QuickAction({
           </Text>
         </>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -241,7 +242,8 @@ const styles = StyleSheet.create({
   tile: { width: sizes.tile, height: sizes.tile, borderRadius: radii.tile, alignItems: 'center', justifyContent: 'center' },
   tileDark: { backgroundColor: colors.ink },
   tileLight: { backgroundColor: colors.paper },
-  tilePressed: { opacity: 0.8 },
+  tilePressed: { backgroundColor: colors.iconPressed },
+  tileDarkPressed: { backgroundColor: colors.pressed },
   badge: {
     position: 'absolute',
     top: -2,
@@ -297,7 +299,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.stone,
   },
-  noticePressed: { borderColor: colors.ink },
+  noticePressed: { backgroundColor: colors.rowPressed },
   noticeIcon: {
     width: sizes.avatar,
     height: sizes.avatar,

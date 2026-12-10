@@ -2,7 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/icons/Icon';
@@ -13,6 +13,7 @@ import { usd, usdc } from '@/lib/format';
 import { account } from '@/mock/account';
 import { SAMPLE_SIGNATURE, withdraw } from '@/mock/withdrawApi';
 import { colors, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Withdraw result — design/screens/Withdraw-Result-Success / -Failure. */
 export default function WithdrawResult() {
@@ -79,11 +80,11 @@ export default function WithdrawResult() {
                       You have {usd(account.cash - amount)} cash left for your SIPs.
                     </Text>
                   </NoteCard>
-                  <Pressable
+                  <Tap feedback="card"
                     role="link"
                     accessibilityHint="Opens in your browser"
                     onPress={() => WebBrowser.openBrowserAsync(orbTxUrl(SAMPLE_SIGNATURE))}
-                    style={({ pressed }) => pressed && styles.pressed}>
+                    >
                     <NoteCard icon="search">
                       <View style={styles.linkRow}>
                         <View style={styles.linkText}>
@@ -93,7 +94,7 @@ export default function WithdrawResult() {
                         <Icon name="external" size={18} strokeWidth={2} />
                       </View>
                     </NoteCard>
-                  </Pressable>
+                  </Tap>
                 </View>
               </Rise>
             </>
@@ -138,5 +139,4 @@ const styles = StyleSheet.create({
   noteText: { color: colors.ink2, lineHeight: 19 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   linkText: { flex: 1, gap: 2 },
-  pressed: { opacity: 0.7 },
 });

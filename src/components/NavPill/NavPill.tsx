@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -12,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useBottomOffset } from '@/hooks/useBottomOffset';
+import { haptic } from '@/lib/haptics';
 import { colors, durations, easings, nav, radii, shadows, type } from '@/theme';
 
 import { ExploreIcon, FundsIcon, HomeIcon, PortfolioIcon, TradeIcon } from './icons';
@@ -130,7 +130,7 @@ export function NavPill({ state, descriptors, emitter, navigateToTab }: BottomTa
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 hidden.set(0);
                 if (!focused && !event.defaultPrevented) {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  haptic.light();
                   navigateToTab(route.key);
                 }
               }}

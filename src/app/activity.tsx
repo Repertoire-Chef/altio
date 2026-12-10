@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BackButton } from '@/components/BackButton';
 import { Icon, type IconName } from '@/components/icons/Icon';
@@ -10,6 +10,7 @@ import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usdSigned } from '@/lib/format';
 import { activity, MOCK_TODAY, type ActivityKind } from '@/mock/account';
 import { colors, radii, sizes, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 const ICON: Record<ActivityKind, { name: IconName; strokeWidth?: number }> = {
   'sip-paid': { name: 'repeat' },
@@ -41,14 +42,14 @@ export default function ActivityScreen() {
         {FILTERS.map((f) => {
           const on = f.key === filter;
           return (
-            <Pressable
+            <Tap feedback="chip" haptic="selection"
               key={f.key}
               role="radio"
               aria-checked={on}
               onPress={() => setFilter(f.key)}
               style={[styles.chip, on && styles.chipOn]}>
               <Text style={[type.chipLabel, { color: on ? colors.white : colors.ink }]}>{f.label}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </ScrollView>

@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/icons/Icon';
@@ -14,6 +14,7 @@ import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
 import { account } from '@/mock/account';
 import { fundById, type Schedule } from '@/mock/funds';
 import { colors, radii, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Start a SIP, step 1 — design/screens/SIP-Amount.dc.html (+ -WeeklySheet, -Monthly). */
 export default function SipAmount() {
@@ -53,15 +54,15 @@ export default function SipAmount() {
           <Text style={[type.small, styles.ink3]}>{hint}</Text>
         </View>
         <View style={styles.pillRow}>
-          <Pressable
+          <Tap feedback="button" haptic="light"
             role="button"
             aria-haspopup="dialog"
             onPress={() => setSheet(true)}
-            style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}>
+            style={[styles.pill]} pressedStyle={styles.pillPressed}>
             <Icon name="calendar" size={18} />
             <Text style={[type.bodyStrong, styles.ink]}>{scheduleChoice(schedule)}</Text>
             <Icon name="chevronDown" size={16} strokeWidth={2} />
-          </Pressable>
+          </Tap>
         </View>
         <View style={styles.flex} />
         <View style={styles.balance}>
@@ -112,7 +113,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  pillPressed: { borderColor: colors.ink },
+  pillPressed: { borderColor: colors.ink, backgroundColor: colors.outlinePressed },
   balance: {
     flexDirection: 'row',
     alignItems: 'center',

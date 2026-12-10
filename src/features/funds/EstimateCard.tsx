@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { usd, usdCompact } from '@/lib/format';
 import { ESTIMATE_PERIODS, ESTIMATE_STEPS, estimate, type EstimateMode, type EstimatePeriod } from '@/lib/sip';
 import { estimateNote, type Fund } from '@/mock/funds';
 import { colors, radii, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 import { Segmented } from './parts';
 
@@ -114,15 +115,15 @@ function StepButton({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Tap feedback="icon"
       role="button"
       accessibilityLabel={label}
       aria-disabled={disabled}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => [styles.stepBtn, pressed && styles.stepPressed]}>
+      style={[styles.stepBtn]} pressedStyle={styles.stepPressed}>
       <Icon name={icon} size={16} strokeWidth={2} color={disabled ? colors.ink5 : colors.ink} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepPressed: { borderColor: colors.ink },
+  stepPressed: { backgroundColor: colors.iconPressed },
   body: { padding: 16, gap: 14 },
   result: { gap: 4 },
   chartBlock: { gap: 6 },

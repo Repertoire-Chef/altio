@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icons/Icon';
 import { colors, radii, sizes } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** 44pt round white button on a sky (bell, profile, back on Add money). */
 export function FrostButton({
@@ -24,19 +25,16 @@ export function FrostButton({
   onDark?: boolean;
 }) {
   return (
-    <Pressable
+    <Tap
+      feedback="icon"
       role="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => [
-        styles.btn,
-        { width: size, height: size },
-        onDark && styles.dark,
-        pressed && (onDark ? styles.darkPressed : styles.pressed),
-      ]}>
+      style={[styles.btn, { width: size, height: size }, onDark && styles.dark]}
+      pressedStyle={onDark ? styles.darkPressed : styles.pressed}>
       <Icon name={icon} size={iconSize} strokeWidth={strokeWidth} color={onDark ? colors.white : colors.ink} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -49,7 +47,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { backgroundColor: colors.card },
+  pressed: { backgroundColor: colors.iconPressed },
   dark: { backgroundColor: colors.glassOnDark },
   darkPressed: { backgroundColor: colors.tagOnDark },
 });

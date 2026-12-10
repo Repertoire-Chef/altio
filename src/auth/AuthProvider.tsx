@@ -5,7 +5,7 @@ import {
   useLoginWithOAuth,
   usePrivy,
 } from '@privy-io/expo';
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 /**
  * Sign-in with Privy: Google OAuth, or email + 6-digit one-time code.
@@ -21,6 +21,11 @@ type AuthContextValue = {
   signInWithGoogle: () => Promise<void>;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
+  /**
+   * Sign-in screens play a short success animation before Home appears (DESIGN.md §7.5).
+   * Signing in holds the switch to the signed-in screens until the screen calls this.
+   */
+  finishSignIn: () => void;
   signOut: () => Promise<void>;
   /** Privy access token for calls to our backend. */
   getAccessToken: () => Promise<string | null>;
@@ -47,6 +52,15 @@ function AuthBridge({ children }: { children: ReactNode }) {
   const email = useLoginWithEmail();
   const oauth = useLoginWithOAuth();
   const solana = useEmbeddedSolanaWallet();
+  const [holding, setHolding] = useState(false);
+
+  // Safety net: never keep a signed-in user on the sign-in screens for long.
+  const stuck = holding && !!user;
+  useEffect(() => {
+    if (!stuck) return;
+    const t = setTimeout(() => setHolding(false), 6000);
+    return () => clearTimeout(t);
+  }, [stuck]);
 
   // Safety net: create the Solana wallet if the user somehow has none.
   const needsWallet = !!user && solana.status === 'not-created';
@@ -75,21 +89,37 @@ function AuthBridge({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      status: !isReady ? 'loading' : user ? 'signedIn' : 'signedOut',
+      status: !isReady ? 'loading' : user && !holding ? 'signedIn' : 'signedOut',
       session,
       signInWithGoogle: async () => {
-        await oauth.login({ provider: 'google' });
+        setHolding(true);
+        try {
+          // The browser returns to this link, and Expo Router navigates to it. The default ('/')
+          // rebuilt the sign-in screens and wiped Welcome's "Signing you in" state, so come back
+          // to the screen the user is already on.
+          await oauth.login({ provider: 'google', redirectUri: '/welcome' });
+        } catch (e) {
+          setHolding(false);
+          throw e;
+        }
       },
       sendCode: async (address) => {
         await email.sendCode({ email: address.trim() });
       },
       verifyCode: async (address, code) => {
-        await email.loginWithCode({ email: address.trim(), code });
+        setHolding(true);
+        try {
+          await email.loginWithCode({ email: address.trim(), code });
+        } catch (e) {
+          setHolding(false);
+          throw e;
+        }
       },
+      finishSignIn: () => setHolding(false),
       signOut: logout,
       getAccessToken,
     }),
-    [isReady, user, session, oauth, email, logout, getAccessToken],
+    [isReady, user, holding, session, oauth, email, logout, getAccessToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -101,16 +131,8 @@ export function useAuth() {
   return ctx;
 }
 
-/** Runs Google sign-in; closing the browser sheet is not an error. */
-export async function googleSignIn(signIn: () => Promise<void>, onError: (message: string) => void) {
-  try {
-    await signIn();
-  } catch (e) {
-    if (/cancel|dismiss/i.test(String(e))) return;
-    if (__DEV__) console.warn('Google sign-in failed', e);
-    onError('Couldn’t sign in with Google. Try again.');
-  }
-}
+/** Closing the Google browser sheet is not an error. */
+export const isCancel = (e: unknown) => /cancel|dismiss/i.test(String(e));
 
 /** Same check as Email.dc.html. */
 export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());

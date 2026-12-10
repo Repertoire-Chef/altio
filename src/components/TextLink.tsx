@@ -8,6 +8,8 @@ type Props = {
   link: string;
   onPress: () => void;
   role?: 'link' | 'button';
+  /** Colour of the lead-in text (default caption). */
+  prefixColor?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -16,10 +18,10 @@ type Props = {
  * action. Built as a row instead of nested <Text>, because Android drops the
  * underline of nested text when the parent re-renders.
  */
-export function TextLink({ prefix, link, onPress, role = 'link', style }: Props) {
+export function TextLink({ prefix, link, onPress, role = 'link', prefixColor = colors.caption, style }: Props) {
   return (
     <View style={[styles.row, style]}>
-      <Text style={[type.small, styles.prefix]}>{prefix} </Text>
+      <Text style={[type.small, { color: prefixColor }]}>{prefix} </Text>
       <Pressable role={role} onPress={onPress} hitSlop={8}>
         <Text style={[type.smallStrong, styles.link]}>{link}</Text>
       </Pressable>
@@ -29,6 +31,5 @@ export function TextLink({ prefix, link, onPress, role = 'link', style }: Props)
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  prefix: { color: colors.caption },
   link: { color: colors.ink, textDecorationLine: 'underline' },
 });

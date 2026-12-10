@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Icon } from '@/components/icons/Icon';
@@ -9,6 +9,7 @@ import { CHART_RANGES, historyLine, nextLine, sampleValueSeries, scheduleText, s
 import { MOCK_TODAY } from '@/mock/account';
 import type { Sip } from '@/mock/funds';
 import { colors, radii, sizes, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** "YOUR SIP" card: status, value, schedule, history. */
 export function YourSipCard({ sip }: { sip: Sip }) {
@@ -88,9 +89,9 @@ export function ValueChart({ sip }: { sip: Sip }) {
         {CHART_RANGES.map((r) => {
           const on = r === range;
           return (
-            <Pressable key={r} role="radio" aria-checked={on} onPress={() => setRange(r)} style={[styles.chip, on && styles.chipOn]}>
+            <Tap feedback="chip" haptic="selection" key={r} role="radio" aria-checked={on} onPress={() => setRange(r)} style={[styles.chip, on && styles.chipOn]}>
               <Text style={[type.chipLabel, { color: on ? colors.white : colors.ink }]}>{r}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -134,9 +135,9 @@ export function PaymentsSection({ sip }: { sip: Sip }) {
         <Text role="heading" style={[type.heading, styles.ink]}>
           Payments
         </Text>
-        <Pressable role="link" onPress={() => router.push('/activity')} hitSlop={8}>
+        <Tap feedback="none" role="link" onPress={() => router.push('/activity')} hitSlop={8}>
           <Text style={[type.smallStrong, styles.link]}>See all</Text>
-        </Pressable>
+        </Tap>
       </View>
       <View style={[styles.card, styles.listCard]}>
         {rows.map((p, i) => (

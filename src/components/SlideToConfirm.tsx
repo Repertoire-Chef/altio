@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
@@ -7,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon } from '@/components/icons/Icon';
+import { haptic } from '@/lib/haptics';
 import { colors, radii, sizes, type } from '@/theme';
 
 const INSET = 6;
@@ -31,7 +31,7 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
   );
 
   const confirm = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic.firm();
     onConfirm();
   };
 

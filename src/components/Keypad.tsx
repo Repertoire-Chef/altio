@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { colors, radii, sizes, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'] as const;
 
@@ -27,14 +28,17 @@ export function Keypad({ onKey }: { onKey: (k: (typeof KEYS)[number]) => void })
   return (
     <View style={styles.grid}>
       {KEYS.map((k) => (
-        <Pressable
+        <Tap
+          feedback="key"
+          haptic="light"
           key={k}
           role="button"
           accessibilityLabel={k === 'del' ? 'Delete' : k === '.' ? 'Decimal point' : k}
           onPress={() => onKey(k)}
-          style={({ pressed }) => [styles.key, pressed && styles.pressed]}>
+          style={styles.key}
+          pressedStyle={styles.pressed}>
           {k === 'del' ? <Icon name="backspace" size={26} /> : <Text style={[type.key, styles.ink]}>{k}</Text>}
-        </Pressable>
+        </Tap>
       ))}
     </View>
   );

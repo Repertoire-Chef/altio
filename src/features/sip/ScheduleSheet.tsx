@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
@@ -7,6 +7,7 @@ import { firstPaymentText, WEEKDAYS, weekdayShort } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
 import type { Schedule } from '@/mock/funds';
 import { colors, radii, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** "Choose SIP schedule" sheet: Monthly (day 1–28) or Weekly (Mon–Fri). */
 export function ScheduleSheet({
@@ -49,14 +50,15 @@ export function ScheduleSheet({
             {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => {
               const on = d === day;
               return (
-                <Pressable
+                <Tap feedback="chip" haptic="selection"
                   key={d}
                   role="radio"
                   aria-checked={on}
                   onPress={() => setDay(d)}
-                  style={({ pressed }) => [styles.cd, on ? styles.cdOn : pressed && styles.cdPressed]}>
+                  style={[styles.cd, on && styles.cdOn]}
+                  pressedStyle={!on && styles.cdPressed}>
                   <Text style={[on ? type.calDayOn : type.calDay, { color: on ? colors.white : colors.ink }]}>{d}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>
@@ -69,9 +71,9 @@ export function ScheduleSheet({
           {WEEKDAYS.map((w) => {
             const on = w === weekday;
             return (
-              <Pressable key={w} role="radio" aria-checked={on} onPress={() => setWeekday(w)} style={[styles.wd, on && styles.wdOn]}>
+              <Tap feedback="chip" haptic="selection" key={w} role="radio" aria-checked={on} onPress={() => setWeekday(w)} style={[styles.wd, on && styles.wdOn]}>
                 <Text style={[on ? type.segmentOn : type.segment, styles.ink]}>{weekdayShort(w)}</Text>
-              </Pressable>
+              </Tap>
             );
           })}
         </View>
@@ -87,10 +89,10 @@ export function ScheduleSheet({
 
 function Option({ label, on, onPress, line = false }: { label: string; on: boolean; onPress: () => void; line?: boolean }) {
   return (
-    <Pressable role="radio" aria-checked={on} onPress={onPress} style={[styles.opt, line && styles.line]}>
+    <Tap feedback="row" haptic="selection" role="radio" aria-checked={on} onPress={onPress} style={[styles.opt, line && styles.line]}>
       <View style={[styles.rad, on && styles.radOn]}>{on ? <View style={styles.radDot} /> : null}</View>
       <Text style={[type.option, styles.ink]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -116,7 +118,7 @@ const styles = StyleSheet.create({
   cal: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 4 },
   cd: { width: `${100 / 7}%`, height: 38, borderRadius: radii.calDay, alignItems: 'center', justifyContent: 'center' },
   cdOn: { backgroundColor: colors.ink },
-  cdPressed: { backgroundColor: colors.paper },
+  cdPressed: { backgroundColor: colors.rowPressed },
   week: { flexDirection: 'row', gap: 6, paddingBottom: 16 },
   wd: {
     flex: 1,

@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { skies, type SkyName } from '@/constants/skies';
 import { colors, radii } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Tappable card with a sky background (fund groups, "Worth a look"). */
 export function SkyCard({
@@ -26,14 +27,15 @@ export function SkyCard({
   children: ReactNode;
 }) {
   return (
-    <Pressable
+    <Tap
+      feedback="card"
       role="link"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { height, borderRadius: radius, padding }, pressed && styles.pressed]}>
+      style={[styles.card, { height, borderRadius: radius, padding }]}>
       <Image source={skies[sky]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '50%', top: focusY }} />
       {children}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -45,5 +47,4 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: colors.skyFallback,
   },
-  pressed: { opacity: 0.9 },
 });

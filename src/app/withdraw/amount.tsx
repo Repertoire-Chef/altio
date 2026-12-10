@@ -1,9 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { FlowHeader } from '@/components/FlowHeader';
@@ -11,9 +10,11 @@ import { Icon } from '@/components/icons/Icon';
 import { Keypad, useAmountInput } from '@/components/Keypad';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { isSolanaAddress, shortAddress } from '@/lib/address';
+import { haptic } from '@/lib/haptics';
 import { usd, usdc } from '@/lib/format';
 import { account } from '@/mock/account';
 import { colors, radii, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 const MIN_WITHDRAW = 1;
 
@@ -37,7 +38,7 @@ export default function WithdrawAmount() {
   const paste = async () => {
     const text = (await Clipboard.getStringAsync()).trim();
     if (isSolanaAddress(text)) setTo(text);
-    else Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    else haptic.warning();
   };
 
   return (
@@ -52,12 +53,12 @@ export default function WithdrawAmount() {
           <Text style={[type.small, styles.ink3]}>{hint}</Text>
         </View>
         <View style={styles.pillRow}>
-          <Pressable
+          <Tap feedback="button" haptic="light"
             role="button"
             onPress={() => amount.setText(String(cash))}
-            style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}>
+            style={[styles.pill]} pressedStyle={styles.pillPressed}>
             <Text style={[type.bodyStrong, styles.ink]}>Use max · {usd(cash)}</Text>
-          </Pressable>
+          </Tap>
         </View>
         <View style={styles.flex} />
         <View style={styles.dest}>
@@ -71,13 +72,13 @@ export default function WithdrawAmount() {
             </Text>
           </View>
           {to ? (
-            <Pressable role="button" onPress={() => setTo(null)} style={({ pressed }) => [styles.small, pressed && styles.pillPressed]}>
+            <Tap feedback="button" haptic="light" role="button" onPress={() => setTo(null)} style={[styles.small]} pressedStyle={styles.pillPressed}>
               <Text style={[type.smallStrong, styles.semibold, styles.ink]}>Change</Text>
-            </Pressable>
+            </Tap>
           ) : (
-            <Pressable role="button" onPress={paste} style={({ pressed }) => [styles.small, styles.smallDark, pressed && styles.darkPressed]}>
+            <Tap feedback="button" haptic="light" role="button" onPress={paste} style={[styles.small, styles.smallDark]} pressedStyle={styles.darkPressed}>
               <Text style={[type.smallStrong, styles.semibold, styles.white]}>Paste</Text>
-            </Pressable>
+            </Tap>
           )}
         </View>
         <Keypad onKey={amount.press} />
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  pillPressed: { borderColor: colors.ink },
+  pillPressed: { borderColor: colors.ink, backgroundColor: colors.outlinePressed },
   dest: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   smallDark: { backgroundColor: colors.ink, borderColor: colors.ink },
-  darkPressed: { opacity: 0.85 },
+  darkPressed: { backgroundColor: colors.pressed },
   bottom: {
     position: 'absolute',
     left: 0,

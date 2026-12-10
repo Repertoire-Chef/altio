@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
@@ -9,6 +9,7 @@ import { dayMonth, usd, usdShort, usdSigned } from '@/lib/format';
 import { scheduleText } from '@/lib/sip';
 import { fundById, useSips } from '@/mock/funds';
 import { colors, radii, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Funds · Your SIPs: totals on a sky card, one card per SIP, "Start another SIP". */
 export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
@@ -46,11 +47,11 @@ export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
         const fund = fundById(sip.fundId);
         if (!fund) return null;
         return (
-          <Pressable
+          <Tap feedback="row"
             key={sip.fundId}
             role="link"
             onPress={() => router.push(`/fund/${fund.id}`)}
-            style={({ pressed }) => [styles.pos, pressed && styles.posPressed]}>
+            style={[styles.pos]} pressedStyle={styles.posPressed}>
             <View style={styles.posTop}>
               <Monogram text={fund.mono} />
               <View style={styles.posName}>
@@ -70,17 +71,17 @@ export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
                 <Text style={[type.subStrong, styles.ink]}>Room before auto-close: {sip.roomLeft}%</Text>
               </View>
             ) : null}
-          </Pressable>
+          </Tap>
         );
       })}
 
-      <Pressable role="button" onPress={onStartAnother} style={({ pressed }) => [styles.addRow, pressed && styles.addPressed]}>
+      <Tap feedback="row" role="button" onPress={onStartAnother} style={[styles.addRow]} pressedStyle={styles.addPressed}>
         <View style={styles.addIcon}>
           <Icon name="plus" size={18} strokeWidth={2} color={colors.white} />
         </View>
         <Text style={[type.itemTitle, styles.ink, styles.flex]}>Start another SIP</Text>
         <Icon name="chevronRight" size={16} strokeWidth={2} color={colors.ink4} />
-      </Pressable>
+      </Tap>
     </>
   );
 }
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  posPressed: { borderColor: colors.ink },
+  posPressed: { backgroundColor: colors.rowPressed },
   posTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   posName: { flex: 1, gap: 3 },
   kvRow: { flexDirection: 'row', gap: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: colors.outline,
   },
-  addPressed: { borderColor: colors.ink },
+  addPressed: { backgroundColor: colors.rowPressed },
   addIcon: {
     width: 32,
     height: 32,

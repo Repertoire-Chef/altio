@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { PopTick, Spinner, Swap } from '@/components/Feedback';
+import { Tap } from '@/components/Tap';
 import { colors, radii, sizes, type } from '@/theme';
 
 type Props = {
@@ -12,6 +14,13 @@ type Props = {
    */
   variant?: 'primary' | 'secondary' | 'outline' | 'pale';
   disabled?: boolean;
+  /**
+   * busy = spinner + `busyLabel`, taps ignored; done = tick + `doneLabel` (DESIGN.md §7.5).
+   * The label swaps with a short fade-up.
+   */
+  status?: 'idle' | 'busy' | 'done';
+  busyLabel?: string;
+  doneLabel?: string;
   leading?: ReactNode;
   /** Receives the label colour so icons can match it. */
   trailing?: (color: string) => ReactNode;
@@ -27,6 +36,9 @@ export function Button({
   onPress,
   variant = 'primary',
   disabled = false,
+  status = 'idle',
+  busyLabel,
+  doneLabel,
   leading,
   trailing,
   gap = 8,
@@ -34,6 +46,7 @@ export function Button({
   style,
   testID,
 }: Props) {
+  const working = status !== 'idle';
   const textColor = disabled
     ? colors.disabledText
     : variant === 'primary'
@@ -41,25 +54,39 @@ export function Button({
       : variant === 'pale'
         ? colors.paleSkyText
         : colors.ink;
+  const text = (s: string) => <Text style={[type[textType], { color: textColor }]}>{s}</Text>;
+
   return (
-    <Pressable
+    <Tap
       role="button"
-      aria-disabled={disabled}
-      disabled={disabled}
+      aria-disabled={disabled || working}
+      aria-busy={status === 'busy'}
+      accessibilityLabel={status === 'busy' ? busyLabel : status === 'done' ? doneLabel : label}
+      disabled={disabled || working}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [
-        styles.base,
-        disabled ? styles.disabled : styles[variant],
-        pressed && !disabled && (variant === 'primary' ? styles.primaryPressed : styles.lightPressed),
-        style,
-      ]}>
-      <View style={[styles.row, { gap }]}>
-        {leading}
-        <Text style={[type[textType], { color: textColor }]}>{label}</Text>
-        {trailing?.(textColor)}
-      </View>
-    </Pressable>
+      feedback="button"
+      haptic="light"
+      style={[styles.base, disabled ? styles.disabled : styles[variant], style]}
+      pressedStyle={variant === 'primary' ? styles.primaryPressed : styles.lightPressed}>
+      {status === 'busy' ? (
+        <Swap key={`busy-${busyLabel}`} style={[styles.row, styles.busyGap]}>
+          <Spinner tone={variant === 'primary' ? 'light' : 'dark'} />
+          {text(busyLabel ?? label)}
+        </Swap>
+      ) : status === 'done' ? (
+        <Swap key="done" style={[styles.row, styles.doneGap]}>
+          <PopTick color={textColor} />
+          {text(doneLabel ?? label)}
+        </Swap>
+      ) : (
+        <View style={[styles.row, { gap }]}>
+          {leading}
+          {text(label)}
+          {trailing?.(textColor)}
+        </View>
+      )}
+    </Tap>
   );
 }
 
@@ -71,11 +98,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   row: { flexDirection: 'row', alignItems: 'center' },
+  busyGap: { gap: 12 },
+  doneGap: { gap: 10 },
   primary: { backgroundColor: colors.ink },
   primaryPressed: { backgroundColor: colors.pressed },
   secondary: { backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.outline },
   outline: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.outline },
   pale: { backgroundColor: colors.paleSky },
-  lightPressed: { backgroundColor: colors.card, borderColor: colors.ink },
+  lightPressed: { backgroundColor: colors.outlinePressed, borderColor: colors.ink },
   disabled: { backgroundColor: colors.disabledBg },
 });

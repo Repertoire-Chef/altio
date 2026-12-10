@@ -53,7 +53,18 @@ export const colors = {
   barInvested: '#D8D6D0',
   shadow: 'rgba(11,11,12,0.35)',
   // Keypad, sheets, results
-  keyPressed: '#ECEAE5',
+  // Tap feedback (DESIGN.md §7.6)
+  keyPressed: '#E6E4DF',
+  iconPressed: '#E6E4DF',
+  rowPressed: '#EFEDE8',
+  outlinePressed: '#F9F8F6',
+  // Sign-in feedback (DESIGN.md §7.5)
+  fieldLocked: '#ECEAE5',
+  fieldLockedText: '#6B6A66',
+  error: '#C2541C',
+  noteSoft: 'rgba(255,255,255,0.75)',
+  spinnerTrackLight: 'rgba(255,255,255,0.3)',
+  spinnerTrackDark: 'rgba(11,11,12,0.15)',
   scrimSheet: 'rgba(11,11,12,0.35)',
 } as const;
 
@@ -235,6 +246,9 @@ export const durations = {
   bounce: 450,
   navHide: 450,
   fadeUp: 350,
+  pressIn: 80,
+  pressOut: 180,
+  swap: 350,
   sheet: 350,
 } as const;
 

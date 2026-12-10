@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { TabScreen } from '@/components/TabScreen';
 import { ExploreList } from '@/features/funds/ExploreList';
@@ -11,6 +11,7 @@ import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { Icon } from '@/components/icons/Icon';
 import { useSips } from '@/mock/funds';
 import { colors, radii, sizes, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 type Tab = 'explore' | 'sips';
 
@@ -34,9 +35,9 @@ export default function FundsScreen() {
             <Text style={[type.body, styles.lead]}>Find a fund, or check on your SIPs.</Text>
           </View>
           {/* Search is not designed yet. */}
-          <Pressable role="button" accessibilityLabel="Search funds" style={styles.iconBtn}>
+          <Tap feedback="icon" role="button" accessibilityLabel="Search funds" style={styles.iconBtn} pressedStyle={styles.iconPressed}>
             <Icon name="search" />
-          </Pressable>
+          </Tap>
         </View>
 
         <View style={styles.seg}>
@@ -88,6 +89,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconPressed: { backgroundColor: colors.iconPressed },
   seg: { marginTop: 6 },
   cnt: {
     minWidth: 18,

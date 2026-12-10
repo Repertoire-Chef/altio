@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
 import { RISK_DOT } from '@/components/RiskTag';
 import type { Fund } from '@/mock/funds';
 import { colors, radii, sizes, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /**
  * Back · chip · "1/2", then the two-part progress bar.
@@ -15,14 +16,16 @@ export function FlowHeader({ fund, step }: { fund?: Fund; step: 1 | 2 }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
-        <Pressable
+        <Tap
+          feedback="icon"
           role="button"
           accessibilityLabel="Back"
           onPress={() => router.back()}
           hitSlop={6}
-          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
+          style={styles.back}
+          pressedStyle={styles.backPressed}>
           <Icon name="back" size={18} strokeWidth={2} />
-        </Pressable>
+        </Tap>
         <View style={styles.chip}>
           {fund ? (
             <>
@@ -62,7 +65,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backPressed: { borderColor: colors.ink },
+  backPressed: { backgroundColor: colors.iconPressed },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

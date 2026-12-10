@@ -1,30 +1,133 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import { googleSignIn, useAuth } from '@/auth/AuthProvider';
+import { isCancel, useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/Button';
+import { Dim, Note } from '@/components/Feedback';
 import { BrandMark, GoogleIcon, MailIcon } from '@/components/icons';
 import { skies } from '@/constants/skies';
-import { useErrorToast } from '@/components/Toast';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
-import { colors, radii, spacing, type } from '@/theme';
+import { useWaitStages } from '@/hooks/useWaitStages';
+import { haptic } from '@/lib/haptics';
+import { colors, easings, radii, spacing, type } from '@/theme';
 
-/** Welcome — design/screens/Main.dc.html */
+type Phase = 'idle' | 'busy' | 'ok' | 'leave' | 'error';
+
+/** "Getting your account ready" at 1.8s, slow note at 6s, "use email instead" at 9s (DESIGN.md §7.5). */
+const WAIT_MARKS = [1800, 6000, 9000] as const;
+/** Success: hold "You're in", then zoom the sky / fade to paper, then Home. */
+const OK_HOLD = 1400;
+const LEAVE_MS = 1200;
+
+/** Welcome — design/screens/Main.dc.html, Login-Google-Button*.dc.html */
 export default function Welcome() {
-  const { signInWithGoogle } = useAuth();
+  const { signInWithGoogle, finishSignIn } = useAuth();
   const pad = useEdgePadding(64, spacing.authBottom);
-  const [toast, showError] = useErrorToast(pad.paddingTop);
-  useFocusEffect(useCallback(() => setStatusBarStyle('light'), []));
+  const [phase, setPhase] = useState<Phase>('idle');
+  const { stage, start, stop } = useWaitStages(WAIT_MARKS);
+  const focused = useRef(true);
+  const reduced = useReducedMotion();
+
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      focused.current = true;
+      return () => {
+        focused.current = false;
+      };
+    }, []),
+  );
+
+  // The wait starts when the browser hands back to the app, not while the user is choosing an account.
+  useEffect(() => {
+    if (phase !== 'busy') return;
+    let away = AppState.currentState !== 'active';
+    const fallback = setTimeout(() => {
+      if (!away) start();
+    }, 2000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') away = true;
+      else if (away) {
+        away = false;
+        start();
+      }
+    });
+    return () => {
+      clearTimeout(fallback);
+      sub.remove();
+    };
+  }, [phase, start]);
+
+  // Success → hold the tick, then leave, then let the navigator show Home.
+  useEffect(() => {
+    if (phase === 'ok') {
+      const t = setTimeout(() => setPhase('leave'), OK_HOLD);
+      return () => clearTimeout(t);
+    }
+    if (phase === 'leave') {
+      const t = setTimeout(finishSignIn, LEAVE_MS);
+      return () => clearTimeout(t);
+    }
+  }, [phase, finishSignIn]);
+
+  const google = async () => {
+    setPhase('busy');
+    try {
+      await signInWithGoogle();
+      stop();
+      // Finished while the user was on the Email screen: no animation to show.
+      if (!focused.current) return finishSignIn();
+      haptic.success();
+      setPhase('ok');
+    } catch (e) {
+      stop();
+      if (isCancel(e)) return setPhase('idle');
+      if (__DEV__) console.warn('Google sign-in failed', e);
+      haptic.warning();
+      setPhase('error');
+    }
+  };
+
+  // Leaving: sky zooms 1 → 1.12 over 1.6s, page fades out and drops 16pt, a paper veil fades in.
+  const leave = useSharedValue(0);
+  useEffect(() => {
+    leave.set(phase === 'leave' ? 1 : 0);
+  }, [phase, leave]);
+  const skyStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: reduced ? 1 : withTiming(1 + leave.get() * 0.12, { duration: 1600, easing: easings.reveal }) }],
+  }));
+  const pageStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(1 - leave.get(), { duration: 500 }),
+    transform: [{ translateY: reduced ? 0 : withTiming(leave.get() * 16, { duration: 600, easing: easings.standard }) }],
+  }));
+  const veilStyle = useAnimatedStyle(() => ({
+    opacity: withDelay(600, withTiming(leave.get(), { duration: 600 })),
+  }));
+
+  const busy = phase === 'busy';
+  const done = phase === 'ok' || phase === 'leave';
+  const error = phase === 'error';
+  const offerEmail = error || (busy && stage >= 3);
+  const note = error
+    ? 'We couldn’t finish signing you in with Google. Please try again.'
+    : busy && stage >= 3
+      ? 'This is taking longer than usual. You can wait, or use email instead.'
+      : busy && stage === 2
+        ? 'Taking a little longer than usual…'
+        : null;
 
   return (
     <View style={styles.screen}>
-      <Image source={skies.day} style={styles.sky} contentFit="cover" contentPosition={{ left: '50%', top: '20%' }} />
+      <Animated.View style={[styles.sky, skyStyle]}>
+        <Image source={skies.day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '50%', top: '20%' }} />
+      </Animated.View>
       <View style={styles.fade} />
 
-      <View style={[styles.content, pad]}>
+      <Animated.View style={[styles.content, pad, pageStyle]}>
         <View style={styles.brandRow}>
           <BrandMark />
           <Text style={[type.brand, { color: colors.white }]}>[Brand]</Text>
@@ -43,36 +146,44 @@ export default function Welcome() {
 
         <View style={styles.actions}>
           <Button
-            label="Continue with Google"
+            label={error ? 'Try Google again' : 'Continue with Google'}
+            status={busy ? 'busy' : done ? 'done' : 'idle'}
+            busyLabel={stage === 0 ? 'Signing you in' : stage === 1 ? 'Getting your account ready' : 'Still signing you in'}
+            doneLabel="You’re in"
             gap={12}
             leading={
               <View style={styles.googleBadge}>
                 <GoogleIcon />
               </View>
             }
-            onPress={() => googleSignIn(signInWithGoogle, showError)}
+            onPress={google}
           />
-          <Button
-            label="Continue with email"
-            variant="secondary"
-            gap={10}
-            leading={<MailIcon />}
-            onPress={() => router.push('/email')}
-          />
-          <Text style={[type.legal, styles.legal]}>
-            By continuing you agree to our <Text style={styles.link}>Terms</Text> and{' '}
-            <Text style={styles.link}>Privacy Policy</Text>.
-          </Text>
+          {note ? <Note text={note} tone={error ? 'dark' : 'soft'} /> : null}
+          <Dim on={(busy && !offerEmail) || done}>
+            <Button
+              label={offerEmail ? 'Use email instead' : 'Continue with email'}
+              variant="secondary"
+              gap={10}
+              leading={<MailIcon />}
+              onPress={() => router.push('/email')}
+            />
+          </Dim>
+          <Dim on={busy || done}>
+            <Text style={[type.legal, styles.legal]}>
+              By continuing you agree to our <Text style={styles.link}>Terms</Text> and{' '}
+              <Text style={styles.link}>Privacy Policy</Text>.
+            </Text>
+          </Dim>
         </View>
-      </View>
-      {toast}
+      </Animated.View>
+      <Animated.View pointerEvents="none" style={[styles.veil, veilStyle]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  sky: { position: 'absolute', left: 0, right: 0, top: 0, height: 600 },
+  sky: { position: 'absolute', left: 0, right: 0, top: 0, height: 600, overflow: 'hidden' },
   fade: {
     position: 'absolute',
     left: 0,
@@ -97,4 +208,5 @@ const styles = StyleSheet.create({
   },
   legal: { marginTop: 8, color: colors.caption, textAlign: 'center' },
   link: { color: colors.ink, textDecorationLine: 'underline' },
+  veil: { ...StyleSheet.absoluteFill, backgroundColor: colors.paper },
 });

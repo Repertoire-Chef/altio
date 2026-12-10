@@ -1,20 +1,23 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { ChevronLeftIcon } from '@/components/icons';
 import { colors, radii, sizes } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** glass = sign-in screens, solid = white page buttons (Activity). */
 export function BackButton({ onPress, variant = 'glass' }: { onPress?: () => void; variant?: 'glass' | 'solid' }) {
   return (
-    <Pressable
+    <Tap
+      feedback="icon"
       role="button"
       accessibilityLabel="Back"
       onPress={onPress ?? (() => router.back())}
       hitSlop={6}
-      style={({ pressed }) => [styles.btn, variant === 'solid' && styles.solid, pressed && styles.pressed]}>
+      style={[styles.btn, variant === 'solid' && styles.solid]}
+      pressedStyle={styles.pressed}>
       <ChevronLeftIcon />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -30,5 +33,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   solid: { backgroundColor: colors.card },
-  pressed: { backgroundColor: colors.card },
+  pressed: { backgroundColor: colors.iconPressed },
 });

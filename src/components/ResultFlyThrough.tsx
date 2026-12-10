@@ -16,6 +16,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Icon, type IconName } from '@/components/icons/Icon';
 import { clouds, skies } from '@/constants/skies';
+import { haptic } from '@/lib/haptics';
 import { colors, easings, radii, shadows, sizes, type } from '@/theme';
 
 export type ResultPhase = 'wait' | 'ok' | 'fail';
@@ -285,7 +286,13 @@ export function useResultRun<T extends 'ok' | 'fail'>(request: () => Promise<T>,
 
   useEffect(() => {
     let live = true;
-    request().then((r) => live && setPhase(r));
+    request().then((r) => {
+      if (!live) return;
+      // Result moments: success for SIP started / money sent, warning for a failure.
+      if (r === 'ok') haptic.success();
+      else haptic.warning();
+      setPhase(r);
+    });
     return () => {
       live = false;
     };

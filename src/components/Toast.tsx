@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -35,15 +35,3 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
 });
-
-/** Shows an error toast for a few seconds: `const [toast, showError] = useErrorToast(top)`. */
-export function useErrorToast(top: number) {
-  const [message, setMessage] = useState<string | null>(null);
-  useEffect(() => {
-    if (!message) return;
-    const t = setTimeout(() => setMessage(null), 3500);
-    return () => clearTimeout(t);
-  }, [message]);
-  const node = message ? <Toast key={message} message={message} top={top} icon="alertCircle" /> : null;
-  return [node, setMessage] as const;
-}

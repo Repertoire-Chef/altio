@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
@@ -9,6 +9,7 @@ import { RiskDot, RiskTag } from '@/components/RiskTag';
 import { FilterChip, HowItWorks, LeverageNote } from '@/features/funds/parts';
 import { countLabel, fundsIn, groups, listMetric, riskWord, type GroupKey } from '@/mock/funds';
 import { colors, radii, spacing, type } from '@/theme';
+import { Tap } from '@/components/Tap';
 
 /** Fund group — design/screens/Collection-ETFs / -Income / -Loops.dc.html */
 export default function FundGroupScreen() {
@@ -81,11 +82,11 @@ export default function FundGroupScreen() {
           </ScrollView>
           <View style={styles.listCard}>
             {list.map((f, i) => (
-              <Pressable
+              <Tap feedback="row"
                 key={f.id}
                 role="link"
                 onPress={() => router.push(`/fund/${f.id}`)}
-                style={({ pressed }) => [styles.row, i < list.length - 1 && styles.rowLine, pressed && styles.rowPressed]}>
+                style={[styles.row, i < list.length - 1 && styles.rowLine]} pressedStyle={styles.rowPressed}>
                 <Monogram text={f.mono} />
                 <View style={styles.rowText}>
                   <Text style={[type.itemTitle, styles.ink]}>{f.name}</Text>
@@ -96,7 +97,7 @@ export default function FundGroupScreen() {
                   <Text style={[type.metric, styles.ink]}>{listMetric(f)}</Text>
                   <RiskDot risk={f.risk} label={riskWord(f.risk)} />
                 </View>
-              </Pressable>
+              </Tap>
             ))}
           </View>
         </View>
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
   listCard: { backgroundColor: colors.card, borderRadius: radii.card, paddingVertical: 4, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   rowLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  rowPressed: { opacity: 0.7 },
+  rowPressed: { backgroundColor: colors.rowPressed },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
   backed: { color: colors.ink2, marginTop: 2 },
   rowRight: { alignItems: 'flex-end', gap: 4 },
