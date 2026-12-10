@@ -34,7 +34,6 @@ export const account = {
   putIn: 2350,
   earned: 86.4,
   sipCount: 3,
-  depositAddress: 'MASi45ub7Qe4ZE36UT5G6cU4ud8Fhhe4deS4F3cw9KTA',
   loopAlert: { fund: 'ONyc Loop', fundId: 'onyc-loop', roomLeft: 12 } as { fund: string; fundId: string; roomLeft: number } | null,
 };
 

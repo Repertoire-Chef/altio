@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.altio.app"
+      "package": "com.altio.app",
+      "allowBackup": false
     },
     "web": {
       "output": "server",

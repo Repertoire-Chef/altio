@@ -4,22 +4,24 @@ import { router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
 
+import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/Button';
+import { DepositQR } from '@/components/DepositQR';
 import { FrostButton } from '@/components/FrostButton';
 import { Icon } from '@/components/icons/Icon';
 import { Toast } from '@/components/Toast';
 import { skies } from '@/constants/skies';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
-import { account } from '@/mock/account';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 
 const COPIED_MS = 2200;
 
 /** Deposit screen — design/screens/Add-Money.dc.html (+ Add-Money-Copied). */
 export default function AddMoney() {
-  const address = account.depositAddress;
+  // The user's Privy Solana wallet. It can be missing for a moment right after the first sign-in,
+  // while Privy creates it: keep the layout, leave the QR and address blank, disable the buttons.
+  const address = useAuth().session?.walletAddress ?? null;
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -29,6 +31,7 @@ export default function AddMoney() {
   }, []);
 
   const copy = async () => {
+    if (!address) return;
     await Clipboard.setStringAsync(address);
     setCopied(true);
     if (timer.current) clearTimeout(timer.current);
@@ -47,9 +50,7 @@ export default function AddMoney() {
         </View>
         <Text style={[type.body, styles.ink, styles.lead]}>Send USDC here. 1 USDC = $1 in your cash.</Text>
         <View style={styles.qrCard}>
-          <View accessibilityRole="image" accessibilityLabel="QR code of your deposit address">
-            <QRCode value={address} size={168} color={colors.ink} backgroundColor={colors.card} quietZone={0} />
-          </View>
+          {address ? <DepositQR value={address} /> : <View style={styles.qrBlank} />}
           <View style={styles.network}>
             <View style={styles.networkDot} />
             <Text style={[type.badge, styles.ink, { fontSize: 12 }]}>USDC · Solana network</Text>
@@ -61,7 +62,7 @@ export default function AddMoney() {
         <View style={styles.addrCard}>
           <Text style={[type.label, { color: colors.ink2 }]}>YOUR USDC ADDRESS</Text>
           <Text selectable style={[type.address, styles.ink]}>
-            {address}
+            {address ?? ' '}
           </Text>
         </View>
         <View style={styles.warn}>
@@ -82,21 +83,23 @@ export default function AddMoney() {
           label={copied ? 'Copied' : 'Copy address'}
           variant={copied ? 'pale' : 'primary'}
           onPress={copy}
+          disabled={!address}
           style={styles.barBtn}
           leading={
             copied ? (
               <Icon name="check" size={18} strokeWidth={2.2} color={colors.paleSkyText} />
             ) : (
-              <Icon name="copy" size={18} color={colors.white} />
+              <Icon name="copy" size={18} color={address ? colors.white : colors.disabledText} />
             )
           }
         />
         <Button
           label="Share address"
           variant="outline"
-          onPress={() => Share.share({ message: address })}
+          onPress={() => address && Share.share({ message: address })}
+          disabled={!address}
           style={styles.barBtn}
-          leading={<Icon name="share" size={18} />}
+          leading={<Icon name="share" size={18} color={address ? colors.ink : colors.disabledText} />}
         />
       </View>
 
@@ -129,6 +132,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  qrBlank: { width: 168, height: 168 },
   network: {
     flexDirection: 'row',
     alignItems: 'center',
