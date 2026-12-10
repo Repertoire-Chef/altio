@@ -1,8 +1,13 @@
+import { useBalance } from '@/api/queries';
 import { HomeActive } from '@/features/home/HomeActive';
 import { HomeNew } from '@/features/home/HomeNew';
-import { isNewAccount } from '@/mock/account';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 
-/** Home and Home-New share this route: Home-New until there is any money or SIP. */
+/** Home and Home-New share this route: Home-New until there is any money or SIP (DESIGN.md §5). */
 export default function HomeTab() {
-  return isNewAccount ? <HomeNew /> : <HomeActive />;
+  const { data, isError, refetch } = useBalance();
+  useRefreshOnFocus(refetch);
+  if (!data) return isError ? <HomeNew /> : null;
+  const isNew = Number(data.totalUsd) === 0 && data.holdings.length === 0;
+  return isNew ? <HomeNew /> : <HomeActive balance={data} />;
 }

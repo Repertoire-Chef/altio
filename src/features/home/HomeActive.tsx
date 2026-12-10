@@ -9,14 +9,19 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { coverageNote, coverPayments, inDays, lowCashWarning } from '@/lib/coverage';
 import { dowUpper, greeting, usd, usdShort } from '@/lib/format';
-import { account, featured, MOCK_TODAY, upcoming } from '@/mock/account';
+import type { BalanceResponse } from '../../../shared/api';
+import { account, featured, MOCK_TODAY, type UpcomingPayment } from '@/mock/account';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /** Signed-in Home — design/screens/Home.dc.html */
-export function HomeActive() {
-  const total = usd(account.invested + account.cash);
-  const rows = coverPayments(account.cash, upcoming);
+export function HomeActive({ balance }: { balance: BalanceResponse }) {
+  const total = usd(Number(balance.totalUsd));
+  const cash = Number(balance.cash.usd);
+  // SIP parts (coming up, coverage, earned, loop alert, SIP count) stay hidden until SIPs are real.
+  const upcoming: UpcomingPayment[] = [];
+  const hasSips = upcoming.length > 0;
+  const rows = coverPayments(cash, upcoming);
   const warning = lowCashWarning(rows);
   const goAddMoney = () => router.push('/add-money');
 
@@ -42,9 +47,11 @@ export function HomeActive() {
           <View style={styles.totalBlock}>
             <Text style={[type.smallStrong, styles.ink]}>Total value</Text>
             <Text style={[type.total, styles.ink]}>{total}</Text>
-            <Text style={[type.body, styles.ink]}>
-              You put in {usdShort(account.putIn)} · <Text style={styles.strong}>+{usd(account.earned)} earned</Text>
-            </Text>
+            {hasSips ? (
+              <Text style={[type.body, styles.ink]}>
+                You put in {usdShort(account.putIn)} · <Text style={styles.strong}>+{usd(account.earned)} earned</Text>
+              </Text>
+            ) : null}
           </View>
         </View>
       }
@@ -66,14 +73,14 @@ export function HomeActive() {
           <View style={styles.cashRow}>
             <View style={styles.cashText}>
               <Text style={[type.sub, styles.ink3]}>Cash for SIPs</Text>
-              <Text style={[type.cardMoney, styles.ink]}>{usd(account.cash)}</Text>
+              <Text style={[type.cardMoney, styles.ink]}>{usd(cash)}</Text>
             </View>
-            <Text style={[type.sub, styles.ink3, styles.cashNote]}>{coverageNote(rows)}</Text>
+            {hasSips ? <Text style={[type.sub, styles.ink3, styles.cashNote]}>{coverageNote(rows)}</Text> : null}
           </View>
           <View role="navigation" aria-label="Quick actions" style={styles.actions}>
             <QuickAction icon="plus" label="Add money" dark onPress={goAddMoney} />
             <QuickAction icon="arrowUp" label="Withdraw" onPress={() => router.push('/withdraw/amount')} />
-            <QuickAction icon="repeat" label="Your SIPs" badge={account.sipCount} onPress={() => router.navigate('/funds?tab=sips')} />
+            <QuickAction icon="repeat" label="Your SIPs" badge={hasSips ? account.sipCount : undefined} onPress={() => router.navigate('/funds?tab=sips')} />
             <QuickAction icon="list" label="Activity" onPress={() => router.push('/activity')} />
           </View>
         </View>
@@ -93,6 +100,7 @@ export function HomeActive() {
           </View>
         ) : null}
 
+        {hasSips ? (
         <View style={[styles.card, styles.upcoming]}>
           <Text style={[type.label, styles.ink2]}>COMING UP</Text>
           {rows.map((r) => (
@@ -115,8 +123,9 @@ export function HomeActive() {
             </View>
           ))}
         </View>
+        ) : null}
 
-        {account.loopAlert ? (
+        {hasSips && account.loopAlert ? (
           <Tap feedback="row"
             role="link"
             onPress={() => router.push(`/fund/${account.loopAlert?.fundId}`)}

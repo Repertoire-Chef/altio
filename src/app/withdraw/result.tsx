@@ -10,13 +10,14 @@ import { NoteCard, ResultSky, Rise, SLOW_NOTE, SlideIn, useResultRun, WaitSteps 
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { orbTxUrl, shortAddress } from '@/lib/address';
 import { usd, usdc } from '@/lib/format';
-import { account } from '@/mock/account';
+import { useCash } from '@/api/queries';
 import { SAMPLE_SIGNATURE, withdraw } from '@/mock/withdrawApi';
 import { colors, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /** Withdraw result — design/screens/Withdraw-Result-Success / -Failure. */
 export default function WithdrawResult() {
+  const cash = useCash();
   const params = useLocalSearchParams<{ amount: string; to: string }>();
   const amount = Number(params.amount) || 0;
   const to = shortAddress(params.to ?? '');
@@ -77,7 +78,7 @@ export default function WithdrawResult() {
                 <View style={styles.cards}>
                   <NoteCard icon="bell">
                     <Text style={[type.small, styles.noteText]}>
-                      You have {usd(account.cash - amount)} cash left for your SIPs.
+                      You have {usd((cash ?? 0) - amount)} cash left for your SIPs.
                     </Text>
                   </NoteCard>
                   <Tap feedback="card"

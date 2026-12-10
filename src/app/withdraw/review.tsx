@@ -7,11 +7,12 @@ import { SlideToConfirm } from '@/components/SlideToConfirm';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { shortAddress } from '@/lib/address';
 import { usd, usdc } from '@/lib/format';
-import { account } from '@/mock/account';
+import { useCash } from '@/api/queries';
 import { colors, radii, spacing, type } from '@/theme';
 
 /** Withdraw, step 2 — design/screens/Withdraw-Review.dc.html. */
 export default function WithdrawReview() {
+  const cash = useCash();
   const params = useLocalSearchParams<{ amount: string; to: string }>();
   const amount = Number(params.amount) || 0;
   const to = params.to ?? '';
@@ -31,7 +32,7 @@ export default function WithdrawReview() {
           </View>
           <Row k="You receive" v={usdc(amount)} sub="on Solana" />
           <Row k="To" v={shortAddress(to)} mono />
-          <Row k="From" v="Your cash" sub={`${usd(account.cash - amount)} left after this`} />
+          <Row k="From" v="Your cash" sub={`${usd((cash ?? 0) - amount)} left after this`} />
           <Row k="Fee" v="$[fee]" />
           <Row k="Arrives" v="Usually under a minute" last />
         </View>

@@ -11,13 +11,14 @@ import { ScheduleSheet } from '@/features/sip/ScheduleSheet';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
-import { account } from '@/mock/account';
+import { useCash } from '@/api/queries';
 import { fundById, type Schedule } from '@/mock/funds';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /** Start a SIP, step 1 — design/screens/SIP-Amount.dc.html (+ -WeeklySheet, -Monthly). */
 export default function SipAmount() {
+  const cash = useCash();
   const { fund: fundId } = useLocalSearchParams<{ fund: string }>();
   const fund = fundById(fundId) ?? fundById('rwa-vault')!;
   const amount = useAmountInput('50');
@@ -71,7 +72,7 @@ export default function SipAmount() {
           </View>
           <View style={styles.balanceText}>
             <Text style={[type.bodyStrong, styles.ink]}>[Brand] balance</Text>
-            <Text style={[type.sub, styles.ink3]}>{usd(account.cash)} available</Text>
+            <Text style={[type.sub, styles.ink3]}>{usd(cash ?? 0)} available</Text>
           </View>
         </View>
         <Keypad onKey={amount.press} />

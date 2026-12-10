@@ -9,12 +9,14 @@ import { scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { firstPaymentText, scheduleShort, yearProjection } from '@/lib/sip';
-import { account, MOCK_TODAY } from '@/mock/account';
+import { useCash } from '@/api/queries';
+import { MOCK_TODAY } from '@/mock/account';
 import { fundById, riskLabel } from '@/mock/funds';
 import { colors, radii, spacing, type } from '@/theme';
 
 /** Start a SIP, step 2 — design/screens/SIP-Review.dc.html (+ -Monthly). */
 export default function SipReview() {
+  const cash = useCash();
   const params = useLocalSearchParams<SipParams>();
   const fund = fundById(params.fund) ?? fundById('rwa-vault')!;
   const amount = Number(params.amount) || 0;
@@ -39,7 +41,7 @@ export default function SipReview() {
           <Row k="Amount" v={usd(amount)} />
           <Row k="Schedule" v={scheduleShort(schedule)} />
           <Row k="First payment" v={firstPaymentText(schedule, MOCK_TODAY)} />
-          <Row k="Paid from" v="[Brand] balance" sub={`${usd(account.cash)} available`} />
+          <Row k="Paid from" v="[Brand] balance" sub={`${usd(cash ?? 0)} available`} />
           <Row k="Fees" v="$[fee]" />
           <Row
             k="In 1 year"

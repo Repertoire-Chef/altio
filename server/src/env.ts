@@ -9,6 +9,8 @@ const schema = z.object({
   PRIVY_AUTH_PRIVATE_KEY: z.string().startsWith('wallet-auth:'),
   /** Created by `npm run policy:create`. Until it is set, the app is not asked to add the signer. */
   PRIVY_SIGNER_POLICY_ID: z.string().min(1).optional(),
+  /** CoinGecko Pro key. Needed on mainnet (wallet balances) and later for fund prices. */
+  COINGECKO_API_KEY: z.string().min(1).optional(),
   HELIUS_API_KEY: z.string().min(1),
   SOLANA_CLUSTER: z.enum(['devnet', 'mainnet-beta']),
   DATABASE_URL: z.string().url(),

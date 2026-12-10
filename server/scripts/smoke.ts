@@ -10,11 +10,14 @@ const base = `http://localhost:${env.PORT}`;
 const email = process.argv[2];
 const { access_token } = await privy.apps().getTestAccessToken(email ? { email } : undefined);
 
-const call = async (label: string, headers: Record<string, string> = {}) => {
-  const res = await fetch(`${base}/me`, { headers });
-  console.log(`${label}: ${res.status}`, JSON.stringify(await res.json()));
+const call = async (path: string, label: string, headers: Record<string, string> = {}) => {
+  const res = await fetch(`${base}${path}`, { headers });
+  console.log(`${path} ${label}: ${res.status}`, JSON.stringify(await res.json()));
 };
+const user = { authorization: `Bearer ${access_token}` };
 
-await call('no token');
-await call('bad token', { authorization: 'Bearer nope' });
-await call('test user', { authorization: `Bearer ${access_token}` });
+await call('/me', 'no token');
+await call('/me', 'bad token', { authorization: 'Bearer nope' });
+await call('/me', 'test user', user);
+await call('/balance', 'no token');
+await call('/balance', 'test user', user);

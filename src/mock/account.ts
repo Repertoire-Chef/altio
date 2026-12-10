@@ -1,12 +1,7 @@
 /**
- * Sample data for phase 3 (DESIGN.md §8). Replace with server data later.
- *
- * MOCK_ACCOUNT switches Home between the two designs:
- *   'active' → Home (money in, 3 SIPs), 'new' → Home-New (nothing in yet).
- * MOCK_CASH switches the Home "Tweak": 'low' ($50, Monday short) or 'enough' ($320).
+ * Sample data (DESIGN.md §8) for what isn't real yet. Cash and the Home / Home-New switch come from
+ * the server (GET /balance); SIPs, payments and activity are still samples until the SIP slice.
  */
-export const MOCK_ACCOUNT = 'active' as 'active' | 'new';
-export const MOCK_CASH = 'low' as 'low' | 'enough';
 
 /** The screens' sample dates are written for Monday 7 Dec 2026. */
 export const MOCK_TODAY = new Date(2026, 11, 7, 9, 30);
@@ -29,15 +24,11 @@ export type ActivityItem = {
 
 export const account = {
   firstName: 'Arjun',
-  invested: 2436.4,
-  cash: MOCK_CASH === 'low' ? 50 : 320,
   putIn: 2350,
   earned: 86.4,
   sipCount: 3,
   loopAlert: { fund: 'ONyc Loop', fundId: 'onyc-loop', roomLeft: 12 } as { fund: string; fundId: string; roomLeft: number } | null,
 };
-
-export const isNewAccount = MOCK_ACCOUNT === 'new';
 
 export const upcoming: UpcomingPayment[] = [
   { date: new Date(2026, 11, 11), amount: 25, fund: 'ONyc Loop' },

@@ -64,5 +64,6 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   the policy in `server/src/signer.ts`. After changing that policy, run `npm run policy:create` and put the new id in
   `server/.env` as `PRIVY_SIGNER_POLICY_ID`.
 - After changing the DB schema: `npm run db:generate` then `npm run db:migrate` (in `server/`).
-- Sample data lives in `src/mock/account.ts`. Flip `MOCK_ACCOUNT` ('active' | 'new') to see Home vs Home-New,
-  and `MOCK_CASH` ('low' | 'enough') for the low-cash warning. Sample dates assume today is Mon 7 Dec 2026.
+- Cash is real: `GET /balance` (server reads the chain on devnet, CoinGecko wallet balances on mainnet). Home-New
+  shows while the balance is $0; fund devnet USDC at faucet.circle.com to see Home. SIPs, payments and activity are
+  still sample data in `src/mock/account.ts` (dates assume today is Mon 7 Dec 2026).

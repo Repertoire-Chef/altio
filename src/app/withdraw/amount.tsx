@@ -10,9 +10,10 @@ import { Icon } from '@/components/icons/Icon';
 import { Keypad, useAmountInput } from '@/components/Keypad';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { isSolanaAddress, shortAddress } from '@/lib/address';
+import { useBalance } from '@/api/queries';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 import { haptic } from '@/lib/haptics';
 import { usd, usdc } from '@/lib/format';
-import { account } from '@/mock/account';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -25,7 +26,10 @@ export default function WithdrawAmount() {
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
 
-  const cash = account.cash;
+  const balance = useBalance();
+  useRefreshOnFocus(balance.refetch);
+  // Until the balance loads, nothing can be withdrawn. The server checks the chain again before sending.
+  const cash = balance.data ? Number(balance.data.cash.usd) : 0;
   const n = amount.value;
   const over = n > cash;
   const ok = n >= MIN_WITHDRAW && !over && to !== null;
