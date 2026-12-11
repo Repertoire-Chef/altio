@@ -21,3 +21,5 @@ await call('/me', 'bad token', { authorization: 'Bearer nope' });
 await call('/me', 'test user', user);
 await call('/balance', 'no token');
 await call('/balance', 'test user', user);
+await call('/strategies', 'no token');
+await call('/strategies', 'test user', user);

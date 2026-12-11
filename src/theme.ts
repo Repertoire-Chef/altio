@@ -21,9 +21,14 @@ export const colors = {
   pressed: '#26262A',
   white: '#FFFFFF',
   up: '#2E7D4F',
-  riskLow: '#2F6FB5',
-  riskMid: '#8A8985',
-  riskHigh: '#C2541C',
+  // Risk markers, "D · day to night" (DESIGN.md §2): an 8pt dot with a 1pt white ring.
+  riskLow: '#7FB2E0',
+  riskMid: '#E8C29A',
+  riskMidHigh: '#D98A6A',
+  riskHigh: '#3B2F6B',
+  riskRing: 'rgba(255,255,255,0.7)',
+  /** "Short $25", loop room warning (not a risk marker). */
+  alert: '#C2541C',
   paleSky: '#DCE8F5',
   paleSkyText: '#1F4F86',
   skyFallback: '#DCE3EA',

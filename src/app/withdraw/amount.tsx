@@ -21,7 +21,7 @@ const MIN_WITHDRAW = 1;
 
 /** Withdraw, step 1 — design/screens/Withdraw-Amount.dc.html (+ -Pasted). */
 export default function WithdrawAmount() {
-  const amount = useAmountInput('100');
+  const amount = useAmountInput();
   const [to, setTo] = useState<string | null>(null);
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));

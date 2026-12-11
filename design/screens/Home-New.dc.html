@@ -77,6 +77,10 @@ a.row:hover .rname{text-decoration:underline}
 .qa{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#0B0B0C;text-decoration:none;min-width:0}
 .qa:hover > span:first-child{outline:2px solid #0B0B0C;outline-offset:2px}
 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* risk markers: D · day to night */
+.dot.low{background:#7FB2E0!important}.dot.mid{background:#E8C29A!important}.dot.mh{background:#D98A6A!important}.dot.high{background:#3B2F6B!important}
+.dot{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
@@ -115,20 +119,20 @@ a.row:hover .rname{text-decoration:underline}
       </div>
       <section style="display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Where to start</h2><a href="Funds.dc.html" style="font-size: 13px; font-weight: 500">All funds</a></div>
-        <a href="Collection-ETFs.dc.html" class="col" style="color: #0B0B0C">
+        <a href="Group-Core.dc.html" class="col" style="color: #0B0B0C">
           <img class="bg" src="../images/sky-aura.jpg" alt="" style="object-position: center 40%">
-          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag"><span class="dot mid"></span>Medium risk</span></span>
-          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Tokenized ETFs</span><span style="font-size: 12px; font-weight: 500">5 funds →</span></span>
+          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag"><span class="dot low"></span>Lower risk</span></span>
+          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Core funds</span><span style="font-size: 12px; font-weight: 500">3 funds →</span></span>
         </a>
-        <a href="Collection-Income.dc.html" class="col" style="color: #0B0B0C">
+        <a href="Group-Income.dc.html" class="col" style="color: #0B0B0C">
           <img class="bg" src="../images/sky-day.jpg" alt="" style="object-position: center 60%">
           <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag"><span class="dot mid"></span>Medium risk</span></span>
-          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Real-world income</span><span style="font-size: 12px; font-weight: 500">4 vaults →</span></span>
+          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Managed income</span><span style="font-size: 12px; font-weight: 500">3 vaults →</span></span>
         </a>
-        <a href="Collection-Loops.dc.html" class="col" style="color: #FFFFFF">
+        <a href="Group-HighRisk.dc.html" class="col" style="color: #FFFFFF">
           <img class="bg" src="../images/sky-night.jpg" alt="" style="object-position: center 80%">
-          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag" style="background: rgba(0,0,0,0.35); color: #FFFFFF"><span class="dot high"></span>Higher risk</span></span>
-          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">RWA loops</span><span style="font-size: 12px; font-weight: 500">4 strategies →</span></span>
+          <span style="position: relative; display: flex; justify-content: flex-end"><span class="tag" style="background: rgba(0,0,0,0.35); color: #FFFFFF"><span class="dot high"></span>High risk</span></span>
+          <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 24px; letter-spacing: -0.03em">Leveraged</span><span style="font-size: 12px; font-weight: 500">2 strategies →</span></span>
         </a>
       </section>
     </div>

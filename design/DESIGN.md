@@ -43,9 +43,11 @@ design canvas. They are design references, not code to ship.
 | `stone` | `#E6E4DF` | Segmented-switch track, skeletons |
 | `pressed` | `#26262A` | Pressed / hover state of black buttons |
 | `up` | `#2E7D4F` | Gains ("+$34.20"), "Covered" |
-| `risk-low` | `#2F6FB5` | Lower-risk dot |
-| `risk-mid` | `#8A8985` | Medium-risk dot |
-| `risk-high` | `#C2541C` | Higher-risk dot, "Short $25", loop room warning |
+| `risk-low` | `#7FB2E0` | Lower-risk marker (day blue) |
+| `risk-mid` | `#E8C29A` | Medium-risk marker (soft peach) |
+| `risk-midhigh` | `#D98A6A` | Medium-to-high-risk marker (dusk orange) |
+| `risk-high` | `#3B2F6B` | High-risk marker (night indigo) |
+| `alert` | `#C2541C` | "Short $25", loop room warning, wrong-code orange (not a risk marker) |
 | `pale-sky` | `#DCE8F5` on `#1F4F86` text | "Copied" button state |
 | `sky-fallback` | `#DCE3EA` (light) / `#1B2030` (night) | Shown behind sky images while they load |
 
@@ -63,7 +65,7 @@ Charts use ink bars: grey = your money, black = earnings (see fund pages).
 - Buttons: height **52–56**, pill. **Primary = black filled**, **secondary = white outlined** (1px `line-2`).
 - **All bottom buttons sit 30 px above the bottom edge**; the nav pill also sits at bottom 30.
 - Fund "monogram" badges: 40px black circle with a letter (`K`, `L`) or small text (`ETF`).
-- Risk is always a dot + words ("Lower risk", "Medium risk", "Higher risk").
+- Risk is always an 8pt round marker (with a 1pt white ring) + words: Lower / Medium / Medium to high / High risk.
 
 ### Imagery (in `images/`)
 Soft, grainy, out-of-focus skies — part of the brand. Use as `cover` backgrounds.
@@ -83,9 +85,11 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 ## 3. Product rules (from the decisions log)
 
 - Money is shown **only in dollars**. Stablecoins are handled by the platform; the **only** place USDC is named is Add money (and Withdraw's "You receive … USDC on Solana").
-- Funds are **real-world assets only**: tokenized ETFs, RWA vaults, RWA loops (an RWA token as strategy asset, dollars as backing).
-- SIPs are only for these RWA funds. **SIPs are paid from the in-app cash balance only** — no payment-method step.
-- Sections: Home, Explore, Trade, Funds, Portfolio. **MVP builds Home and Funds**; Explore/Trade/Portfolio are tabs that exist but are not built yet.
+- The SIP section is called **Auto invest** (page title); its **nav tab label is "Invest"** (short, so the pill keeps its width). Its second tab is **Your plans**. The words "SIP" / "Start a SIP" stay in the other screens for now; they will be renamed after all screens are built.
+- Auto invest offers **5 groups** (from the strategy sheet): **Core funds** (S&P 500, Nasdaq-100, Gold — lower risk), **Top companies** (NVIDIA, Alphabet, Microsoft, Amazon, Apple, McDonald's — medium to high; McDonald's medium), **Managed income** (3 Kamino vaults — medium), **Direct lending** (3 Kamino pools — medium to high), **Leveraged** (3× Nasdaq-100, PRIME loop — high).
+- Never show "USDC" in strategy names (e.g. "RWA USDC (RockawayX)" is shown as "RockawayX RWA Vault").
+- **Plans are paid from the in-app cash balance only** — no payment-method step.
+- Sections: Home, Explore, Trade, Auto invest, Portfolio. **MVP builds Home and Auto invest**; Explore/Trade/Portfolio are tabs that exist but are not built yet.
 - Sign-in: Google, or email + 6-digit one-time code.
 
 ---
@@ -99,9 +103,9 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 | `Home` | Signed-in home (see §6.1) |
 | `Home-New` | Home for a user with no money in yet: "Start small. Let it grow.", 3 steps, fund groups |
 | `Activity` | History, grouped by week/month, filter chips All / SIP payments / Added / Withdrawn |
-| `Funds` / `Funds-SIPs` | Funds with **Explore \| Your SIPs** switch (one screen, two states) |
-| `Collection-ETFs`, `-Income`, `-Loops` | Fund group pages ("after tap") with list of funds |
-| `Fund-Etf`, `Fund-Vault`, `Fund-Loop` | Fund page **before investing**: Estimate earnings card, details, Start a SIP |
+| `Funds` / `Funds-SIPs` | **Auto invest** with **Explore \| Your plans** switch (one screen, two states). Explore lists the 5 groups |
+| `Group-Core`, `Group-Stocks`, `Group-Income`, `Group-Lending`, `Group-HighRisk` | The 5 group pages ("after tap"): Core funds, Top companies, Managed income, Direct lending, Leveraged. Each row: name + ticker/source, a data line (pool size and daily volume, or vault size and 30-day APY, or free-to-withdraw amount), APY or 1-year return, risk marker + word |
+| `Fund-Etf`, `Fund-Vault`, `Fund-Loop` | Strategy page **before investing** (templates for: Core fund / Top company, Managed income / Direct lending, Leveraged): Estimate earnings card, details, Start a SIP |
 | `Fund-*-SIP` | Same fund page **after investing** ("your SIP"): simple *Your value* line chart, Withdraw + Invest extra. Loops keep the "Room before auto-close" card |
 | `SIP-Amount` (+`-WeeklySheet`, `-Monthly`) | Start a SIP step 1: amount keypad + schedule pill → schedule sheet (Weekly Mon–Fri / Monthly calendar 1–28) |
 | `SIP-Review` (+`-Monthly`) | Step 2: review + **Slide to start SIP** |
@@ -129,7 +133,7 @@ Welcome ─┬─ Google ──────────────────�
                                                    ▼
                      Home (or Home-New if no money yet)
    ┌──────────────┬───────────────┬───────────────┼──────────────────┐
- Add money     Withdraw        Your SIPs        Activity         nav: Funds
+ Add money     Withdraw        Your SIPs        Activity         nav: Invest
  (back→Home)   amount→review   → Funds·Your SIPs (back→Home)         │
                →slide→result                                          ▼
                →Back to Home                     Funds  (Explore | Your SIPs)
@@ -292,6 +296,8 @@ Haptics: **light** — primary/outlined buttons, nav tabs, keypad keys; **select
 
 ## 8. Placeholders and sample data (replace before launch)
 - **[Brand]** name and logo everywhere.
+- Core funds and Top companies have no APY in the data: "1Y x.x%" is a placeholder for the past-year return.
+- PRIME loop: 43.45% APY is from a screenshot and not verified; its liquidity is "not confirmed yet".
 - Fund figures shown as `x.x%`, `$x,xxx` are placeholders; Home/Funds use sample numbers ($2,486.40 total,
   $50 cash, 3 SIPs: RWA Vault $50 weekly, S&P 500 ETF $200 monthly on the 20th, ONyc Loop $25 weekly).
 - Deposit address, QR, withdrawal destination and transaction signature are fake samples.

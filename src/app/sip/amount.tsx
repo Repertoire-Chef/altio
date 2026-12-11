@@ -12,7 +12,8 @@ import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
 import { useCash } from '@/api/queries';
-import { fundById, type Schedule } from '@/mock/funds';
+import { rateOf, useStrategy } from '@/features/funds/strategies';
+import type { Schedule } from '@/mock/sips';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -20,7 +21,7 @@ import { Tap } from '@/components/Tap';
 export default function SipAmount() {
   const cash = useCash();
   const { fund: fundId } = useLocalSearchParams<{ fund: string }>();
-  const fund = fundById(fundId) ?? fundById('rwa-vault')!;
+  const fund = useStrategy(fundId);
   const amount = useAmountInput('50');
   const [schedule, setSchedule] = useState<Schedule>({ every: 'week', weekday: 1 });
   const [sheet, setSheet] = useState(false);
@@ -29,10 +30,11 @@ export default function SipAmount() {
 
   const ok = amount.value >= MIN_SIP;
   const hint = ok
-    ? `≈ ${usdWhole(yearProjection(amount.value, schedule, fund.rate))} in 1 year at today’s rate`
+    ? `≈ ${usdWhole(yearProjection(amount.value, schedule, (fund && rateOf(fund)) ?? 0))} in 1 year at today’s rate`
     : `SIPs start at $${MIN_SIP}`;
 
   const next = () =>
+    fund &&
     router.push({
       pathname: '/sip/review',
       params: {
@@ -42,6 +44,9 @@ export default function SipAmount() {
         day: String(schedule.every === 'week' ? schedule.weekday : schedule.day),
       },
     });
+
+  // Strategies come from the server; they are cached by the time this opens from a strategy page.
+  if (!fund) return <View style={styles.screen} />;
 
   return (
     <View style={styles.screen}>

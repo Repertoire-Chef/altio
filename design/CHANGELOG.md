@@ -6,6 +6,35 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.2 — 2026-12-11
+Real strategy groups, the Funds section renamed to Auto invest, and new risk markers.
+
+### Added
+- screens/Group-Core.dc.html, Group-Stocks.dc.html, Group-Income.dc.html, Group-Lending.dc.html,
+  Group-HighRisk.dc.html — the 5 group pages with real strategies and data
+
+### Changed
+- screens/Funds.dc.html, Funds-SIPs.dc.html — title "Auto invest", nav tab "Invest", second tab
+  "Your plans", Explore now shows the 5 real groups (cards link to the Group-* pages)
+- screens/Fund-Etf, Fund-Vault, Fund-Loop (+ -SIP) — back buttons go to the new group pages; risk tags now
+  "Core fund · Lower risk", "Managed income · Medium risk", "Leveraged · High risk"
+- screens/Home.dc.html — "Worth a look" card: "Trending in Core funds · Gold", Lower risk, links to Group-Core
+- screens/Home-New.dc.html — starter cards renamed to Core funds (3 funds), Managed income (3 vaults),
+  Leveraged (2 strategies); links to the group pages
+- Risk marker colours everywhere (Home, fund pages, SIP amount/review, groups): new D palette, 4 levels
+- SIP wording ("Start a SIP", "Your SIPs" on fund pages) is unchanged on purpose — to be renamed later
+
+### Removed
+- screens/Collection-ETFs.dc.html, Collection-Income.dc.html, Collection-Loops.dc.html — replaced by Group-*
+
+### Spec
+- DESIGN.md §2 colours: risk-low/mid/midhigh/high replaced (D · day to night); `alert` orange split out
+- DESIGN.md §3 product rules: Auto invest naming, the 5 groups, no "USDC" in names
+- DESIGN.md §4 screens table: Funds/Funds-SIPs and Group-* rows; Collection-* removed
+- DESIGN.md §8 placeholders: 1Y return placeholder, PRIME loop data unverified
+
+---
+
 ## v1.1 — 2026-12-10
 Sign-in loading feedback and app-wide tap feedback.
 

@@ -24,7 +24,7 @@ const TABS: Record<string, TabConfig> = {
   index: { label: 'Home', Icon: HomeIcon, fallbackWidth: 42 },
   explore: { label: 'Explore', Icon: ExploreIcon, fallbackWidth: 54 },
   trade: { label: 'Trade', Icon: TradeIcon, fallbackWidth: 40 },
-  funds: { label: 'Funds', Icon: FundsIcon, fallbackWidth: 40 },
+  funds: { label: 'Invest', Icon: FundsIcon, fallbackWidth: 44 },
   portfolio: { label: 'Portfolio', Icon: PortfolioIcon, fallbackWidth: 66 },
 };
 

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Monogram } from '@/components/Monogram';
-import { RiskDot } from '@/components/RiskTag';
+import { RiskDot, riskLabel } from '@/components/RiskTag';
 import { SlideToConfirm } from '@/components/SlideToConfirm';
 import { FlowHeader } from '@/components/FlowHeader';
 import { scheduleFromParams, type SipParams } from '@/features/sip/params';
@@ -11,17 +11,19 @@ import { usd, usdWhole } from '@/lib/format';
 import { firstPaymentText, scheduleShort, yearProjection } from '@/lib/sip';
 import { useCash } from '@/api/queries';
 import { MOCK_TODAY } from '@/mock/account';
-import { fundById, riskLabel } from '@/mock/funds';
+import { rateOf, useStrategy } from '@/features/funds/strategies';
 import { colors, radii, spacing, type } from '@/theme';
 
 /** Start a SIP, step 2 — design/screens/SIP-Review.dc.html (+ -Monthly). */
 export default function SipReview() {
   const cash = useCash();
   const params = useLocalSearchParams<SipParams>();
-  const fund = fundById(params.fund) ?? fundById('rwa-vault')!;
+  const fund = useStrategy(params.fund);
   const amount = Number(params.amount) || 0;
   const schedule = scheduleFromParams(params);
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
+
+  if (!fund) return <View style={styles.screen} />;
 
   return (
     <View style={styles.screen}>
@@ -45,7 +47,7 @@ export default function SipReview() {
           <Row k="Fees" v="$[fee]" />
           <Row
             k="In 1 year"
-            v={`≈ ${usdWhole(yearProjection(amount, schedule, fund.rate))}`}
+            v={`≈ ${usdWhole(yearProjection(amount, schedule, rateOf(fund) ?? 0))}`}
             sub="at today’s rate, not guaranteed"
             last
           />

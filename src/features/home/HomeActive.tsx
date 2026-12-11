@@ -8,9 +8,11 @@ import { RiskTag } from '@/components/RiskTag';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { coverageNote, coverPayments, inDays, lowCashWarning } from '@/lib/coverage';
-import { dowUpper, greeting, usd, usdShort } from '@/lib/format';
+import { FEATURED, groups, useStrategy } from '@/features/funds/strategies';
+import { dowUpper, greeting, pct, usd, usdShort } from '@/lib/format';
+import { MIN_SIP } from '@/lib/sip';
 import type { BalanceResponse } from '../../../shared/api';
-import { account, featured, MOCK_TODAY, type UpcomingPayment } from '@/mock/account';
+import { account, MOCK_TODAY, type UpcomingPayment } from '@/mock/account';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -24,6 +26,8 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
   const rows = coverPayments(cash, upcoming);
   const warning = lowCashWarning(rows);
   const goAddMoney = () => router.push('/add-money');
+  const featured = useStrategy(FEATURED.id);
+  const featuredYear = featured?.metrics?.change1yPct;
 
   return (
     <CollapsingSkyScreen
@@ -115,7 +119,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
                 </Text>
                 <Text style={[type.sub, styles.ink3]}>
                   {inDays(MOCK_TODAY, r.date)} ·{' '}
-                  <Text style={{ color: r.covered ? colors.up : colors.riskHigh }}>
+                  <Text style={{ color: r.covered ? colors.up : colors.alert }}>
                     {r.covered ? 'Covered' : `Short ${usdShort(r.shortBy)}`}
                   </Text>
                 </Text>
@@ -131,7 +135,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
             onPress={() => router.push(`/fund/${account.loopAlert?.fundId}`)}
             style={[styles.notice]} pressedStyle={styles.noticePressed}>
             <View style={styles.noticeIcon}>
-              <Icon name="gauge" color={colors.riskHigh} />
+              <Icon name="gauge" color={colors.alert} />
             </View>
             <View style={styles.flexText3}>
               <Text style={[type.noticeTitle, styles.ink]}>{account.loopAlert.fund} has less room</Text>
@@ -143,27 +147,31 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
           </Tap>
         ) : null}
 
-        <View style={styles.section}>
-          <SectionHeader title="Worth a look" link="All funds" onPress={() => router.navigate('/funds')} />
-          <SkyCard
-            sky="dusk"
-            focusY="45%"
-            height={164}
-            label={`${featured.name}, ${featured.label}`}
-            onPress={() => router.navigate(`/funds/${featured.group}`)}>
-            <View style={styles.featureTop}>
-              <Text style={[type.label, styles.ink]}>{featured.label}</Text>
-              <RiskTag risk={featured.risk} />
-            </View>
-            <View style={styles.featureBottom}>
-              <View style={styles.featureText}>
-                <Text style={[type.featureTitle, styles.ink]}>{featured.name}</Text>
-                <Text style={[type.small, styles.ink2]}>{featured.sub}</Text>
+        {featured ? (
+          <View style={styles.section}>
+            <SectionHeader title="Worth a look" link="All funds" onPress={() => router.navigate('/funds')} />
+            <SkyCard
+              sky="dusk"
+              focusY="45%"
+              height={164}
+              label={`${featured.name}, ${FEATURED.label}`}
+              onPress={() => router.navigate(`/funds/${featured.group}`)}>
+              <View style={styles.featureTop}>
+                <Text style={[type.label, styles.ink]}>{FEATURED.label}</Text>
+                <RiskTag risk={groups[featured.group].risk} />
               </View>
-              <Text style={[type.subStrong, styles.ink]}>View →</Text>
-            </View>
-          </SkyCard>
-        </View>
+              <View style={styles.featureBottom}>
+                <View style={styles.featureText}>
+                  <Text style={[type.featureTitle, styles.ink]}>{featured.name}</Text>
+                  <Text style={[type.small, styles.ink2]}>
+                    1-year return {featuredYear != null ? pct(featuredYear, 1) : '—'} · SIP from ${MIN_SIP}
+                  </Text>
+                </View>
+                <Text style={[type.subStrong, styles.ink]}>View →</Text>
+              </View>
+            </SkyCard>
+          </View>
+        ) : null}
       </View>
     </CollapsingSkyScreen>
   );

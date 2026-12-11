@@ -74,3 +74,18 @@ export const usdWhole = (n: number) => `$${Math.round(n).toLocaleString('en-US')
 /** 100.00 USDC — 1 USDC = $1, shown with 2 decimals. */
 export const usdc = (n: number) =>
   `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC`;
+
+/** 7.45% / −12.1% (true minus sign). `digits` decimals. */
+export const pct = (n: number, digits = 2) =>
+  `${n < 0 ? MINUS : ''}${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
+
+/**
+ * Pool and vault sizes as the group pages write them: $26.7M, $2.56M, $0.90M, $46.7K
+ * (3 significant figures from $1M up; under $1M in millions down to $100K, then thousands).
+ */
+export function usdSize(n: number) {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toPrecision(3)}M`;
+  if (n >= 100_000) return `$${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}K`;
+  return `$${Math.round(n)}`;
+}

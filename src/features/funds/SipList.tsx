@@ -7,13 +7,17 @@ import { Monogram } from '@/components/Monogram';
 import { skies } from '@/constants/skies';
 import { dayMonth, usd, usdShort, usdSigned } from '@/lib/format';
 import { scheduleText } from '@/lib/sip';
-import { fundById, useSips } from '@/mock/funds';
+import { useSips } from '@/mock/sips';
+
+import { useStrategies } from './strategies';
 import { colors, radii, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-/** Funds · Your SIPs: totals on a sky card, one card per SIP, "Start another SIP". */
+/** Auto invest · Your plans: totals on a sky card, one card per SIP, "Start another SIP". */
 export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
   const sips = useSips();
+  const { data: strategies } = useStrategies();
+  const fundById = (id: string) => strategies?.find((s) => s.id === id);
   const value = sips.reduce((a, s) => a + s.value, 0);
   const putIn = sips.reduce((a, s) => a + s.putIn, 0);
   const next = [...sips].sort((a, b) => a.next.getTime() - b.next.getTime())[0];
@@ -133,7 +137,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.dateTile,
     backgroundColor: colors.paper,
   },
-  roomDot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.riskHigh },
+  roomDot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.alert },
   addRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -2,29 +2,36 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
-import { usd, usdCompact } from '@/lib/format';
+import { pct, usd, usdCompact, usdSigned } from '@/lib/format';
 import { ESTIMATE_PERIODS, ESTIMATE_STEPS, estimate, type EstimateMode, type EstimatePeriod } from '@/lib/sip';
-import { estimateNote, type Fund } from '@/mock/funds';
+
 import { colors, radii, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 import { Segmented } from './parts';
+import { estimateNote, rateOf, type Strategy } from './strategies';
 
 const BAR_AREA = 96;
 
-/** "Estimate earnings" card on fund pages before investing. */
-export function EstimateCard({ fund }: { fund: Fund }) {
+/**
+ * "Estimate earnings" card on strategy pages before investing. Uses the past year's return for tokens and
+ * today's APY otherwise; a negative past year shows as a loss. Hidden until the rate is known.
+ */
+export function EstimateCard({ fund }: { fund: Strategy }) {
   const [mode, setMode] = useState<EstimateMode>('sip');
   const [idx, setIdx] = useState(2);
   const [period, setPeriod] = useState<EstimatePeriod>('1y');
   const steps = ESTIMATE_STEPS[mode];
   const amount = steps[idx];
   const per = ESTIMATE_PERIODS.find((p) => p.key === period) ?? ESTIMATE_PERIODS[2];
-  const e = estimate(mode, amount, per.weeks, fund.rate);
+  const rate = rateOf(fund);
+  const e = estimate(mode, amount, per.weeks, rate ?? 0);
   const pickMode = (m: EstimateMode) => {
     setMode(m);
     setIdx(2);
   };
+
+  if (rate === null) return null;
 
   return (
     <View style={styles.card}>
@@ -61,14 +68,14 @@ export function EstimateCard({ fund }: { fund: Fund }) {
           <Text style={[type.estimate, styles.ink]}>{usd(e.total)}</Text>
           <Text style={[type.small, { color: colors.ink2 }]}>
             You put in <Text style={styles.strong}>{usd(e.invested)}</Text> · earnings{' '}
-            <Text style={styles.strong}>+{usd(e.earnings)}</Text>
+            <Text style={styles.strong}>{usdSigned(e.earnings)}</Text>
           </Text>
         </View>
         <View style={styles.chartBlock}>
           <View style={styles.bars} aria-hidden>
             {e.bars.map((b, i) => {
               const hInv = Math.max(2, BAR_AREA * b.invested);
-              const hEarn = Math.max(1.5, BAR_AREA * b.earnings);
+              const hEarn = Math.max(1.5, BAR_AREA * Math.max(0, b.earnings));
               return (
                 <View key={i} style={styles.barCol}>
                   <View style={[styles.earn, { height: hEarn }]} />
@@ -98,7 +105,7 @@ export function EstimateCard({ fund }: { fund: Fund }) {
           options={ESTIMATE_PERIODS.map((p) => ({ key: p.key, label: p.key }))}
         />
       </View>
-      <Text style={[type.axis, styles.disclaimer]}>{estimateNote(fund, `${fund.rate.toFixed(1)}%`)}</Text>
+      <Text style={[type.axis, styles.disclaimer]}>{estimateNote(fund, pct(rate, 1))}</Text>
     </View>
   );
 }

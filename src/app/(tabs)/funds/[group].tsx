@@ -5,21 +5,22 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
 import { Monogram } from '@/components/Monogram';
-import { RiskDot, RiskTag } from '@/components/RiskTag';
+import { RiskDot, riskLabel, RiskTag } from '@/components/RiskTag';
 import { FilterChip, HowItWorks, LeverageNote } from '@/features/funds/parts';
-import { countLabel, fundsIn, groups, listMetric, riskWord, type GroupKey } from '@/mock/funds';
+import { countLabel, dataLine, groups, inGroup, listMetric, sourceLine, useStrategies, type StrategyGroup } from '@/features/funds/strategies';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-/** Fund group — design/screens/Collection-ETFs / -Income / -Loops.dc.html */
+/** Strategy group — design/screens/Group-Core / -Stocks / -Income / -Lending / -HighRisk.dc.html */
 export default function FundGroupScreen() {
   const { group } = useLocalSearchParams<{ group: string }>();
-  const g = groups[group as GroupKey] ?? groups.etfs;
+  const g = groups[group as StrategyGroup] ?? groups.core;
   const [filter, setFilter] = useState(0);
-  const all = fundsIn(g.key);
+  const { data } = useStrategies();
+  const all = inGroup(data, g.key);
   const match = g.filters[filter]?.match;
   const list = match ? all.filter(match) : all;
-  const count = countLabel(g, list.length);
+  const count = data ? countLabel(g, list.length) : '';
   const night = g.sky === 'night';
   const fg = night ? colors.white : colors.ink;
   const muted = night ? colors.nightMuted : colors.ink2;
@@ -37,7 +38,7 @@ export default function FundGroupScreen() {
         <View style={styles.hero}>
           <View style={styles.heroTop}>
             <FrostButton icon="chevronLeft" label="Back to Funds" iconSize={18} strokeWidth={2} onDark={night} onPress={back} />
-            <RiskTag risk={g.risk} onDark={night} size="lg" label={g.riskLabel} />
+            <RiskTag risk={g.risk} onDark={night} size="lg" label={riskLabel(g.risk)} />
           </View>
           <View style={styles.heroText}>
             <Text role="heading" style={[type.screenTitle, { color: fg }]}>
@@ -56,11 +57,11 @@ export default function FundGroupScreen() {
             </Text>
             <Text style={[type.slimLabel, styles.regular, { color: muted }]}>{count}</Text>
           </View>
-          <RiskTag risk={g.risk} onDark={night} size="sm" label={g.riskLabelShort} />
+          <RiskTag risk={g.risk} onDark={night} size="sm" label={g.riskShort} />
         </>
       }>
       <View style={styles.content}>
-        {g.kind === 'loop' ? <LeverageNote /> : null}
+        {g.key === 'leveraged' ? <LeverageNote /> : null}
 
         <View style={styles.section}>
           <View style={styles.pickRow}>
@@ -80,7 +81,7 @@ export default function FundGroupScreen() {
               <FilterChip key={f.label} label={f.label} on={i === filter} onPress={() => setFilter(i)} />
             ))}
           </ScrollView>
-          <View style={styles.listCard}>
+          <View style={[styles.listCard, !list.length && styles.listEmpty]}>
             {list.map((f, i) => (
               <Tap feedback="row"
                 key={f.id}
@@ -90,12 +91,12 @@ export default function FundGroupScreen() {
                 <Monogram text={f.mono} />
                 <View style={styles.rowText}>
                   <Text style={[type.itemTitle, styles.ink]}>{f.name}</Text>
-                  <Text style={[type.sub, { color: colors.ink3 }]}>{f.source}</Text>
-                  <Text style={[type.sub, styles.backed]}>Backed by {f.backedBy}</Text>
+                  <Text style={[type.sub, { color: colors.ink3 }]}>{sourceLine(f)}</Text>
+                  <Text style={[type.sub, styles.backed]}>{dataLine(f)}</Text>
                 </View>
                 <View style={styles.rowRight}>
                   <Text style={[type.metric, styles.ink]}>{listMetric(f)}</Text>
-                  <RiskDot risk={f.risk} label={riskWord(f.risk)} />
+                  <RiskDot risk={f.risk} />
                 </View>
               </Tap>
             ))}
@@ -128,6 +129,7 @@ const styles = StyleSheet.create({
   chipsScroll: { marginHorizontal: -spacing.screenX, flexGrow: 0 },
   chips: { paddingHorizontal: spacing.screenX, gap: 8 },
   listCard: { backgroundColor: colors.card, borderRadius: radii.card, paddingVertical: 4, paddingHorizontal: 16 },
+  listEmpty: { minHeight: 76 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   rowLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowPressed: { backgroundColor: colors.rowPressed },

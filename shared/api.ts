@@ -33,6 +33,61 @@ export type BalanceResponse = {
   asOf: string;
 };
 
+/** Risk marker levels (DESIGN.md §2): Lower, Medium, Medium to high, High. */
+export type RiskLevel = 'low' | 'mid' | 'midhigh' | 'high';
+
+/** The 5 Auto invest groups (DESIGN.md §3). */
+export type StrategyGroup = 'core' | 'stocks' | 'income' | 'lending' | 'leveraged';
+
+/** token: an xStocks token bought with dollars. vault: a Kamino vault. pool: one Kamino lending pool. loop: leveraged. */
+export type StrategyKind = 'token' | 'vault' | 'pool' | 'loop';
+
+/**
+ * Live figures for a strategy, refreshed by the server every few minutes (mainnet data, from CoinGecko and
+ * Kamino). Percentages are in percent (7.45 = 7.45%). Fields that don't apply to a kind are null.
+ */
+export type StrategyMetrics = {
+  /** token: price of one token, its 1-year change, DEX pool size and dollars traded in 24 hours. */
+  priceUsd: number | null;
+  change1yPct: number | null;
+  poolUsd: number | null;
+  volume24hUsd: number | null;
+  /** vault, pool, loop: yield now. vault: 30-day average and size. pool: share lent out and dollars free to withdraw. */
+  apyPct: number | null;
+  apy30dPct: number | null;
+  tvlUsd: number | null;
+  lentPct: number | null;
+  freeUsd: number | null;
+  /** ISO time of the last successful refresh. */
+  asOf: string;
+};
+
+/** One thing a user can invest in (a "strategy" in the design's strategy sheet). */
+export type Strategy = {
+  /** Stable slug, e.g. "sp500", "rockawayx-vault". */
+  id: string;
+  group: StrategyGroup;
+  kind: StrategyKind;
+  name: string;
+  /** List line under the name, e.g. "SPYx · 500 large US companies". */
+  source: string;
+  /** Line under the name on the strategy page. */
+  byline: string;
+  backedBy: string;
+  risk: RiskLevel;
+  /** Monogram text: "ETF", "NV", "K"… */
+  mono: string;
+  /** Replaces the usual data line detail, e.g. "thin, can be hard to exit". */
+  note: string | null;
+  /** False when the figures are not checked live (the PRIME loop, DESIGN.md §8). */
+  verified: boolean;
+  /** Null until the first refresh. */
+  metrics: StrategyMetrics | null;
+};
+
+/** GET /strategies */
+export type StrategiesResponse = { strategies: Strategy[] };
+
 /**
  * Where a withdrawal goes. 'address' is any Solana wallet address the user pastes. 'wallet' (a wallet the
  * user connected, e.g. through Mobile Wallet Adapter) comes later.

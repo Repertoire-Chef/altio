@@ -7,7 +7,7 @@ import { Icon } from '@/components/icons/Icon';
 import { dayMonth, usd, usdShort } from '@/lib/format';
 import { CHART_RANGES, historyLine, nextLine, sampleValueSeries, scheduleText, sipPayments, type ChartRange } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
-import type { Sip } from '@/mock/funds';
+import type { Sip } from '@/mock/sips';
 import { colors, radii, sizes, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   roomCard: { padding: 18, gap: 12 },
   track: { height: 8, borderRadius: radii.pill, backgroundColor: colors.line },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '64%', borderRadius: radii.pill, backgroundColor: colors.ink },
-  marker: { position: 'absolute', left: 0, top: -4, width: 2, height: 16, backgroundColor: colors.riskHigh },
+  marker: { position: 'absolute', left: 0, top: -4, width: 2, height: 16, backgroundColor: colors.alert },
   tiles: { flexDirection: 'row', gap: 8 },
   tile: { flex: 1, padding: 10, borderRadius: radii.dateTile, backgroundColor: colors.paper, gap: 4 },
   roomText: { color: colors.bodyMuted, lineHeight: 19 },

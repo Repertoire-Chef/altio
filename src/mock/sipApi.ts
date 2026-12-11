@@ -4,7 +4,7 @@
  */
 import { firstPayment } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
-import { addSip, type Schedule } from '@/mock/funds';
+import { addSip, type Schedule } from '@/mock/sips';
 
 export const MOCK_SIP_RESULT = 'ok' as 'ok' | 'fail';
 /** The design's prototype waits 7s; the app waits for the backend. */

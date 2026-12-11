@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Real-world income</title>
+<title>Direct lending</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -36,26 +36,48 @@ button{font-family:Inter,system-ui,sans-serif}
 .crow{position:absolute;left:0;right:0;bottom:0;height:56px;box-sizing:border-box;padding:0 20px 12px;display:flex;align-items:center;gap:12px;z-index:3}
 .cb-btn{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:0;cursor:pointer;color:#0B0B0C;text-decoration:none}
 .cb-pill{height:36px;padding:0 14px;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0}
+
+.rs-sky .dot,.rs-ink .dot,.rs-bars .dot,.rs-dusk .dot{display:inline-block;flex-shrink:0}
+.rs-sky .dot{width:8px;height:8px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.rs-sky .dot.low{background:#A9CDEE}.rs-sky .dot.mid{background:#5B93CF}.rs-sky .dot.mh{background:#2C5C9C}.rs-sky .dot.high{background:#14244A}
+.rs-dusk .dot{width:8px;height:8px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.rs-dusk .dot.low{background:#7FB2E0}.rs-dusk .dot.mid{background:#E8C29A}.rs-dusk .dot.mh{background:#D98A6A}.rs-dusk .dot.high{background:#3B2F6B}
+.rs-ink .dot{width:9px;height:9px;box-sizing:border-box;border-radius:999px;border:1.5px solid currentColor;background:transparent}
+.rs-ink .dot.mid{background:linear-gradient(to top,currentColor 35%,transparent 35%)}
+.rs-ink .dot.mh{background:linear-gradient(to top,currentColor 68%,transparent 68%)}
+.rs-ink .dot.high{background:currentColor}
+.rs-bars .dot{width:15px;height:10px;border-radius:0;--off:color-mix(in srgb,currentColor 25%,transparent);
+  background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 4px no-repeat,linear-gradient(var(--b2),var(--b2)) 4px 100%/3px 6px no-repeat,linear-gradient(var(--b3),var(--b3)) 8px 100%/3px 8px no-repeat,linear-gradient(var(--b4),var(--b4)) 12px 100%/3px 10px no-repeat}
+.rs-bars .dot.low{--b1:currentColor;--b2:var(--off);--b3:var(--off);--b4:var(--off)}
+.rs-bars .dot.mid{--b1:currentColor;--b2:currentColor;--b3:var(--off);--b4:var(--off)}
+.rs-bars .dot.mh{--b1:currentColor;--b2:currentColor;--b3:currentColor;--b4:var(--off)}
+.rs-bars .dot.high{--b1:currentColor;--b2:currentColor;--b3:currentColor;--b4:currentColor}
+.metric,.risk{white-space:nowrap}
+.pill .tab span{white-space:nowrap}
+
+/* risk markers: D · day to night */
+.dot.low{background:#7FB2E0!important}.dot.mid{background:#E8C29A!important}.dot.mh{background:#D98A6A!important}.dot.high{background:#3B2F6B!important}
+.dot{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
-  <div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 0 0 130px; display: flex; flex-direction: column">
+  <div class="{{ scrollCls }}" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 0 0 130px; display: flex; flex-direction: column">
     <div style="{{ heroBox }}">
       <div class="crow" style="{{ rowStyle }}">
       <a href="Funds.dc.html" class="cb-btn" aria-label="Back to Funds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
-      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; color: #0B0B0C"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1">Real-world income</span><span style="font-size: 11px; color: #3A3A3D">{{ count }}</span></span>
-      <span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.88); color: #0B0B0C; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap"><span class="dot mid"></span>Lower–medium</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; color: #0B0B0C"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1">Direct lending</span><span style="font-size: 11px; color: #3A3A3D">{{ count }}</span></span>
+      <span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.88); color: #0B0B0C; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap"><span class="dot mh"></span>Med–high</span>
       </div>
 
-      <img src="../images/sky-day.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%">
+      <img src="../images/sky-dusk.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%">
       <div style="{{ heroStyle }}">
         <div style="display: flex; justify-content: space-between; align-items: center">
           <a href="Funds.dc.html" aria-label="Back to Funds" style="width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; color: #0B0B0C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
-          <span style="padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.88); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mid"></span>Lower to medium risk</span>
+          <span style="padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.88); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mh"></span>Medium to high risk</span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 10px">
-          <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.035em; line-height: 1">Real-world income</h1>
-          <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #3A3A3D; max-width: 320px">Your dollars are lent to borrowers who put up real-world assets as collateral. Their interest is your return.</p>
+          <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 40px; letter-spacing: -0.035em; line-height: 1">Direct lending</h1>
+          <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #3A3A3D; max-width: 320px">Your dollars go straight into one lending market. You can only take out what borrowers aren’t using.</p>
         </div>
       </div>
     </div>
@@ -65,16 +87,12 @@ button{font-family:Inter,system-ui,sans-serif}
           <h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 22px; letter-spacing: -0.02em">Pick one</h2>
           <span style="font-size: 13px; color: #5E5E62">{{ count }}</span>
         </div>
-        <div class="scroll" role="group" aria-label="Filter" style="display: flex; gap: 8px; overflow-x: auto">
-          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
-            <button class="{{ c.cls }}" onClick="{{ c.pick }}">{{ c.label }}</button>
-          </sc-for>
-        </div>
+        
         <div style="background: #FFFFFF; border-radius: 22px; padding: 4px 16px">
           <sc-for list="{{ list }}" as="f" hint-placeholder-count="4">
             <a href="Fund-Vault.dc.html" class="row">
               <span class="{{ f.monoCls }}" aria-hidden="true">{{ f.mono }}</span>
-              <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ f.name }}</span><span style="font-size: 12px; color: #5E5E62">{{ f.src }}</span><span style="font-size: 12px; color: #3A3A3D; margin-top: 2px">Backed by {{ f.back }}</span></span>
+              <span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ f.name }}</span><span style="font-size: 12px; color: #5E5E62">{{ f.src }}</span><span style="font-size: 12px; color: #3A3A3D; margin-top: 2px">{{ f.back }}</span></span>
               <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="metric">{{ f.metric }}</span><span class="risk"><span class="{{ f.dotCls }}"></span>{{ f.riskWord }}</span></span>
             </a>
           </sc-for>
@@ -88,7 +106,7 @@ button{font-family:Inter,system-ui,sans-serif}
         </div>
         <div style="display: flex; gap: 14px">
           <span style="width: 28px; height: 28px; border-radius: 999px; border: 1px solid #0B0B0C; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0">2</span>
-          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">A curator lends it out</span><span style="font-size: 13px; color: #5E5E62; line-height: 1.4">Only to borrowers who lock up RWA tokens as collateral.</span></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">It’s lent in one market</span><span style="font-size: 13px; color: #5E5E62; line-height: 1.4">Borrowers lock up collateral to borrow it. While it’s lent, it can’t be withdrawn.</span></span>
         </div>
         <div style="display: flex; gap: 14px">
           <span style="width: 28px; height: 28px; border-radius: 999px; border: 1px solid #0B0B0C; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; flex-shrink: 0">3</span>
@@ -101,7 +119,7 @@ button{font-family:Inter,system-ui,sans-serif}
       <a href="Home.dc.html" class="tab" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg></a>
       <button class="tab" aria-label="Explore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></button>
       <button class="tab" aria-label="Trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"></path></svg></button>
-      <button class="tab active" aria-label="Funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span>Funds</span></button>
+      <button class="tab active" aria-label="Auto invest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span>Invest</span></button>
       <button class="tab" aria-label="Portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"></path></svg></button>
   </nav>
 </div>
@@ -114,6 +132,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const v = this.renderValsNav() || {};
+    v.scrollCls = 'scroll rs-' + String(this.props.riskStyle ?? 'Dusk').toLowerCase();
     const base = v.onScroll;
     v.navStyle = "position: absolute; left: 50%; bottom: 30px; height: 64px; box-sizing: border-box; padding: 8px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; gap: 4px; box-shadow: 0 10px 30px rgba(11,11,12,0.25); z-index: 5" + '; transform: translate(-50%, ' + ((this.state || {}).navHidden ? '120px' : '0') + '); transition: transform .45s cubic-bezier(.2,.8,.2,1)';
     v.onScroll = (e) => {
@@ -155,13 +174,13 @@ class Component extends DCLogic {
     }
   }
   renderValsBase() {
-    const items = [{"name": "RWA Vault", "src": "Kamino \u00b7 curated by RockawayX", "risk": "low", "riskWord": "Lower", "dotCls": "dot low", "mono": "K", "monoCls": "mono", "metric": "x.x% APY", "back": "Mixed RWA credit"}, {"name": "Commodity Yield", "src": "Kamino Institutional", "risk": "mid", "riskWord": "Medium", "dotCls": "dot mid", "mono": "K", "monoCls": "mono", "metric": "x.x% APY", "back": "Commodity loans"}, {"name": "OnRe Reinsurance Vault", "src": "Loopscale", "risk": "mid", "riskWord": "Medium", "dotCls": "dot mid", "mono": "L", "monoCls": "mono", "metric": "x.x% APY", "back": "Reinsurance"}, {"name": "Apollo Credit Vault", "src": "Loopscale", "risk": "mid", "riskWord": "Medium", "dotCls": "dot mid", "mono": "L", "monoCls": "mono", "metric": "x.x% APY", "back": "Apollo credit fund"}];
-    const filters = [{"label": "All", "field": null, "value": null}, {"label": "Kamino", "field": "mono", "value": "K"}, {"label": "Loopscale", "field": "mono", "value": "L"}];
+    const items = [{"name": "Plume pool", "src": "Kamino · 86% lent out", "risk": "mh", "riskWord": "Med–high", "dotCls": "dot mh", "mono": "K", "monoCls": "mono", "metric": "5.82% APY", "back": "$1.7M free to withdraw"}, {"name": "xStocks lending pool", "src": "Kamino · 90% lent out", "risk": "mh", "riskWord": "Med–high", "dotCls": "dot mh", "mono": "K", "monoCls": "mono", "metric": "5.09% APY", "back": "$0.6M free to withdraw"}, {"name": "Huma pool", "src": "Kamino · 89% lent out", "risk": "mh", "riskWord": "Med–high", "dotCls": "dot mh", "mono": "K", "monoCls": "mono", "metric": "4.92% APY", "back": "$1.0M free to withdraw"}];
+    const filters = [{"label": "All", "field": null, "value": null}];
     const cur = filters[this.state.f];
-    const list = cur.field ? items.filter((x) => (cur.field === 'mono' ? x.mono === cur.value : x.back === cur.value)) : items;
+    const list = cur.field ? items.filter((x) => (cur.field === 'risk' ? x.risk === cur.value : (cur.value === 'x' ? !['McDonald’s'].includes(x.name) : String(x[cur.field]).includes(cur.value)))) : items;
     return {
       list: list,
-      count: list.length + (list.length === 1 ? ' vault' : ' vaults'),
+      count: list.length + (list.length === 1 ? ' pool' : ' pools'),
       chips: filters.map((x, i) => ({ label: x.label, cls: i === this.state.f ? 'chip active' : 'chip', pick: () => this.setState({ f: i }) })),
       ...this.tone()
     };

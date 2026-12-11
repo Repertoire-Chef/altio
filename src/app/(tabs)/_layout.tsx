@@ -13,7 +13,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="index" options={{ title: 'Home' }} />
         <Tabs.Screen name="explore" options={{ title: 'Explore' }} />
         <Tabs.Screen name="trade" options={{ title: 'Trade' }} />
-        <Tabs.Screen name="funds" options={{ title: 'Funds' }} />
+        <Tabs.Screen name="funds" options={{ title: 'Auto invest' }} />
         <Tabs.Screen name="portfolio" options={{ title: 'Portfolio' }} />
       </Tabs>
     </NavVisibilityProvider>

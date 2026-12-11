@@ -5,7 +5,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { firstPaymentText, WEEKDAYS, weekdayShort } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
-import type { Schedule } from '@/mock/funds';
+import type { Schedule } from '@/mock/sips';
 import { colors, radii, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 

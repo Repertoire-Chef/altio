@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Funds</title>
+<title>Auto invest</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -49,44 +49,81 @@ button{font-family:Inter,system-ui,sans-serif}
 .kv .v{font-family:'JetBrains Mono',monospace;font-size:13px}
 .addrow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:22px;border:1px dashed #CFCDC7;background:none;text-decoration:none;color:#0B0B0C;font-size:15px;font-weight:600;cursor:pointer;width:100%;font-family:Inter,system-ui,sans-serif}
 .addrow:hover{border-color:#0B0B0C}
+.pill .tab span{white-space:nowrap}
+
+.rs-sky .dot,.rs-ink .dot,.rs-bars .dot,.rs-dusk .dot{display:inline-block;flex-shrink:0}
+.rs-sky .dot{width:8px;height:8px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.rs-sky .dot.low{background:#A9CDEE}.rs-sky .dot.mid{background:#5B93CF}.rs-sky .dot.mh{background:#2C5C9C}.rs-sky .dot.high{background:#14244A}
+.rs-dusk .dot{width:8px;height:8px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.rs-dusk .dot.low{background:#7FB2E0}.rs-dusk .dot.mid{background:#E8C29A}.rs-dusk .dot.mh{background:#D98A6A}.rs-dusk .dot.high{background:#3B2F6B}
+.rs-ink .dot{width:9px;height:9px;box-sizing:border-box;border-radius:999px;border:1.5px solid currentColor;background:transparent}
+.rs-ink .dot.mid{background:linear-gradient(to top,currentColor 35%,transparent 35%)}
+.rs-ink .dot.mh{background:linear-gradient(to top,currentColor 68%,transparent 68%)}
+.rs-ink .dot.high{background:currentColor}
+.rs-bars .dot{width:15px;height:10px;border-radius:0;--off:color-mix(in srgb,currentColor 25%,transparent);
+  background:linear-gradient(var(--b1),var(--b1)) 0 100%/3px 4px no-repeat,linear-gradient(var(--b2),var(--b2)) 4px 100%/3px 6px no-repeat,linear-gradient(var(--b3),var(--b3)) 8px 100%/3px 8px no-repeat,linear-gradient(var(--b4),var(--b4)) 12px 100%/3px 10px no-repeat}
+.rs-bars .dot.low{--b1:currentColor;--b2:var(--off);--b3:var(--off);--b4:var(--off)}
+.rs-bars .dot.mid{--b1:currentColor;--b2:currentColor;--b3:var(--off);--b4:var(--off)}
+.rs-bars .dot.mh{--b1:currentColor;--b2:currentColor;--b3:currentColor;--b4:var(--off)}
+.rs-bars .dot.high{--b1:currentColor;--b2:currentColor;--b3:currentColor;--b4:currentColor}
+
+/* risk markers: D · day to night */
+.dot.low{background:#7FB2E0!important}.dot.mid{background:#E8C29A!important}.dot.mh{background:#D98A6A!important}.dot.high{background:#3B2F6B!important}
+.dot{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
-  <div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 60px 24px 130px; display: flex; flex-direction: column; gap: 14px">
+  <div class="{{ scrollCls }}" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 60px 24px 130px; display: flex; flex-direction: column; gap: 14px">
     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
       <div style="display: flex; flex-direction: column; gap: 6px">
-        <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 34px; letter-spacing: -0.03em; line-height: 1">Funds</h1>
-        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #4A4A4E">Find a fund, or check on your SIPs.</p>
+        <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 34px; letter-spacing: -0.03em; line-height: 1">{{ sectionName }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #4A4A4E">{{ sectionSub }}</p>
       </div>
       <button class="icon-btn" aria-label="Search funds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
     </div>
     <div class="seg" role="tablist" aria-label="Funds view" style="margin-top: 6px">
       <button role="tab" class="{{ clsExplore }}" onClick="{{ toExplore }}">Explore</button>
-      <button role="tab" class="{{ clsSips }}" onClick="{{ toSips }}">Your SIPs <span class="cnt">3</span></button>
+      <button role="tab" class="{{ clsSips }}" onClick="{{ toSips }}">{{ yourLabel }} <span class="cnt">3</span></button>
     </div>
     <sc-if value="{{ isExplore }}" hint-placeholder-val="{{ true }}">
-    <a href="Collection-ETFs.dc.html" class="col" style="color: #0B0B0C">
+    <a href="Group-Core.dc.html" class="col" style="height: 176px; color: #0B0B0C">
       <img src="../images/sky-aura.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%">
-      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">01</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mid"></span>Medium risk</span></span>
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">01</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot low"></span>Lower risk</span></span>
       <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
-        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">Tokenized ETFs</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">S&P 500, Nasdaq-100, total US market, gold and T-bills. Each token is backed by a real share.</span></span>
-        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">5 funds →</span>
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap">Core funds</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">S&P 500, Nasdaq-100 and gold, as tokens.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">3 funds →</span>
       </span>
     </a>
-    <a href="Collection-Income.dc.html" class="col" style="color: #0B0B0C">
+    <a href="Group-Stocks.dc.html" class="col" style="height: 176px; color: #0B0B0C">
+      <img src="../images/sky-field.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%">
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">02</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mh"></span>Medium to high risk</span></span>
+      <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap">Top companies</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">NVIDIA, Apple, Microsoft and more, one share at a time.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">6 stocks →</span>
+      </span>
+    </a>
+    <a href="Group-Income.dc.html" class="col" style="height: 176px; color: #0B0B0C">
       <img src="../images/sky-day.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%">
-      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">02</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mid"></span>Medium risk</span></span>
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">03</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mid"></span>Medium risk</span></span>
       <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
-        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">Real-world income</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">Lend dollars against reinsurance, commodity loans and private credit.</span></span>
-        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">4 vaults →</span>
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap">Managed income</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">A professional lends your dollars to real-world borrowers.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">Up to 7.45% APY →</span>
       </span>
     </a>
-    <a href="Collection-Loops.dc.html" class="col" style="color: #FFFFFF">
-      <img src="../images/sky-night.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 80%">
-      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">03</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,0.35); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot high"></span>Higher risk</span></span>
+    <a href="Group-Lending.dc.html" class="col" style="height: 176px; color: #0B0B0C">
+      <img src="../images/sky-dusk.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%">
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">04</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot mh"></span>Medium to high risk</span></span>
       <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
-        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">RWA loops</span><span style="font-size: 13px; line-height: 1.4; color: #C9C9D0; max-width: 230px">Borrow dollars against RWA tokens to boost yield. For experienced investors.</span></span>
-        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">4 strategies →</span>
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap">Direct lending</span><span style="font-size: 13px; line-height: 1.4; color: #3A3A3D; max-width: 230px">Lend straight into one market. Exits depend on what’s free.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">Up to 5.82% APY →</span>
+      </span>
+    </a>
+    <a href="Group-HighRisk.dc.html" class="col" style="height: 176px; color: #FFFFFF">
+      <img src="../images/sky-night.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 80%">
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em">05</span><span style="padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,0.35); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot high"></span>High risk</span></span>
+      <span style="position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <span style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap">Leveraged</span><span style="font-size: 13px; line-height: 1.4; color: #C9C9D0; max-width: 230px">Borrowed money makes gains and losses bigger.</span></span>
+        <span style="font-size: 12px; font-weight: 500; white-space: nowrap">2 strategies →</span>
       </span>
     </a>
     </sc-if>
@@ -128,7 +165,7 @@ button{font-family:Inter,system-ui,sans-serif}
       <a href="Home.dc.html" class="tab" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"></path></svg></a>
       <button class="tab" aria-label="Explore"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></button>
       <button class="tab" aria-label="Trade"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"></path></svg></button>
-      <button class="tab active" aria-label="Funds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span>Funds</span></button>
+      <button class="tab active" aria-label="{{ sectionName }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path></svg><span>{{ navName }}</span></button>
       <button class="tab" aria-label="Portfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"></path></svg></button>
   </nav>
 </div>
@@ -141,6 +178,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const v = this.renderValsNav() || {};
+    v.scrollCls = 'scroll rs-' + String(this.props.riskStyle ?? 'Dusk').toLowerCase();
     const base = v.onScroll;
     v.navStyle = "position: absolute; left: 50%; bottom: 30px; height: 64px; box-sizing: border-box; padding: 8px; border-radius: 999px; background: #0B0B0C; display: flex; align-items: center; gap: 4px; box-shadow: 0 10px 30px rgba(11,11,12,0.25); z-index: 5" + '; transform: translate(-50%, ' + ((this.state || {}).navHidden ? '120px' : '0') + '); transition: transform .45s cubic-bezier(.2,.8,.2,1)';
     v.onScroll = (e) => {
@@ -154,10 +192,15 @@ class Component extends DCLogic {
     };
     return v;
   }
+  names() {
+    const N = {"Auto-invest": ["Auto invest", "Pick what to invest in. We buy it for you every week or month.", "Your plans", "Invest"], "Plans": ["Plans", "Set a plan once. We invest for you on schedule.", "Your plans"], "Autopilot": ["Autopilot", "Choose a strategy and let it invest on its own.", "Running"], "Grow": ["Grow", "Small amounts, every week or month.", "Your plans"], "Funds": ["Funds", "Find a fund, or check on your SIPs.", "Your SIPs"]};
+    const n = N[this.props.name ?? 'Auto-invest'] || N['Auto-invest'];
+    return { sectionName: n[0], sectionSub: n[1], yourLabel: n[2], navName: n[3] || n[0] };
+  }
   renderValsNav() {
     const t = this.state.tab;
     return {
-      isExplore: t === 'explore', isSips: t === 'sips',
+      isExplore: t === 'explore', ...(this.names()), isSips: t === 'sips',
       clsExplore: t === 'explore' ? 'tb active' : 'tb', clsSips: t === 'sips' ? 'tb active' : 'tb',
       toExplore: () => this.setState({ tab: 'explore' }), toSips: () => this.setState({ tab: 'sips' })
     };

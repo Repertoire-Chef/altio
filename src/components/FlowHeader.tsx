@@ -4,15 +4,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
 import { RISK_DOT } from '@/components/RiskTag';
-import type { Fund } from '@/mock/funds';
+import type { Strategy } from '@/features/funds/strategies';
 import { colors, radii, sizes, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /**
  * Back · chip · "1/2", then the two-part progress bar.
- * The chip names the fund (Start a SIP) or, without one, reads "Withdraw".
+ * The chip names the strategy (Start a SIP) or, without one, reads "Withdraw".
  */
-export function FlowHeader({ fund, step }: { fund?: Fund; step: 1 | 2 }) {
+export function FlowHeader({ fund, step }: { fund?: Strategy; step: 1 | 2 }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: 8, height: 8, borderRadius: radii.pill },
+  dot: { width: 10, height: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.riskRing },
   step: { width: sizes.iconButton, textAlign: 'right', color: colors.ink3 },
   bars: { flexDirection: 'row', gap: 6 },
   bar: { flex: 1, height: 4, borderRadius: radii.pill, backgroundColor: colors.line2Strong },

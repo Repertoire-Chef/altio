@@ -6,30 +6,34 @@ import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
-import { RiskTag } from '@/components/RiskTag';
+import { riskLabel, RiskTag } from '@/components/RiskTag';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EstimateCard } from '@/features/funds/EstimateCard';
 import { BottomBar, Footnote, HowItWorks, LeverageNote, StatsCard } from '@/features/funds/parts';
 import { PaymentsSection, RoomCard, ValueChart, YourSipCard } from '@/features/funds/SipSections';
-import { fundById, fundFootnote, fundStats, groups, kindLabel, kindOf, riskLabel, useSip } from '@/mock/funds';
+import { groups, kindRisk as kindRiskOf, sourceLine, strategyFootnote, strategyStats, useStrategy } from '@/features/funds/strategies';
+import { useSip } from '@/mock/sips';
 import { colors, spacing, type } from '@/theme';
 
 /**
- * Fund page — Fund-Etf / -Vault / -Loop (before investing) and the
- * Fund-*-SIP versions (after). Shows "your SIP" when the user has one,
- * unless `?view=about` (the "How it works" link on the SIP page).
+ * Strategy page — Fund-Etf / -Vault / -Loop (before investing) and the Fund-*-SIP versions (after).
+ * Fund-Etf is the template for Core funds and Top companies (and 3× Nasdaq), Fund-Vault for Managed income
+ * and Direct lending, Fund-Loop for the PRIME loop. Shows "your SIP" when the user has one, unless
+ * `?view=about` (the "How it works" link on the SIP page).
  */
 export default function FundScreen() {
   const { id, view } = useLocalSearchParams<{ id: string; view?: string }>();
-  const fund = fundById(id) ?? fundById('rwa-vault')!;
+  const fund = useStrategy(id);
+  const held = useSip(id);
+  // Strategies come from the server; until they load (or for an unknown id) there is nothing to show.
+  if (!fund) return <View style={styles.loading} />;
   const group = groups[fund.group];
-  const held = useSip(fund.id);
   const sip = view === 'about' ? undefined : held;
-  const loop = kindOf(fund) === 'loop';
+  const loop = fund.kind === 'loop';
   const night = group.sky === 'night';
   const fg = night ? colors.white : colors.ink;
   const muted = night ? colors.nightMuted : colors.ink2;
-  const kindRisk = `${kindLabel(fund)} · ${riskLabel(fund.risk)}`;
+  const kindRisk = kindRiskOf(fund);
   const back = () => (router.canGoBack() ? router.back() : router.navigate(`/funds/${fund.group}`));
 
   return (
@@ -53,7 +57,7 @@ export default function FundScreen() {
               <Text role="heading" style={[type.collectionTitle, { color: fg }]}>
                 {fund.name}
               </Text>
-              <Text style={[type.small, styles.byline, { color: fg }]}>{fund.byline}</Text>
+              <Text style={[type.small, styles.byline, { color: fg }]}>{fund.kind === 'pool' ? sourceLine(fund) : fund.byline}</Text>
             </View>
           </View>
         </View>
@@ -114,25 +118,26 @@ export default function FundScreen() {
                 link="How it works"
                 onPress={() => router.push({ pathname: '/fund/[id]', params: { id: fund.id, view: 'about' } })}
               />
-              <StatsCard stats={fundStats(fund)} />
+              <StatsCard stats={strategyStats(fund)} />
             </View>
             {loop ? <LeverageNote /> : null}
           </>
         ) : (
           <>
             {loop ? <LeverageNote /> : null}
-            <StatsCard stats={fundStats(fund)} />
+            <StatsCard stats={strategyStats(fund)} />
             <EstimateCard fund={fund} />
             <HowItWorks steps={group.steps} />
           </>
         )}
-        <Footnote>{fundFootnote(fund)}</Footnote>
+        <Footnote>{strategyFootnote(fund)}</Footnote>
       </View>
     </CollapsingSkyScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  loading: { flex: 1, backgroundColor: colors.paper },
   regular: { fontFamily: type.sub.fontFamily },
   hero: {
     flex: 1,

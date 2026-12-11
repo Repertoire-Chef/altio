@@ -9,14 +9,15 @@ import { scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { firstPaymentText, scheduleSentence } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
-import { fundById } from '@/mock/funds';
+import { useStrategy } from '@/features/funds/strategies';
 import { startSip } from '@/mock/sipApi';
 import { colors, spacing, type } from '@/theme';
 
 /** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). */
 export default function SipResult() {
   const params = useLocalSearchParams<SipParams>();
-  const fund = fundById(params.fund) ?? fundById('rwa-vault')!;
+  const fund = useStrategy(params.fund);
+  const fundId = params.fund;
   const amount = Number(params.amount) || 0;
   const schedule = scheduleFromParams(params);
   const { paddingBottom } = useEdgePadding(0, spacing.bottom);
@@ -27,9 +28,9 @@ export default function SipResult() {
     router.navigate('/funds');
   }, []);
   // Hardware back: nothing while waiting, then the same as "Back to Funds".
-  const { phase, elapsed } = useResultRun(() => startSip(fund.id, amount, schedule), backToFunds);
+  const { phase, elapsed } = useResultRun(() => startSip(fundId, amount, schedule), backToFunds);
 
-  const sentence = `${scheduleSentence(amount, schedule)} into ${fund.name}.`;
+  const sentence = `${scheduleSentence(amount, schedule)} into ${fund?.name ?? 'your plan'}.`;
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
 
   return (
@@ -104,7 +105,7 @@ export default function SipResult() {
                 label="View my SIP"
                 onPress={() => {
                   router.dismissAll();
-                  router.push(`/fund/${fund.id}`);
+                  router.push(`/fund/${fundId}`);
                 }}
               />
             </SlideIn>

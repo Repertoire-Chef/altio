@@ -67,3 +67,7 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - Cash is real: `GET /balance` (server reads the chain on devnet, CoinGecko wallet balances on mainnet). Home-New
   shows while the balance is $0; fund devnet USDC at faucet.circle.com to see Home. SIPs, payments and activity are
   still sample data in `src/mock/account.ts` (dates assume today is Mon 7 Dec 2026).
+- Strategies are real: `GET /strategies`. The catalogue (names, risk, CoinGecko ids, Kamino addresses) is in
+  `server/src/strategies/catalog.ts` and is synced into the DB on server start; live figures (mainnet, CoinGecko +
+  Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.
+  The user's plans are still samples in `src/mock/sips.ts`.

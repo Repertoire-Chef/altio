@@ -9,13 +9,13 @@ import { Segmented } from '@/features/funds/parts';
 import { SipList } from '@/features/funds/SipList';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { Icon } from '@/components/icons/Icon';
-import { useSips } from '@/mock/funds';
+import { useSips } from '@/mock/sips';
 import { colors, radii, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 type Tab = 'explore' | 'sips';
 
-/** Funds — design/screens/Funds.dc.html and Funds-SIPs.dc.html. `?tab=sips` opens Your SIPs. */
+/** Auto invest — design/screens/Funds.dc.html and Funds-SIPs.dc.html. `?tab=sips` opens Your plans. */
 export default function FundsScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const sips = useSips();
@@ -30,19 +30,19 @@ export default function FundsScreen() {
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text role="heading" style={[type.tabTitle, styles.ink]}>
-              Funds
+              Auto invest
             </Text>
-            <Text style={[type.body, styles.lead]}>Find a fund, or check on your SIPs.</Text>
+            <Text style={[type.body, styles.lead]}>Pick what to invest in. We buy it for you every week or month.</Text>
           </View>
           {/* Search is not designed yet. */}
-          <Tap feedback="icon" role="button" accessibilityLabel="Search funds" style={styles.iconBtn} pressedStyle={styles.iconPressed}>
+          <Tap feedback="icon" role="button" accessibilityLabel="Search" style={styles.iconBtn} pressedStyle={styles.iconPressed}>
             <Icon name="search" />
           </Tap>
         </View>
 
         <View style={styles.seg}>
           <Segmented
-            label="Funds view"
+            label="Auto invest view"
             value={tab}
             onChange={setTab}
             height={40}
@@ -55,7 +55,7 @@ export default function FundsScreen() {
                 label: (
                   <>
                     <Text style={[tab === 'sips' ? type.segmentOn : type.segment, { color: tab === 'sips' ? colors.ink : colors.bodyMuted }]}>
-                      Your SIPs
+                      Your plans
                     </Text>
                     <View style={[styles.cnt, tab !== 'sips' && styles.cntOff]}>
                       <Text style={[type.badge, { color: tab === 'sips' ? colors.white : colors.ink }]}>{sips.length}</Text>

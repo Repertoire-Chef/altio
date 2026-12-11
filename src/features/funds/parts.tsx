@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
-import type { Step } from '@/mock/funds';
+import type { Step } from './strategies';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 

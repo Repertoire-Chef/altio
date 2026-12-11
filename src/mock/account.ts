@@ -6,8 +6,6 @@
 /** The screens' sample dates are written for Monday 7 Dec 2026. */
 export const MOCK_TODAY = new Date(2026, 11, 7, 9, 30);
 
-export type RiskLevel = 'low' | 'mid' | 'high';
-
 export type UpcomingPayment = { date: Date; amount: number; fund: string };
 
 export type ActivityKind = 'sip-paid' | 'sip-started' | 'added' | 'withdrawn';
@@ -27,22 +25,13 @@ export const account = {
   putIn: 2350,
   earned: 86.4,
   sipCount: 3,
-  loopAlert: { fund: 'ONyc Loop', fundId: 'onyc-loop', roomLeft: 12 } as { fund: string; fundId: string; roomLeft: number } | null,
+  loopAlert: { fund: 'PRIME loop', fundId: 'prime-loop', roomLeft: 12 } as { fund: string; fundId: string; roomLeft: number } | null,
 };
 
 export const upcoming: UpcomingPayment[] = [
   { date: new Date(2026, 11, 11), amount: 25, fund: 'ONyc Loop' },
   { date: new Date(2026, 11, 14), amount: 50, fund: 'RWA Vault' },
 ];
-
-export const featured = {
-  label: 'TRENDING IN TOKENIZED ETFS',
-  name: 'Gold ETF',
-  sub: '1-year return x.x% · SIP from $10',
-  risk: 'mid' as RiskLevel,
-  /** "Worth a look" opens this fund group (DESIGN.md §5). */
-  group: 'etfs' as const,
-};
 
 
 export const activity: ActivityItem[] = [

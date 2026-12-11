@@ -1,5 +1,5 @@
 import { dayMonth, dayMonthShort, dowLong, ordinal, sameDay, usdShort } from '@/lib/format';
-import type { Schedule, Sip } from '@/mock/funds';
+import type { Schedule, Sip } from '@/mock/sips';
 
 /** "$50 every Monday" / "$200 on the 20th" */
 export function scheduleText(amount: number, s: Schedule) {
@@ -72,11 +72,14 @@ export function estimate(mode: EstimateMode, amount: number, weeks: number, rate
   const investedAt = (w: number) => (mode === 'sip' ? amount * w : amount);
   const total = valueAt(weeks);
   const invested = investedAt(weeks);
+  // Bars are scaled to the tallest point; with a negative rate that is what was put in, not the value.
+  const top = Math.max(total, invested);
   const bars = Array.from({ length: 12 }, (_, i) => {
     const w = Math.max(1, Math.round((weeks * (i + 1)) / 12));
     const v = valueAt(w);
     const inv = investedAt(w);
-    return { invested: inv / total, earnings: (v - inv) / total };
+    // A loss shows as a shorter "your money" bar (what it's worth now) and no earnings on top.
+    return { invested: Math.min(inv, v) / top, earnings: (v - inv) / top };
   });
   return { total, invested, earnings: total - invested, bars };
 }

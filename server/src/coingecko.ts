@@ -1,8 +1,8 @@
 import { env } from './env';
 
 /**
- * CoinGecko Pro API (on-chain wallet data). Mainnet only: CoinGecko does not index devnet.
- * Docs: https://docs.coingecko.com/reference/wallet-token-balances
+ * CoinGecko Pro API: wallet balances, coin market data and on-chain token data. Mainnet only: CoinGecko does
+ * not index devnet. Docs: https://docs.coingecko.com/reference/introduction
  */
 const BASE = 'https://pro-api.coingecko.com/api/v3';
 
@@ -27,7 +27,10 @@ type WalletBalancesResponse = {
 
 async function get<T>(path: string): Promise<T> {
   if (!env.COINGECKO_API_KEY) throw new Error('COINGECKO_API_KEY is not set');
-  const res = await fetch(`${BASE}${path}`, { headers: { 'x-cg-pro-api-key': env.COINGECKO_API_KEY, accept: 'application/json' } });
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { 'x-cg-pro-api-key': env.COINGECKO_API_KEY, accept: 'application/json' },
+    signal: AbortSignal.timeout(15_000),
+  });
   if (!res.ok) throw new Error(`CoinGecko ${path.split('?')[0]} failed: ${res.status}`);
   return (await res.json()) as T;
 }
@@ -46,3 +49,31 @@ export async function coingeckoWalletBalances(walletAddress: string) {
   }
   return { balances, asOf };
 }
+
+/** Price and 1-year change for up to 250 coins in one call. */
+export async function coingeckoMarkets(ids: string[]) {
+  const rows = await get<{ id: string; current_price: number | null; price_change_percentage_1y_in_currency?: number | null }[]>(
+    `/coins/markets?vs_currency=usd&ids=${ids.map(encodeURIComponent).join(',')}&price_change_percentage=1y&per_page=250`,
+  );
+  return new Map(rows.map((r) => [r.id, { priceUsd: r.current_price, change1yPct: r.price_change_percentage_1y_in_currency ?? null }]));
+}
+
+type OnchainToken = {
+  attributes: { address: string; total_reserve_in_usd: string | null; volume_usd: { h24: string | null } };
+};
+
+/** DEX liquidity (all pools) and 24-hour volume for up to 30 Solana tokens, keyed by mint. */
+export async function coingeckoSolanaTokens(mints: string[]) {
+  const { data } = await get<{ data: OnchainToken[] }>(`/onchain/networks/solana/tokens/multi/${mints.join(',')}`);
+  return new Map(
+    data.map((t) => [
+      t.attributes.address,
+      { poolUsd: num(t.attributes.total_reserve_in_usd), volume24hUsd: num(t.attributes.volume_usd.h24) },
+    ]),
+  );
+}
+
+const num = (v: string | null | undefined) => {
+  const n = Number(v);
+  return v == null || !Number.isFinite(n) ? null : n;
+};
