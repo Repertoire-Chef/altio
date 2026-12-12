@@ -11,7 +11,7 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { EstimateCard } from '@/features/funds/EstimateCard';
 import { BottomBar, Footnote, HowItWorks, LeverageNote, StatsCard } from '@/features/funds/parts';
 import { PaymentsSection, RoomCard, ValueChart, YourSipCard } from '@/features/funds/SipSections';
-import { groups, kindRisk as kindRiskOf, sourceLine, strategyFootnote, strategyStats, useStrategy } from '@/features/funds/strategies';
+import { groups, kindRisk as kindRiskOf, sourceLine, strategyFootnote, strategySteps, strategyStats, useStrategy } from '@/features/funds/strategies';
 import { useSip } from '@/mock/sips';
 import { colors, spacing, type } from '@/theme';
 
@@ -127,7 +127,7 @@ export default function FundScreen() {
             {loop ? <LeverageNote /> : null}
             <StatsCard stats={strategyStats(fund)} />
             <EstimateCard fund={fund} />
-            <HowItWorks steps={group.steps} />
+            <HowItWorks steps={strategySteps(fund)} />
           </>
         )}
         <Footnote>{strategyFootnote(fund)}</Footnote>

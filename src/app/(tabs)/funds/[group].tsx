@@ -7,7 +7,7 @@ import { FrostButton } from '@/components/FrostButton';
 import { Monogram } from '@/components/Monogram';
 import { RiskDot, riskLabel, RiskTag } from '@/components/RiskTag';
 import { FilterChip, HowItWorks, LeverageNote } from '@/features/funds/parts';
-import { countLabel, dataLine, groups, inGroup, listMetric, sourceLine, useStrategies, type StrategyGroup } from '@/features/funds/strategies';
+import { countLabel, groups, inGroup, listMetric, sourceLine, useStrategies, type StrategyGroup } from '@/features/funds/strategies';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -92,7 +92,6 @@ export default function FundGroupScreen() {
                 <View style={styles.rowText}>
                   <Text style={[type.itemTitle, styles.ink]}>{f.name}</Text>
                   <Text style={[type.sub, { color: colors.ink3 }]}>{sourceLine(f)}</Text>
-                  <Text style={[type.sub, styles.backed]}>{dataLine(f)}</Text>
                 </View>
                 <View style={styles.rowRight}>
                   <Text style={[type.metric, styles.ink]}>{listMetric(f)}</Text>
@@ -134,6 +133,5 @@ const styles = StyleSheet.create({
   rowLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowPressed: { backgroundColor: colors.rowPressed },
   rowText: { flex: 1, minWidth: 0, gap: 2 },
-  backed: { color: colors.ink2, marginTop: 2 },
   rowRight: { alignItems: 'flex-end', gap: 4 },
 });

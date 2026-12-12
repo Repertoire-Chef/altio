@@ -66,10 +66,12 @@ export async function refreshMetrics() {
   };
 
   const tokens = of('coingecko');
+  const baskets = of('bullion');
+  const basketTokens = baskets.flatMap((b) => b.data.tokens);
   await attempt('coingecko', async () => {
     const [markets, onchain] = await Promise.all([
-      coingeckoMarkets(tokens.map((t) => t.data.coingeckoId)),
-      coingeckoSolanaTokens(tokens.map((t) => t.data.mint)),
+      coingeckoMarkets([...tokens.map((t) => t.data.coingeckoId), ...basketTokens.map((t) => t.coingeckoId)]),
+      coingeckoSolanaTokens([...tokens.map((t) => t.data.mint), ...basketTokens.map((t) => t.mint)]),
     ]);
     for (const t of tokens) {
       const m = markets.get(t.data.coingeckoId);
@@ -79,6 +81,29 @@ export async function refreshMetrics() {
         continue;
       }
       await save(t.id, { ...m, ...o });
+    }
+    // A basket shows one price per ounce (weighted by each token's Solana pool), the first token's 1-year
+    // return, and the pools and volume added up.
+    for (const b of baskets) {
+      const parts = b.data.tokens.map((t) => ({ ...markets.get(t.coingeckoId), ...onchain.get(t.mint) }));
+      const priced = parts.filter((p) => p.priceUsd != null);
+      if (!priced.length) {
+        failures.push(`coingecko: no data for ${b.id}`);
+        continue;
+      }
+      const weight = (p: (typeof parts)[number]) => p.poolUsd ?? 0;
+      const total = priced.reduce((a, p) => a + weight(p), 0);
+      const sum = (k: 'poolUsd' | 'volume24hUsd') =>
+        parts.some((p) => p[k] != null) ? parts.reduce((a, p) => a + (p[k] ?? 0), 0) : null;
+      await save(b.id, {
+        priceUsd:
+          total > 0
+            ? priced.reduce((a, p) => a + p.priceUsd! * weight(p), 0) / total
+            : priced.reduce((a, p) => a + p.priceUsd!, 0) / priced.length,
+        change1yPct: parts.find((p) => p.change1yPct != null)?.change1yPct ?? null,
+        poolUsd: sum('poolUsd'),
+        volume24hUsd: sum('volume24hUsd'),
+      });
     }
   });
 

@@ -8,7 +8,7 @@ import type { RiskLevel, StrategiesResponse, Strategy, StrategyGroup } from '../
 import { useApi } from '@/api/client';
 import { riskLabel } from '@/components/RiskTag';
 import type { SkyName } from '@/constants/skies';
-import { pct, usd, usdSize } from '@/lib/format';
+import { pct, usd } from '@/lib/format';
 import { MIN_SIP } from '@/lib/sip';
 
 export type { Strategy, StrategyGroup };
@@ -43,10 +43,25 @@ const SAVINGS_STEPS: Step[] = [
   { title: 'Interest builds up', body: 'If a borrower defaults and the collateral falls short, you can lose money.' },
 ];
 
-const TOKEN_STEPS: Step[] = [
+/** S&P 500 and Nasdaq-100 pages. */
+const ETF_STEPS: Step[] = [
   { title: 'Your SIP buys a slice', body: 'Every payment buys a fraction of the ETF token, however small.' },
   { title: 'Backed by the real share', body: 'The issuer holds one real ETF share for every token.' },
   { title: 'Value follows the ETF', body: 'When the ETF’s price moves, your holding moves with it.' },
+];
+
+/** Core funds page: covers the index funds and gold. */
+const CORE_STEPS: Step[] = [
+  { title: 'Your SIP buys a slice', body: 'Every payment buys a fraction of a fund or gold token, however small.' },
+  { title: 'Backed by the real thing', body: 'Fund tokens are backed by real ETF shares. Gold tokens by real gold in a vault.' },
+  { title: 'Value follows the market', body: 'When the fund’s or gold’s price moves, your holding moves with it.' },
+];
+
+/** Gold is a basket of bullion tokens, not an ETF (server/src/strategies/catalog.ts). */
+const GOLD_STEPS: Step[] = [
+  { title: 'Your SIP buys gold', body: 'Each payment buys PAXG or XAUt0, whichever costs less that moment.' },
+  { title: 'Backed by real gold', body: 'Every token is one troy ounce of gold, held in a vault.' },
+  { title: 'Value follows gold', body: 'When the gold price moves, your holding moves with it.' },
 ];
 
 export const groups: Record<StrategyGroup, Group> = {
@@ -55,7 +70,7 @@ export const groups: Record<StrategyGroup, Group> = {
     name: 'Core funds',
     singular: 'Core fund',
     blurb: 'S&P 500, Nasdaq-100 and gold, as tokens.',
-    intro: 'The big index funds and gold, as tokens. Each token follows a real fund.',
+    intro: 'The big index funds and gold, as tokens. Each is backed by a real fund or real gold.',
     risk: 'low',
     riskShort: 'Lower',
     sky: 'aura',
@@ -65,10 +80,10 @@ export const groups: Record<StrategyGroup, Group> = {
     exploreLabel: 'count',
     filters: [
       { label: 'All' },
-      { label: 'US stocks', match: (s) => s.source.includes('companies') },
-      { label: 'Gold', match: (s) => s.source.includes('Gold') },
+      { label: 'US stocks', match: (s) => s.id !== 'gold' },
+      { label: 'Gold', match: (s) => s.id === 'gold' },
     ],
-    steps: TOKEN_STEPS,
+    steps: CORE_STEPS,
   },
   stocks: {
     key: 'stocks',
@@ -193,11 +208,8 @@ export function rateOf(s: Strategy): number | null {
 /** "Core fund · Lower risk" */
 export const kindRisk = (s: Strategy) => `${groups[s.group].singular} · ${riskLabel(s.risk)}`;
 
-/** List line under the name; lending pools add how much is lent out. */
-export function sourceLine(s: Strategy) {
-  const lent = m(s)?.lentPct;
-  return s.kind === 'pool' && lent != null ? `${s.source} · ${Math.round(lent)}% lent out` : s.source;
-}
+/** Line under the name: what it is, in plain words. */
+export const sourceLine = (s: Strategy) => s.source;
 
 /** Right-hand figure on a group row: "1Y 2.7%" or "7.45% APY". */
 export function listMetric(s: Strategy) {
@@ -207,24 +219,6 @@ export function listMetric(s: Strategy) {
   }
   const a = m(s)?.apyPct;
   return a == null ? `${DASH} APY` : `${pct(a)} APY`;
-}
-
-/** Data line on a group row: pool size and daily volume, vault size and 30-day APY, or free to withdraw. */
-export function dataLine(s: Strategy) {
-  const x = m(s);
-  switch (s.kind) {
-    case 'token': {
-      const pool = x?.poolUsd != null ? usdSize(x.poolUsd) : DASH;
-      const vol = x?.volume24hUsd != null ? usdSize(x.volume24hUsd) : DASH;
-      return `Pool ${pool} · ${s.note ?? `${vol} traded a day`}`;
-    }
-    case 'vault':
-      return `Vault ${x?.tvlUsd != null ? usdSize(x.tvlUsd) : DASH} · 30-day avg ${x?.apy30dPct != null ? pct(x.apy30dPct) : DASH}`;
-    case 'pool':
-      return `${x?.freeUsd != null ? usdSize(x.freeUsd) : DASH} free to withdraw`;
-    case 'loop':
-      return s.note ?? '';
-  }
 }
 
 /** The three facts under a strategy page's header (Fund-*.dc.html). */
@@ -255,11 +249,47 @@ export function strategyStats(s: Strategy): { k: string; v: string }[] {
   }
 }
 
+/** Strategy pages whose type differs from the rest of their group. */
+const POOL_STEPS: Step[] = [
+  { title: 'You add dollars', body: 'Each SIP payment goes into the pool.' },
+  { title: 'It’s lent in one market', body: 'Borrowers lock up collateral to borrow it. While it’s lent, it can’t be withdrawn.' },
+  SAVINGS_STEPS[2],
+];
+/** design/screens/Fund-Loop.dc.html, with PRIME in place of the design's ONyc example. */
+const LOOP_STEPS: Step[] = [
+  { title: 'Your SIP buys the RWA token', body: 'PRIME, which earns interest from US home-equity loans.' },
+  { title: 'Dollars are borrowed against it', body: 'Then used to buy more of the same token, a few times over.' },
+  { title: 'You earn the gap', body: 'Token yield minus borrowing cost, multiplied by the leverage.' },
+];
+const LEVERAGED_ETF_STEPS: Step[] = [
+  { title: 'Your SIP buys the fund token', body: 'The fund aims for 3× the Nasdaq-100’s move each day.' },
+  { title: 'The fund borrows, not you', body: 'The leverage is inside the fund. It resets daily, so over weeks it drifts from 3×.' },
+  { title: 'Gains and losses are bigger', body: 'A 1% day for the index is about 3% for you, either way. Choppy markets wear it down.' },
+];
+
+/**
+ * "How it works" on a strategy page, by type: ETF, gold, stock, vault, pool, leveraged ETF or loop. Group pages
+ * keep their own steps (groups[g].steps), which describe the whole group.
+ */
+export function strategySteps(s: Strategy): Step[] {
+  if (s.kind === 'loop') return LOOP_STEPS;
+  if (s.kind === 'vault') return SAVINGS_STEPS;
+  if (s.kind === 'pool') return POOL_STEPS;
+  switch (s.group) {
+    case 'core':
+      return s.id === 'gold' ? GOLD_STEPS : ETF_STEPS;
+    case 'leveraged':
+      return LEVERAGED_ETF_STEPS;
+    default:
+      return groups[s.group].steps;
+  }
+}
+
 /** Small print under "Estimate earnings". */
 export function estimateNote(s: Strategy, rate: string) {
   switch (s.kind) {
     case 'token':
-      return `Assumes ${rate} a year, based on past returns. ETF prices go up and down, so this is not guaranteed.`;
+      return `Assumes ${rate} a year, based on past returns. ${s.id === 'gold' ? 'Gold prices' : 'ETF prices'} go up and down, so this is not guaranteed.`;
     case 'vault':
     case 'pool':
       return `Assumes today’s ${rate} APY stays the same. The rate changes with demand, so this is not guaranteed.`;
