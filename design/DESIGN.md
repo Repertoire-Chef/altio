@@ -182,6 +182,17 @@ Exit with the back arrow. Minimum deposit is a placeholder.
 ### 6.5 Activity
 Groups: This week / Last week / month name. Each row: icon, title, sub-line, amount (money added in green).
 
+### 6.6 Estimate earnings (fund pages, before investing)
+Card: "Estimate earnings" + −/+ amount stepper → **Every week | Every month** switch → "Projected value · in 1 year",
+big total (counts to new values), "You put in $X · earnings +$Y" → chart → period buttons **6M · 1Y · 3Y · 5Y** →
+"Assumes today's N% APY…" footnote.
+Chart: 132px tall, 40px y-axis column on the left (mono 10px labels **$0 / half / top**), dashed guide lines at
+top and middle, solid baseline. Top of scale = total ×1.04 rounded up to 1/2/3/4/5/6/8 × 10ⁿ. 12 bars (gap 5px),
+bar i = value after (i+1)/12 of the period: grey #D8D6D0 = money put in, black = earnings (radius 5 on top).
+X labels: 6M "Now · 2 mo · 4 mo · 6 mo"; 1Y "Now · 3 mo · 6 mo · 9 mo · 1 yr"; 3Y "Now · 1 yr · 2 yr · 3 yr";
+5Y "Now · 1 yr … 5 yr". Legend: Your money / Earnings.
+Accessibility: chart has a label like "Projected value $2,678.74 in 1 year; scale up to $3K".
+
 ---
 
 ## 7. Motion
@@ -293,6 +304,18 @@ Haptics: **light** — primary/outlined buttons, nav tabs, keypad keys; **select
 **warning** — wrong code, payment failed; **none** — rows, cards, links, back, scrolling.
 
 ---
+
+### 7.7 Estimate chart animation
+On any change (amount, mode, period):
+1. **Bars first** — each bar animates its height against the *current* scale, `0.5s cubic-bezier(.3,1.15,.4,1)`
+   (slight overshoot), staggered 22ms left→right. Bars may go up to 110% of the chart; if the new total is
+   above the current top, a 2px black line fades in at the top edge.
+2. **Scale catches up after 420ms** — y labels switch to the new values with a fade + 8px slide-up (0.45s);
+   the bars re-settle to the new scale with the same easing; the top line fades out.
+3. **Number tween** — the big total (and earnings) count to the new value over 650ms, ease-out cubic.
+4. Period change also fades the x labels in (0.4s).
+A new change during the animation cancels the pending steps and starts again from the current values.
+Reduce motion: no label animation (bars may snap).
 
 ## 8. Placeholders and sample data (replace before launch)
 - **[Brand]** name and logo everywhere.

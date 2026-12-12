@@ -70,4 +70,4 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - Strategies are real: `GET /strategies`. The catalogue (names, risk, CoinGecko ids, Kamino addresses) is in
   `server/src/strategies/catalog.ts` and is synced into the DB on server start; live figures (mainnet, CoinGecko +
   Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.
-  The user's plans are still samples in `src/mock/sips.ts`.
+  The user has no plans yet (`src/mock/sips.ts` starts empty; a SIP started in the app lives in memory only).

@@ -57,9 +57,11 @@ export default function FundsScreen() {
                     <Text style={[tab === 'sips' ? type.segmentOn : type.segment, { color: tab === 'sips' ? colors.ink : colors.bodyMuted }]}>
                       Your plans
                     </Text>
-                    <View style={[styles.cnt, tab !== 'sips' && styles.cntOff]}>
-                      <Text style={[type.badge, { color: tab === 'sips' ? colors.white : colors.ink }]}>{sips.length}</Text>
-                    </View>
+                    {sips.length > 0 ? (
+                      <View style={[styles.cnt, tab !== 'sips' && styles.cntOff]}>
+                        <Text style={[type.badge, { color: tab === 'sips' ? colors.white : colors.ink }]}>{sips.length}</Text>
+                      </View>
+                    ) : null}
                   </>
                 ),
               },

@@ -44,44 +44,51 @@ export function nextLine(sip: Sip, today: Date) {
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
-// ---- "Estimate earnings" (Fund-*.dc.html est()) --------------------------------
+// ---- "Estimate earnings" (Fund-*.dc.html calc(), DESIGN.md §6.6) ------------------
 
-export type EstimateMode = 'sip' | 'once';
-export type EstimatePeriod = '1m' | '3m' | '1y' | '3y';
+export type EstimateMode = 'week' | 'month';
+export type EstimatePeriod = '6M' | '1Y' | '3Y' | '5Y';
 
+/** Amount stepper per mode; the middle step is the default (switching mode resets to it). */
 export const ESTIMATE_STEPS: Record<EstimateMode, number[]> = {
-  sip: [10, 25, 50, 100, 250],
-  once: [100, 500, 1000, 5000, 10000],
+  week: [10, 25, 50, 100, 250],
+  month: [50, 100, 250, 500, 1000],
 };
-export const ESTIMATE_PERIODS: { key: EstimatePeriod; weeks: number; inWords: string; end: string }[] = [
-  { key: '1m', weeks: 4, inWords: 'in 1 month', end: 'In 1 month' },
-  { key: '3m', weeks: 13, inWords: 'in 3 months', end: 'In 3 months' },
-  { key: '1y', weeks: 52, inWords: 'in 1 year', end: 'In 1 year' },
-  { key: '3y', weeks: 156, inWords: 'in 3 years', end: 'In 3 years' },
+export const ESTIMATE_DEFAULT_STEP = 2;
+
+export const ESTIMATE_PERIODS: { key: EstimatePeriod; years: number; inWords: string; ticks: string[] }[] = [
+  { key: '6M', years: 0.5, inWords: 'in 6 months', ticks: ['Now', '2 mo', '4 mo', '6 mo'] },
+  { key: '1Y', years: 1, inWords: 'in 1 year', ticks: ['Now', '3 mo', '6 mo', '9 mo', '1 yr'] },
+  { key: '3Y', years: 3, inWords: 'in 3 years', ticks: ['Now', '1 yr', '2 yr', '3 yr'] },
+  { key: '5Y', years: 5, inWords: 'in 5 years', ticks: ['Now', '1 yr', '2 yr', '3 yr', '4 yr', '5 yr'] },
 ];
 
-/** Weekly SIP (or one payment) compounding at `rate` a year; 12 bars of invested + earnings. */
-export function estimate(mode: EstimateMode, amount: number, weeks: number, ratePct: number) {
+/** Rounds up to 1, 2, 3, 4, 5, 6 or 8 × 10ⁿ ($3K, $20K, $100K): the top of the chart's scale. */
+export function niceCeil(x: number) {
+  if (x <= 0) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(x)));
+  for (const m of [1, 2, 3, 4, 5, 6, 8, 10]) if (m * e >= x) return m * e;
+  return 10 * e;
+}
+
+/**
+ * A payment every week or month for `years`, each compounding at `ratePct` a year from when it was paid.
+ * 12 points; point i is the value and the money put in after (i + 1)/12 of the period. The last is the total.
+ * `axisMax` = total × 1.04 rounded up to a friendly number.
+ */
+export function estimate(mode: EstimateMode, amount: number, years: number, ratePct: number) {
   const rate = ratePct / 100;
-  const valueAt = (w: number) => {
-    if (mode === 'once') return amount * Math.pow(1 + rate, w / 52);
+  const dt = mode === 'week' ? 1 / 52 : 1 / 12;
+  const at = (t: number) => {
+    const n = Math.max(1, Math.floor(t / dt + 1e-9));
     let v = 0;
-    for (let k = 0; k < w; k++) v += amount * Math.pow(1 + rate, (w - k) / 52);
-    return v;
+    for (let k = 0; k < n; k++) v += amount * Math.pow(1 + rate, t - k * dt);
+    return { value: v, invested: amount * n };
   };
-  const investedAt = (w: number) => (mode === 'sip' ? amount * w : amount);
-  const total = valueAt(weeks);
-  const invested = investedAt(weeks);
-  // Bars are scaled to the tallest point; with a negative rate that is what was put in, not the value.
-  const top = Math.max(total, invested);
-  const bars = Array.from({ length: 12 }, (_, i) => {
-    const w = Math.max(1, Math.round((weeks * (i + 1)) / 12));
-    const v = valueAt(w);
-    const inv = investedAt(w);
-    // A loss shows as a shorter "your money" bar (what it's worth now) and no earnings on top.
-    return { invested: Math.min(inv, v) / top, earnings: (v - inv) / top };
-  });
-  return { total, invested, earnings: total - invested, bars };
+  const points = Array.from({ length: 12 }, (_, i) => at((years * (i + 1)) / 12));
+  const { value: total, invested } = points[11];
+  // With a negative rate the money put in is the tallest thing on the chart, so the scale covers it.
+  return { total, invested, earnings: total - invested, points, axisMax: niceCeil(Math.max(total, invested) * 1.04) };
 }
 
 // ---- "Your value" sample chart ------------------------------------------------

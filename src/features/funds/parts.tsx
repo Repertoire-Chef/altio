@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Icon } from '@/components/icons/Icon';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import type { Step } from './strategies';
-import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
+import { colors, durations, easings, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /** Numbered "How it works" steps (fund groups and fund pages). */
@@ -85,8 +86,29 @@ export function Segmented<K extends string>({
   muted?: string;
   label: string;
 }) {
+  // The white thumb slides to the picked option. Until the track is measured, the picked option draws it.
+  const reduce = useReducedMotion();
+  const [trackW, setTrackW] = useState(0);
+  const n = options.length;
+  const thumbW = trackW > 0 ? (trackW - SEG_PAD * 2 - SEG_GAP * (n - 1)) / n : 0;
+  const index = Math.max(0, options.findIndex((o) => o.key === value));
+  const x = useSharedValue(0);
+  const placed = useRef(false);
+  useEffect(() => {
+    if (thumbW === 0) return;
+    const to = index * (thumbW + SEG_GAP);
+    x.set(placed.current && !reduce ? withTiming(to, { duration: durations.swap, easing: easings.standard }) : to);
+    placed.current = true;
+  }, [index, thumbW, reduce, x]);
+  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+
   return (
-    <View role="radiogroup" aria-label={label} style={[styles.seg, { backgroundColor: track }]}>
+    <View
+      role="radiogroup"
+      aria-label={label}
+      onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
+      style={[styles.seg, { backgroundColor: track }]}>
+      {thumbW > 0 ? <Animated.View pointerEvents="none" style={[styles.segThumb, { width: thumbW }, thumbStyle]} /> : null}
       {options.map((o) => {
         const on = o.key === value;
         return (
@@ -95,7 +117,7 @@ export function Segmented<K extends string>({
             role="radio"
             aria-checked={on}
             onPress={() => onChange(o.key)}
-            style={[styles.segBtn, { height }, on && styles.segOn]}>
+            style={[styles.segBtn, { height }, on && thumbW === 0 && styles.segOn]}>
             {typeof o.label === 'string' ? (
               <Text style={[on ? type.segmentOn : type.segment, { color: on ? colors.ink : muted }]}>{o.label}</Text>
             ) : (
@@ -107,6 +129,9 @@ export function Segmented<K extends string>({
     </View>
   );
 }
+
+const SEG_PAD = 4;
+const SEG_GAP = 4;
 
 /** Outlined filter chip; black when selected. */
 export function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
@@ -153,7 +178,7 @@ const styles = StyleSheet.create({
   note: { borderRadius: radii.card, backgroundColor: colors.ink, padding: 18, flexDirection: 'row', gap: 12 },
   noteText: { flex: 1, color: colors.noteOnDark },
   noteStrong: { color: colors.white, fontFamily: type.noticeTitle.fontFamily },
-  seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radii.pill },
+  seg: { flexDirection: 'row', gap: SEG_GAP, padding: SEG_PAD, borderRadius: radii.pill },
   segBtn: {
     flex: 1,
     borderRadius: radii.pill,
@@ -163,6 +188,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   segOn: { backgroundColor: colors.card, boxShadow: shadows.chip },
+  segThumb: {
+    position: 'absolute',
+    top: SEG_PAD,
+    bottom: SEG_PAD,
+    left: SEG_PAD,
+    borderRadius: radii.pill,
+    backgroundColor: colors.card,
+    boxShadow: shadows.chip,
+  },
   chip: {
     height: sizes.chip,
     paddingHorizontal: 14,

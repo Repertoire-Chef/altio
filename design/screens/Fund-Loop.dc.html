@@ -53,6 +53,24 @@ button{font-family:Inter,system-ui,sans-serif}
 /* risk markers: D · day to night */
 .dot.low{background:#7FB2E0!important}.dot.mid{background:#E8C29A!important}.dot.mh{background:#D98A6A!important}.dot.high{background:#3B2F6B!important}
 .dot{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+
+/* estimate chart v2 */
+.ec-plot{position:relative;flex:1;height:132px}
+.ec-grid{position:absolute;left:0;right:0;height:0;border-top:1px dashed #E2E0DB}
+.ec-grid.base{border-top:1px solid #CFCDC7}
+.ec-bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:5px}
+.ec-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.ec-y{position:relative;width:40px;height:132px;flex-shrink:0}
+.ec-y span{position:absolute;right:0;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:#5E5E62;white-space:nowrap}
+.tk-a{animation:tka .45s cubic-bezier(.2,.8,.2,1) both}
+.tk-b{animation:tkb .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tka{from{opacity:0;transform:translateY(calc(-50% + 8px))}to{opacity:1;transform:translateY(-50%)}}
+@keyframes tkb{from{opacity:0;transform:translateY(calc(-50% + 8px))}to{opacity:1;transform:translateY(-50%)}}
+.xt-a{animation:xta .4s ease both}.xt-b{animation:xtb .4s ease both}
+@keyframes xta{from{opacity:0}to{opacity:1}}@keyframes xtb{from{opacity:0}to{opacity:1}}
+.ec-cap{position:absolute;left:0;right:0;top:-1px;height:0;border-top:2px solid #0B0B0C;opacity:0;transition:opacity .25s}
+.ec-cap.on{opacity:.9}
+@media (prefers-reduced-motion: reduce){.tk-a,.tk-b,.xt-a,.xt-b{animation:none}}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
@@ -89,36 +107,48 @@ button{font-family:Inter,system-ui,sans-serif}
       <div class="stat" style="border-left: 1px solid #EFEDE8; border-right: 1px solid #EFEDE8"><span class="k">Leverage</span><span class="v metric">x.x×</span></div>
       <div class="stat"><span class="k">Backed by</span><span class="v">Reinsurance</span></div>
     </div>
-    <section class="card" style="overflow: hidden">
+    <section class="card" data-est="1" style="overflow: visible">
       <div style="padding: 12px 12px 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #EFEDE8">
         <h2 style="margin: 0; font-size: 15px; font-weight: 600">Estimate earnings</h2>
         <div style="display: flex; align-items: center; gap: 6px">
           <button class="step" aria-label="Less" onClick="{{ eMinus }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
-          <span style="min-width: 92px; text-align: center; font-size: 14px; font-weight: 600">{{ eAmt }}</span>
+          <span style="min-width: 100px; text-align: center; font-size: 14px; font-weight: 600">{{ eAmt }}</span>
           <button class="step" aria-label="More" onClick="{{ ePlus }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
         </div>
       </div>
       <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
-        <div role="group" aria-label="How you invest" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: #E9E7E1">
-          <button class="{{ eSip }}" onClick="{{ setSip }}" style="height: 36px">Every week</button>
-          <button class="{{ eOnce }}" onClick="{{ setOnce }}" style="height: 36px">Once</button>
+        <div role="group" aria-label="How often" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: #E9E7E1">
+          <button class="{{ eWeek }}" onClick="{{ setWeek }}" style="height: 36px">Every week</button>
+          <button class="{{ eMonth }}" onClick="{{ setMonth }}" style="height: 36px">Every month</button>
         </div>
         <div style="display: flex; flex-direction: column; gap: 4px">
           <span style="font-size: 13px; color: #5E5E62">Projected value · {{ ePerWord }}</span>
-          <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 38px; letter-spacing: -0.035em; line-height: 1.05">{{ eTotal }}</span>
+          <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 38px; letter-spacing: -0.035em; line-height: 1.05; font-variant-numeric: tabular-nums">{{ eTotal }}</span>
           <span style="font-size: 13px; color: #3A3A3D">You put in <strong style="color: #0B0B0C">{{ eIn }}</strong> · earnings <strong style="color: #0B0B0C">+{{ eEarn }}</strong></span>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 6px">
-          <div aria-hidden="true" style="height: 100px; display: flex; align-items: flex-end; gap: 5px">
-            <sc-for list="{{ eBars }}" as="b" hint-placeholder-count="12">
-              <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%">
-                <div style="{{ b.earn }}"></div>
-                <div style="{{ b.inv }}"></div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 6px">
+          <div style="display: flex; gap: 6px">
+            <div class="ec-y" aria-hidden="true">
+              <span class="{{ tkCls }}" style="top: 0">{{ yTop }}</span>
+              <span class="{{ tkCls }}" style="top: 50%">{{ yMid }}</span>
+              <span style="top: 100%">$0</span>
+            </div>
+            <div class="ec-plot" role="img" aria-label="{{ eAria }}">
+              <div class="ec-grid" style="top: 0"></div>
+              <div class="ec-grid" style="top: 50%"></div>
+              <div class="ec-grid base" style="top: 100%"></div>
+              <div class="{{ capCls }}"></div>
+              <div class="ec-bars">
+                <sc-for list="{{ eBars }}" as="b" hint-placeholder-count="12">
+                  <div class="ec-col"><div style="{{ b.earn }}"></div><div style="{{ b.inv }}"></div></div>
+                </sc-for>
               </div>
-            </sc-for>
+            </div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #5E5E62"><span>Today</span><span>{{ eEnd }}</span></div>
-          <div style="display: flex; gap: 14px; font-size: 11px; color: #3A3A3D">
+          <div class="{{ xtCls }}" style="display: flex; justify-content: space-between; margin-left: 46px; font-size: 11px; color: #5E5E62">
+            <sc-for list="{{ xTicks }}" as="x" hint-placeholder-count="5"><span>{{ x }}</span></sc-for>
+          </div>
+          <div style="display: flex; gap: 14px; font-size: 11px; color: #3A3A3D; margin-left: 46px">
             <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #D8D6D0"></span>Your money</span>
             <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #0B0B0C"></span>Earnings</span>
           </div>
@@ -127,7 +157,7 @@ button{font-family:Inter,system-ui,sans-serif}
       <div role="group" aria-label="Period" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px; border-top: 1px solid #EFEDE8">
         <sc-for list="{{ ePeriods }}" as="p" hint-placeholder-count="4"><button class="{{ p.cls }}" onClick="{{ p.pick }}">{{ p.label }}</button></sc-for>
       </div>
-      <p style="margin: 0; padding: 0 16px 16px; font-size: 11px; line-height: 1.45; color: #5E5E62">Assumes today’s {{ eRate }} APY stays the same. Borrowing costs and the token price can change, and you can lose money.</p>
+      <p style="margin: 0; padding: 0 16px 16px; font-size: 11px; line-height: 1.45; color: #5E5E62">Assumes today’s {{ eRate }} APY stays the same. The rate changes with demand, so this is not guaranteed.</p>
     </section>
     <section style="display: flex; flex-direction: column; gap: 14px">
       <h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 21px; letter-spacing: -0.02em">How it works</h2>
@@ -187,7 +217,7 @@ button{font-family:Inter,system-ui,sans-serif}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { open: false, amount: 50, freq: 'weekly', range: '1Y', eMode: 'sip', eIdx: 2, ePer: '1y' };
+    this.state = { open: false, amount: 50, freq: 'weekly', range: '1Y', eMode: 'week', eIdx: 2, ePer: '1Y' };
   }
   renderVals() {
     const v = this.renderValsBase() || {};
@@ -235,49 +265,89 @@ class Component extends DCLogic {
       firstDay: first[s.freq]
     };
   }
+  calc(ns) {
+    const rate = (this.props.rate ?? 10.0) / 100;
+    const week = ns.eMode !== 'month';
+    const steps = week ? [10, 25, 50, 100, 250] : [50, 100, 250, 500, 1000];
+    const idx = Math.max(0, Math.min(steps.length - 1, ns.eIdx));
+    const amt = steps[idx];
+    const P = { '6M': [0.5, 'in 6 months', ['Now', '2 mo', '4 mo', '6 mo']], '1Y': [1, 'in 1 year', ['Now', '3 mo', '6 mo', '9 mo', '1 yr']], '3Y': [3, 'in 3 years', ['Now', '1 yr', '2 yr', '3 yr']], '5Y': [5, 'in 5 years', ['Now', '1 yr', '2 yr', '3 yr', '4 yr', '5 yr']] }[ns.ePer] || [1, 'in 1 year', ['Now', '3 mo', '6 mo', '9 mo', '1 yr']];
+    const T = P[0], dt = week ? 1 / 52 : 1 / 12;
+    const at = (t) => {
+      const n = Math.max(1, Math.floor(t / dt + 1e-9));
+      let v = 0;
+      for (let k = 0; k < n; k++) v += amt * Math.pow(1 + rate, t - k * dt);
+      return [v, amt * n];
+    };
+    const pts = Array.from({ length: 12 }, (_, i) => at(T * (i + 1) / 12));
+    const [total, invested] = pts[11];
+    const nice = (x) => { const e = Math.pow(10, Math.floor(Math.log10(x))); for (const m of [1, 2, 3, 4, 5, 6, 8, 10]) if (m * e >= x) return m * e; return 10 * e; };
+    return { amt, steps, idx, week, T, P, pts, total, invested, axisMax: nice(total * 1.04), rate };
+  }
+  change(p) {
+    const ns = Object.assign({}, this.state, p);
+    const c = this.calc(ns);
+    const from = this.state.shown ?? this.calc(this.state).total;
+    this.setState(Object.assign({}, p, { cap: c.total > (this.state.axis ?? c.axisMax) }));
+    clearTimeout(this.axT); clearInterval(this.twT);
+    // 1) bars move against the current scale, 2) then the scale follows
+    this.axT = setTimeout(() => this.setState({ axis: c.axisMax, k: (this.state.k || 0) + 1, cap: false }), 420);
+    const t0 = Date.now(), d = 650;
+    this.twT = setInterval(() => {
+      const q = Math.min(1, (Date.now() - t0) / d), e = 1 - Math.pow(1 - q, 3);
+      this.setState({ shown: from + (c.total - from) * e });
+      if (q >= 1) clearInterval(this.twT);
+    }, 16);
+  }
+  componentWillUnmount() { clearTimeout(this.axT); clearInterval(this.twT); clearInterval(this.demoT); }
   est() {
     const s = this.state;
-    const rate = (this.props.rate ?? 10.0) / 100;
-    const sip = s.eMode === 'sip';
-    const steps = sip ? [10, 25, 50, 100, 250] : [100, 500, 1000, 5000, 10000];
-    const idx = Math.max(0, Math.min(steps.length - 1, s.eIdx));
-    const amt = steps[idx];
-    const per = { '1m': [4, 'in 1 month', 'In 1 month'], '3m': [13, 'in 3 months', 'In 3 months'], '1y': [52, 'in 1 year', 'In 1 year'], '3y': [156, 'in 3 years', 'In 3 years'] }[s.ePer];
-    const weeks = per[0];
-    const valueAt = (w) => {
-      if (!sip) return amt * Math.pow(1 + rate, w / 52);
-      let v = 0;
-      for (let k = 0; k < w; k++) v += amt * Math.pow(1 + rate, (w - k) / 52);
-      return v;
-    };
-    const investedAt = (w) => (sip ? amt * w : amt);
+    const c = this.calc(s);
+    const axis = s.axis ?? c.axisMax;
+    const H = 132;
     const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const short = (n) => '$' + (n >= 1000 ? (n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'K' : n);
-    const pts = Array.from({ length: 12 }, (_, i) => Math.max(1, Math.round(weeks * (i + 1) / 12)));
-    const maxV = valueAt(weeks);
-    const bars = pts.map((w) => {
-      const v = valueAt(w), inv = investedAt(w);
-      const hInv = Math.max(2, 96 * inv / maxV), hEarn = Math.max(1.5, 96 * (v - inv) / maxV);
+    const short = (n) => '$' + (n >= 1000 ? (n / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'K' : Math.round(n).toLocaleString('en-US'));
+    const bars = c.pts.map(([v, inv], i) => {
+      const hTot = Math.min(1.1, v / axis) * H, hInv = Math.min(hTot, Math.min(1.1, inv / axis) * H);
+      const hEarn = Math.max(1.5, hTot - hInv);
+      const tr = 'transition: height .5s cubic-bezier(.3,1.15,.4,1) ' + (i * 0.022).toFixed(3) + 's';
       return {
-        inv: 'height: ' + hInv.toFixed(1) + 'px; background: #D8D6D0; border-radius: ' + (hEarn < 2 ? '5px 5px 0 0' : '0'),
-        earn: 'height: ' + hEarn.toFixed(1) + 'px; background: #0B0B0C; border-radius: 5px 5px 0 0'
+        inv: 'height: ' + Math.max(2, hInv).toFixed(1) + 'px; background: #D8D6D0; ' + tr,
+        earn: 'height: ' + hEarn.toFixed(1) + 'px; background: #0B0B0C; border-radius: 5px 5px 0 0; ' + tr
       };
     });
-    const total = valueAt(weeks), invested = investedAt(weeks);
+    const shown = s.shown ?? c.total;
     const seg = (on) => (on ? 'seg active' : 'seg');
+    const inv = c.invested * (shown / c.total);
     return {
-      eAmt: sip ? short(amt) + ' a week' : short(amt) + ' once',
-      eMinus: () => this.setState({ eIdx: Math.max(0, idx - 1) }),
-      ePlus: () => this.setState({ eIdx: Math.min(steps.length - 1, idx + 1) }),
-      eSip: seg(sip), eOnce: seg(!sip),
-      setSip: () => this.setState({ eMode: 'sip', eIdx: 2 }),
-      setOnce: () => this.setState({ eMode: 'once', eIdx: 2 }),
-      ePerWord: per[1], eEnd: per[2],
-      eTotal: fmt(total), eIn: fmt(invested), eEarn: fmt(total - invested),
+      eAmt: short(c.amt) + (c.week ? ' a week' : ' a month'),
+      eMinus: () => this.change({ eIdx: Math.max(0, c.idx - 1) }),
+      ePlus: () => this.change({ eIdx: Math.min(c.steps.length - 1, c.idx + 1) }),
+      eWeek: seg(c.week), eMonth: seg(!c.week),
+      setWeek: () => { if (!c.week) this.change({ eMode: 'week', eIdx: 2 }); },
+      setMonth: () => { if (c.week) this.change({ eMode: 'month', eIdx: 2 }); },
+      ePerWord: c.P[1],
+      eTotal: fmt(shown), eIn: fmt(c.invested), eEarn: fmt(Math.max(0, shown - c.invested)),
       eBars: bars,
-      eRate: (rate * 100).toFixed(1) + '%',
-      ePeriods: ['1m', '3m', '1y', '3y'].map((k) => ({ label: k, cls: s.ePer === k ? 'seg active' : 'seg', pick: () => this.setState({ ePer: k }) }))
+      yTop: short(axis), yMid: short(axis / 2),
+      tkCls: (s.k || 0) % 2 ? 'tk-a' : 'tk-b',
+      xTicks: c.P[2], xtCls: (s.xk || 0) % 2 ? 'xt-a' : 'xt-b',
+      capCls: s.cap ? 'ec-cap on' : 'ec-cap',
+      eAria: 'Projected value ' + fmt(c.total) + ' ' + c.P[1] + '; scale up to ' + short(axis),
+      eRate: (c.rate * 100).toFixed(1) + '%',
+      ePeriods: ['6M', '1Y', '3Y', '5Y'].map((k) => ({ label: k, cls: s.ePer === k ? 'seg active' : 'seg', pick: () => { if (s.ePer !== k) this.change({ ePer: k, xk: (s.xk || 0) + 1 }); } }))
     };
+  }
+  startDemo() {
+    const seq = [{ eIdx: 3 }, { eIdx: 4 }, { ePer: '3Y' }, { eMode: 'month', eIdx: 2 }, { ePer: '5Y' }, { eIdx: 1 }, { ePer: '6M' }, { eMode: 'week', eIdx: 2 }, { ePer: '1Y' }];
+    let i = 0;
+    const el = document.querySelector('[data-est]'), sc = document.querySelector('.scroll');
+    if (el && sc) { sc.scrollTop = el.offsetTop - 120; sc.dispatchEvent(new Event('scroll')); }
+    this.demoT = setInterval(() => {
+      const st = seq[i % seq.length];
+      if (st.ePer) st.xk = (this.state.xk || 0) + 1;
+      this.change(st); i++;
+    }, 1900);
   }
 }
 </script>

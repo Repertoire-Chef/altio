@@ -142,10 +142,12 @@ export const type = {
   sectionTitle: { fontFamily: fonts.tight500, fontSize: 22, letterSpacing: em(-0.02, 22) },
   statValue: { fontFamily: fonts.tight500, fontSize: 17, letterSpacing: em(-0.01, 17) },
   statKey: { fontFamily: fonts.inter500, fontSize: 11 },
-  estimate: { fontFamily: fonts.tight500, fontSize: 38, lineHeight: 40, letterSpacing: em(-0.035, 38) },
+  estimate: { fontFamily: fonts.tight500, fontSize: 38, lineHeight: 40, letterSpacing: em(-0.035, 38), fontVariant: ['tabular-nums'] },
   sipValue: { fontFamily: fonts.tight500, fontSize: 42, lineHeight: 42, letterSpacing: em(-0.035, 42) },
   tileValue: { fontFamily: fonts.tight500, fontSize: 15 },
   axis: { fontFamily: fonts.inter400, fontSize: 11 },
+  /** $0 / $1.5K / $3K on the estimate chart's y-axis. */
+  axisValue: { fontFamily: fonts.mono500, fontSize: 10 },
   sampleTag: { fontFamily: fonts.mono500, fontSize: 10, letterSpacing: em(0.06, 10) },
   note: { fontFamily: fonts.inter400, fontSize: 13, lineHeight: 19.5 },
   footnote: { fontFamily: fonts.inter400, fontSize: 12, lineHeight: 18 },

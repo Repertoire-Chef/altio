@@ -6,6 +6,26 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.3 — 2026-12-12
+Estimate earnings chart on the fund pages now has a real scale, a monthly mode and animation.
+
+### Changed
+- screens/Fund-Etf.dc.html, Fund-Vault.dc.html, Fund-Loop.dc.html — the "Estimate earnings" card:
+  - **Y-axis $ scale**: labels $0 / middle / top with dashed guide lines (top one solid at $0).
+    Top = the projected total ×1.04 rounded UP to a friendly number (1, 2, 3, 4, 5, 6, 8 × 10ⁿ → $3K, $20K, $100K).
+  - **X-axis time labels** under the chart, per period (see DESIGN.md §6.6).
+  - **Mode switch "Every week | Every month"** — "Once" is removed. Amount steps: week $10/25/50/100/250,
+    month $50/100/250/500/1K (default = middle step; switching mode resets to the middle step).
+  - **Periods 6M · 1Y · 3Y · 5Y** (was 1M/3M/1Y/3Y). Default 1Y.
+  - 12 bars, each = value at that point in time; grey = money put in, black (top) = earnings.
+  - **Animation** — see DESIGN.md §7.7.
+- Math: contributions each week/month, compounding at the fund's APY (`rate` prop: Vault 6, Etf 7, Loop 10).
+
+### Spec
+- DESIGN.md §6.6 Estimate earnings (new), §7.7 Chart animation (new)
+
+---
+
 ## v1.2 — 2026-12-11
 Real strategy groups, the Funds section renamed to Auto invest, and new risk markers.
 
