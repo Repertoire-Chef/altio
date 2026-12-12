@@ -1,11 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import type { StrategyLogo } from '@/features/funds/logos';
 import { colors, radii, type } from '@/theme';
 
 /**
- * Black circle with a fund's letter (K, L) or "ETF". `onDark` on night skies. With a `logo` (SVG markup) it's a
- * white circle with the logo instead, so colour and black logos both show.
+ * Black circle with a fund's letter (K, L) or "ETF". `onDark` on night skies. An SVG `logo` sits on a white circle
+ * (so colour and black logos both show); an image logo fills the circle.
  */
 export function Monogram({
   text,
@@ -16,13 +17,20 @@ export function Monogram({
   text: string;
   size?: 40 | 32 | 28;
   onDark?: boolean;
-  logo?: string;
+  logo?: StrategyLogo;
 }) {
+  if (logo && 'image' in logo) {
+    return (
+      <View aria-hidden style={[styles.circle, styles.imageCircle, { width: size, height: size }]}>
+        <Image source={logo.image} style={{ width: size, height: size }} />
+      </View>
+    );
+  }
   if (logo) {
     const mark = Math.round(size * 0.52);
     return (
       <View aria-hidden style={[styles.circle, styles.logoCircle, { width: size, height: size }]}>
-        <SvgXml xml={logo} width={mark} height={mark} />
+        <SvgXml xml={logo.svg} width={mark} height={mark} />
       </View>
     );
   }
@@ -45,5 +53,6 @@ export function Monogram({
 
 const styles = StyleSheet.create({
   circle: { borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
+  imageCircle: { overflow: 'hidden' },
   logoCircle: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line2 },
 });

@@ -1,10 +1,13 @@
+import type { ImageSourcePropType } from 'react-native';
+
+/** A strategy's logo: SVG markup, or a bundled image (already round or square; the circle crops it). */
+export type StrategyLogo = { svg: string } | { image: ImageSourcePropType };
+
 /**
- * Company logos for the Top companies strategies, keyed by strategy id. SVG markup from Wikimedia Commons
- * (downloaded 2026-12-13, sizes stripped so they scale). They are trademarks: show them unaltered, only to
- * name the company. Index funds, gold, vaults, pools and the loop have no logo and keep their letters until
- * the designer supplies icons.
+ * Company logos for the Top companies strategies (SVG markup from Wikimedia Commons, downloaded 2026-12-13,
+ * sizes stripped so they scale). They are trademarks: show them unaltered, only to name the company.
  */
-export const STRATEGY_LOGOS: Record<string, string> = {
+const COMPANY_SVGS: Record<string, string> = {
   // commons.wikimedia.org/wiki/File:NVIDIA_logo.svg (eye only)
   nvidia:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45.5 30"><path d="M16.889,8.985L16.889,6.28C17.151,6.26 17.417,6.247 17.687,6.238C25.087,6.006 29.942,12.597 29.942,12.597C29.942,12.597 24.698,19.879 19.076,19.879C18.333,19.882 17.594,19.764 16.889,19.529L16.889,11.325C19.769,11.673 20.349,12.945 22.081,15.833L25.933,12.585C25.933,12.585 23.121,8.897 18.381,8.897C17.866,8.897 17.373,8.933 16.889,8.985ZM16.889,0.047L16.889,4.09C17.154,4.069 17.42,4.052 17.687,4.042C27.977,3.696 34.682,12.482 34.682,12.482C34.682,12.482 26.982,21.846 18.959,21.846C18.224,21.846 17.535,21.778 16.889,21.663L16.889,24.161C17.442,24.231 18.015,24.273 18.613,24.273C26.078,24.273 31.477,20.461 36.705,15.948C37.572,16.642 41.121,18.331 41.85,19.071C36.879,23.231 25.295,26.586 18.727,26.586C18.113,26.584 17.5,26.552 16.889,26.49L16.889,30L45.264,30L45.264,0.047L16.889,0.047ZM16.889,19.529L16.889,21.662C9.984,20.432 8.067,13.254 8.067,13.254C8.067,13.254 11.383,9.58 16.889,8.985L16.889,11.325L16.878,11.324C13.988,10.977 11.731,13.677 11.731,13.677C11.731,13.677 12.996,18.221 16.889,19.529ZM4.625,12.943C4.625,12.943 8.717,6.903 16.889,6.28L16.889,4.088C7.838,4.815 0,12.48 0,12.48C0,12.48 4.439,25.313 16.889,26.488L16.889,24.16C7.753,23.011 4.625,12.943 4.625,12.943Z" fill="#76B900"/></svg>',
@@ -23,4 +26,18 @@ export const STRATEGY_LOGOS: Record<string, string> = {
   // commons.wikimedia.org/wiki/File:McDonald's_Golden_Arches.svg
   mcdonalds:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272.70001 238.5"> <path fill="#fc0" d="m195.8 17.933c23.3 0 42.2 98.3 42.2 219.7h34c0-130.7-34.3-236.5-76.3-236.5-24 0-45.2 31.7-59.2 81.5-14-49.8-35.2-81.5-59-81.5-42 0-76.2 105.7-76.2 236.4h34c0-121.4 18.7-219.6 42-219.6s42.2 90.8 42.2 202.8h33.8c0-112 19-202.8 42.3-202.8"/> </svg>',
+};
+
+/**
+ * Logos by strategy id. Company SVGs, plus token icons from CoinGecko (downloaded 2026-12-13, resized to 120px):
+ * HUMA for the Huma pool, PLUME for both Plume strategies, PRIME (Hastra) for the PRIME loop. The rest keep
+ * their letters: index funds and the 3× fund (only wide index wordmarks exist, and they'd suggest an official
+ * product), Gold (more than one issuer), RockawayX (its token icon is the USDC logo), Allez and the xStocks pool.
+ */
+export const STRATEGY_LOGOS: Record<string, StrategyLogo> = {
+  ...Object.fromEntries(Object.entries(COMPANY_SVGS).map(([id, svg]) => [id, { svg }])),
+  'huma-pool': { image: require('@/assets/images/logos/huma.png') },
+  'plume-pool': { image: require('@/assets/images/logos/plume.png') },
+  'plume-re7-vault': { image: require('@/assets/images/logos/plume.png') },
+  'prime-loop': { image: require('@/assets/images/logos/prime.png') },
 };
