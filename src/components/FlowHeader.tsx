@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
+import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { RISK_DOT } from '@/components/RiskTag';
 import type { Strategy } from '@/features/funds/strategies';
 import { colors, radii, sizes, type } from '@/theme';
@@ -29,7 +30,7 @@ export function FlowHeader({ fund, step }: { fund?: Strategy; step: 1 | 2 }) {
         <View style={styles.chip}>
           {fund ? (
             <>
-              <Monogram text={fund.mono} size={28} />
+              <Monogram text={fund.mono} logo={STRATEGY_LOGOS[fund.id]} size={28} />
               <Text style={[type.fieldLabel, styles.chipName]}>{fund.name}</Text>
               <View style={[styles.dot, { backgroundColor: RISK_DOT[fund.risk] }]} />
             </>

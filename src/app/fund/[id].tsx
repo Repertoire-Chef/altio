@@ -6,6 +6,7 @@ import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
+import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { riskLabel, RiskTag } from '@/components/RiskTag';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EstimateCard } from '@/features/funds/EstimateCard';
@@ -52,7 +53,7 @@ export default function FundScreen() {
             <RiskTag risk={fund.risk} onDark={night} size="lg" label={kindRisk} />
           </View>
           <View style={styles.titleRow}>
-            <Monogram text={fund.mono} onDark={night} />
+            <Monogram text={fund.mono} logo={STRATEGY_LOGOS[fund.id]} onDark={night} />
             <View style={styles.titleText}>
               <Text role="heading" style={[type.collectionTitle, { color: fg }]}>
                 {fund.name}
@@ -65,7 +66,7 @@ export default function FundScreen() {
       slim={
         <>
           <FrostButton icon="chevronLeft" label="Back" size={40} iconSize={18} strokeWidth={2} onPress={back} />
-          <Monogram text={fund.mono} size={32} onDark={night} />
+          <Monogram text={fund.mono} logo={STRATEGY_LOGOS[fund.id]} size={32} onDark={night} />
           <View style={styles.slimText}>
             <Text style={[type.slimTitle, { color: fg }]} numberOfLines={1}>
               {fund.name}

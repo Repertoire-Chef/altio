@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Monogram } from '@/components/Monogram';
+import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { RiskDot, riskLabel } from '@/components/RiskTag';
 import { SlideToConfirm } from '@/components/SlideToConfirm';
 import { FlowHeader } from '@/components/FlowHeader';
@@ -34,7 +35,7 @@ export default function SipReview() {
         </Text>
         <View style={styles.card}>
           <View style={[styles.row, styles.fundRow]}>
-            <Monogram text={fund.mono} />
+            <Monogram text={fund.mono} logo={STRATEGY_LOGOS[fund.id]} />
             <View style={styles.fundText}>
               <Text style={[type.option, styles.ink, styles.semibold]}>{fund.name}</Text>
               <RiskDot risk={fund.risk} label={riskLabel(fund.risk)} />

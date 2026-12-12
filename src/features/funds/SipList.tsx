@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
+import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { skies } from '@/constants/skies';
 import { dayMonth, usd, usdShort, usdSigned } from '@/lib/format';
 import { scheduleText } from '@/lib/sip';
@@ -57,7 +58,7 @@ export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
             onPress={() => router.push(`/fund/${fund.id}`)}
             style={[styles.pos]} pressedStyle={styles.posPressed}>
             <View style={styles.posTop}>
-              <Monogram text={fund.mono} />
+              <Monogram text={fund.mono} logo={STRATEGY_LOGOS[fund.id]} />
               <View style={styles.posName}>
                 <Text style={[type.itemTitle, styles.ink]}>{fund.name}</Text>
                 <Text style={[type.sub, { color: colors.ink3 }]}>{scheduleText(sip.amount, sip.schedule)}</Text>

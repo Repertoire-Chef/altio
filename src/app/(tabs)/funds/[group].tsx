@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
 import { Monogram } from '@/components/Monogram';
+import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { RiskDot, riskLabel, RiskTag } from '@/components/RiskTag';
 import { FilterChip, HowItWorks, LeverageNote } from '@/features/funds/parts';
 import { countLabel, groups, inGroup, listMetric, sourceLine, useStrategies, type StrategyGroup } from '@/features/funds/strategies';
@@ -88,7 +89,7 @@ export default function FundGroupScreen() {
                 role="link"
                 onPress={() => router.push(`/fund/${f.id}`)}
                 style={[styles.row, i < list.length - 1 && styles.rowLine]} pressedStyle={styles.rowPressed}>
-                <Monogram text={f.mono} />
+                <Monogram text={f.mono} logo={STRATEGY_LOGOS[f.id]} />
                 <View style={styles.rowText}>
                   <Text style={[type.itemTitle, styles.ink]}>{f.name}</Text>
                   <Text style={[type.sub, { color: colors.ink3 }]}>{sourceLine(f)}</Text>
