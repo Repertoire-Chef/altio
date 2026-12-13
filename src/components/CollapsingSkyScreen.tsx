@@ -99,22 +99,24 @@ export function CollapsingSkyScreen({
     }, [fade, fadeOnFocus]),
   );
 
-  const progress = () => {
-    "worklet";
-    return Math.min(1, Math.max(0, y.get() / T));
-  };
-
-  const heroStyle = useAnimatedStyle(() => ({
-    opacity: Math.max(0, 1 - progress() * 1.8),
-  }));
+  // Each style reads `y` itself: a worklet helper captured from the component (a shared `progress()`) left these
+  // styles frozen on Android after the screen re-rendered while scrolled.
+  const heroStyle = useAnimatedStyle(() => {
+    const p = Math.min(1, Math.max(0, y.get() / T));
+    return { opacity: Math.max(0, 1 - p * 1.8) };
+  });
   const slimStyle = useAnimatedStyle(() => {
-    const q = Math.min(1, Math.max(0, (progress() - 0.65) / 0.35));
+    const p = Math.min(1, Math.max(0, y.get() / T));
+    const q = Math.min(1, Math.max(0, (p - 0.65) / 0.35));
     return { opacity: q, transform: [{ translateY: (1 - q) * 10 }] };
   });
-  const contentStyle = useAnimatedStyle(() => ({
-    opacity: fade.get(),
-    transform: [{ translateY: overlap * progress() + (1 - fade.get()) * 8 }],
-  }));
+  const contentStyle = useAnimatedStyle(() => {
+    const p = Math.min(1, Math.max(0, y.get() / T));
+    return {
+      opacity: fade.get(),
+      transform: [{ translateY: overlap * p + (1 - fade.get()) * 8 }],
+    };
+  });
   const pinnedStyle = useAnimatedStyle(() => ({
     opacity: y.get() >= T - 0.5 ? 1 : 0,
   }));
@@ -143,10 +145,7 @@ export function CollapsingSkyScreen({
           </Animated.View>
           <TouchGate
             y={y}
-            active={(v) => {
-              "worklet";
-              return Math.min(1, Math.max(0, (v / T - 0.65) / 0.35)) > 0.5;
-            }}
+            from={T * 0.825}
             style={[styles.slim, slimStyle]}
           >
             {slim}
@@ -162,10 +161,7 @@ export function CollapsingSkyScreen({
       {/* Pinned strip: the bottom 108pt of the header, shown once stuck. */}
       <TouchGate
         y={y}
-        active={(v) => {
-          "worklet";
-          return v >= T - 0.5;
-        }}
+        from={T - 0.5}
         style={[styles.pinned, pinnedStyle]}
       >
         <View style={[styles.pinnedClip, fallback]}>
@@ -181,24 +177,25 @@ export function CollapsingSkyScreen({
 }
 
 /**
- * Animated.View that only takes touches while `active(y)` is true. It keeps
+ * Animated.View that only takes touches once `y` reaches `from` (a plain number: a worklet function passed in as a
+ * prop went stale after a re-render on Android, leaving touches on the wrong layer). It keeps
  * its own React state so the screen (and its scroll handler) never re-renders
  * while scrolling — re-rendering detached the handler on Android.
  */
 function TouchGate({
   y,
-  active,
+  from,
   style,
   children,
 }: {
   y: SharedValue<number>;
-  active: (y: number) => boolean;
+  from: number;
   style: ComponentProps<typeof Animated.View>["style"];
   children: ReactNode;
 }) {
   const [on, setOn] = useState(false);
   useAnimatedReaction(
-    () => active(y.get()),
+    () => y.get() >= from,
     (now, prev) => {
       if (now !== prev) scheduleOnRN(setOn, now);
     },
