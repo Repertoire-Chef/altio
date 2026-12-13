@@ -231,6 +231,8 @@ export const planPayments = pgTable(
       .references(() => plans.id),
     /** The payment day (a New York date). */
     dueOn: date('due_on', { mode: 'string' }).notNull(),
+    /** The plan's amount when this payment came due (USDC units), so changing the plan later doesn't rewrite it. */
+    amountUnits: bigint('amount_units', { mode: 'bigint' }),
     status: text('status', { enum: ['due', 'running', 'paid', 'missed'] }).notNull().default('due'),
     attempts: integer('attempts').notNull().default(0),
     nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),

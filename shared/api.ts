@@ -178,7 +178,15 @@ export type PlanResponse = {
   missedOn: string[];
   /** The day the plan was last paused (New York date), while it's paused. */
   pausedOn: string | null;
+  /**
+   * Payment days that have happened, oldest first (Manage's dots and recent activity): paid, missed with the reason,
+   * or skipped because the plan was paused. `amountUsd` is what was (or would have been) invested that day.
+   */
+  payments: { on: string; status: 'paid' | 'missed' | 'paused'; reason?: 'cash' | 'failed' | 'wallet' | 'offline'; amountUsd: string }[];
 };
+
+/** PATCH /plans/:id: Manage → Change. Applies from the next payment. */
+export type UpdatePlanRequest = { amount: string; schedule: PlanSchedule };
 
 /**
  * GET /holdings: one entry per fund the user holds, SIP payments and Invest once together. Only confirmed buys.

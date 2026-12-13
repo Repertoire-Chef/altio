@@ -9,6 +9,7 @@ import type { Holding } from '@/api/holdings';
 import { parseDay, planToday, type Sip } from '@/api/plans';
 import { Icon } from '@/components/icons/Icon';
 import { Tap } from '@/components/Tap';
+import { MISS_REASON } from '@/lib/sip';
 import { dayMonth, dayMonthShort, daysBetween, usd, usdShort } from '@/lib/format';
 import { colors, radii, sizes, type } from '@/theme';
 import { Segmented } from './parts';
@@ -29,8 +30,8 @@ function nextWords(next: Date, today: Date) {
 }
 
 /**
- * "YOUR INVESTMENT": current value, what was put in and the gain, then the plan row. The plan row's Manage screen
- * doesn't exist yet, so with a plan it only shows; without one it starts the SIP flow.
+ * "YOUR INVESTMENT": current value, what was put in and the gain, then the plan row: with a plan it opens Manage
+ * (DESIGN.md §6.9), without one it starts the SIP flow.
  */
 export function InvestmentCard({ sip, holding, onStartSip }: { sip?: Sip; holding?: Holding; onStartSip: () => void }) {
   const value = holding?.value ?? 0;
@@ -66,8 +67,7 @@ export function InvestmentCard({ sip, holding, onStartSip }: { sip?: Sip; holdin
         feedback="row"
         role="button"
         accessibilityLabel={title}
-        disabled={!!sip}
-        onPress={sip ? undefined : onStartSip}
+        onPress={sip ? () => router.push({ pathname: '/sip/manage', params: { fund: sip.fundId } }) : onStartSip}
         style={styles.plan}>
         <View style={styles.planIcon}>
           <Icon name={paused ? 'pause' : 'autoInvest'} size={20} strokeWidth={1.8} />
@@ -223,33 +223,27 @@ export function ValueChart({ series }: { series: FundHistoryResponse['series'] }
 
 // ---- Activity ----------------------------------------------------------------------
 
-const MISSED: Record<NonNullable<FundHistoryRow['reason']>, string> = {
-  cash: 'Missed · not enough cash',
-  failed: 'Missed · the buy didn’t go through',
-  wallet: 'Missed · your wallet wasn’t ready',
-  offline: 'Missed · our service was down',
-};
-
-type Row = { key: string; date: Date; sub: string; amount?: number; missed?: boolean };
+/** v1.6 "Activity rows (everywhere)": the title is what happened, the sub-line the date (and why, if missed). */
+type Row = { key: string; title: string; date: Date; reason?: string; amount?: number; missed?: boolean };
 
 function toRow(r: FundHistoryRow): Row {
   const date = parseDay(r.on);
   const amount = r.amountUsd != null ? Number(r.amountUsd) : undefined;
   switch (r.kind) {
     case 'plan':
-      return { key: r.id, date, sub: r.every === 'month' ? 'Monthly plan' : 'Weekly plan', amount };
+      return { key: r.id, title: r.every === 'month' ? 'Monthly plan' : 'Weekly plan', date, amount };
     case 'once':
-      return { key: r.id, date, sub: 'One-time', amount };
+      return { key: r.id, title: 'One-time', date, amount };
     case 'sold':
-      return { key: r.id, date, sub: 'Sold', amount };
+      return { key: r.id, title: 'Sold', date, amount };
     case 'missed':
-      return { key: r.id, date, sub: MISSED[r.reason ?? 'failed'], amount, missed: true };
+      return { key: r.id, title: 'Missed', date, reason: MISS_REASON[r.reason ?? 'failed'], amount, missed: true };
     case 'paused':
-      return { key: r.id, date, sub: 'Plan paused' };
+      return { key: r.id, title: 'Plan paused', date };
     case 'resumed':
-      return { key: r.id, date, sub: 'Plan resumed' };
+      return { key: r.id, title: 'Plan resumed', date };
     case 'stopped':
-      return { key: r.id, date, sub: 'Plan stopped' };
+      return { key: r.id, title: 'Plan stopped', date };
   }
 }
 
@@ -260,7 +254,7 @@ function toRow(r: FundHistoryRow): Row {
 export function HoldActivity({ rows, sip }: { rows: FundHistoryRow[]; sip?: Sip }) {
   const list = rows.map(toRow);
   const planPaid = rows.some((r) => r.kind === 'plan' || r.kind === 'missed');
-  if (sip?.status === 'active' && !planPaid) list.unshift({ key: 'coming-up', date: sip.next, sub: 'Coming up', amount: sip.amount });
+  if (sip?.status === 'active' && !planPaid) list.unshift({ key: 'coming-up', title: 'Coming up', date: sip.next, amount: sip.amount });
   if (!list.length) return null;
   const shown = list.slice(0, 4);
   return (
@@ -279,8 +273,11 @@ export function HoldActivity({ rows, sip }: { rows: FundHistoryRow[]; sip?: Sip 
         {shown.map((r, i) => (
           <View key={r.key} style={[styles.hrow, i < shown.length - 1 && styles.line]}>
             <View style={styles.flex2}>
-              <Text style={[type.rowTitle14, styles.ink]}>{dayMonth(r.date)}</Text>
-              <Text style={[type.sub, { color: r.missed ? colors.down : colors.ink3 }]}>{r.sub}</Text>
+              <Text style={[type.rowTitle14, styles.ink]}>{r.title}</Text>
+              <Text style={[type.sub, { color: r.missed ? colors.down : colors.ink3 }]}>
+                {dayMonth(r.date)}
+                {r.reason ? ` · ${r.reason}` : ''}
+              </Text>
             </View>
             {r.amount != null ? <Text style={[type.metric, r.missed ? styles.struck : styles.ink]}>{usd(r.amount)}</Text> : null}
           </View>

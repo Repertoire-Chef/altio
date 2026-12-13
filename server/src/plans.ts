@@ -147,7 +147,7 @@ export async function startPlan(input: {
       })
       .returning();
     await tx.insert(planEvents).values({ planId: created!.id, kind: 'started' });
-    if (first === today) await tx.insert(planPayments).values({ planId: created!.id, dueOn: today });
+    if (first === today) await tx.insert(planPayments).values({ planId: created!.id, dueOn: today, amountUnits });
     return created!;
   });
 
@@ -190,6 +190,26 @@ export async function stopPlan(userId: string, id: string) {
   await db.insert(planEvents).values({ planId: id, kind: 'stopped' });
 }
 
+/**
+ * Changes a plan's amount and/or schedule (Manage → Change). Applies from the next payment: one already due today
+ * keeps its amount. A new day moves the next payment to the first matching day from today on, unless today's
+ * payment time has passed or today already has a payment.
+ */
+export async function updatePlan(userId: string, id: string, input: { amount: string; schedule: unknown }) {
+  const plan = await ownPlan(userId, id);
+  const schedule = parseSchedule(input.schedule);
+  const amountUnits = parseAmount(input.amount);
+  const today = nyToday();
+  let next = dueOnOrAfter(schedule, today);
+  const done = await db.query.planPayments.findFirst({ where: and(eq(planPayments.planId, id), eq(planPayments.dueOn, today)) });
+  if (next === today && (done || nyParts(new Date()).minutes >= RUN_AT_MINUTES)) next = dueOnOrAfter(schedule, addDays(today, 1));
+  const sameDay = plan.every === schedule.every && plan.day === schedule.day;
+  await db
+    .update(plans)
+    .set({ amountUnits, every: schedule.every, day: schedule.day, ...(sameDay ? {} : { nextRunOn: next }), updatedAt: new Date() })
+    .where(eq(plans.id, id));
+}
+
 const scheduleOf = (p: Plan): PlanSchedule => ({ every: p.every, day: p.day });
 
 // ---- Reading plans -----------------------------------------------------------
@@ -211,6 +231,8 @@ export async function listPlans(userId: string): Promise<PlanResponse[]> {
       planId: planPayments.planId,
       dueOn: planPayments.dueOn,
       status: planPayments.status,
+      missReason: planPayments.missReason,
+      dueUnits: planPayments.amountUnits,
       amountUnits: investments.amountUnits,
       invStatus: investments.status,
       received: investments.receivedUnits,
@@ -252,6 +274,18 @@ export async function listPlans(userId: string): Promise<PlanResponse[]> {
       paidOn: paid.map((x) => x.dueOn),
       missedOn: mine.filter((x) => x.status === 'missed').map((x) => x.dueOn),
       pausedOn: p.status === 'paused' ? nyToday(pauses.find((e) => e.planId === p.id)?.at ?? p.updatedAt) : null,
+      // Payment days that have happened, oldest first: paid, missed (with why), or skipped while paused.
+      payments: mine
+        .filter((x) => x.status === 'paid' || x.status === 'missed')
+        .map((x) => {
+          const skipped = x.missReason === 'paused' || x.missReason === 'stopped';
+          return {
+            on: x.dueOn,
+            status: x.status === 'paid' ? ('paid' as const) : skipped ? ('paused' as const) : ('missed' as const),
+            reason: x.status === 'missed' && !skipped ? ((x.missReason ?? 'failed') as 'cash' | 'failed' | 'wallet' | 'offline') : undefined,
+            amountUsd: unitsToUsd(x.amountUnits ?? x.dueUnits ?? p.amountUnits, USDC_DECIMALS),
+          };
+        }),
     };
   });
 }
@@ -279,6 +313,7 @@ async function createDuePayments() {
           .values({
             planId: p.id,
             dueOn: next,
+            amountUnits: p.amountUnits,
             status: late ? 'missed' : 'due',
             missReason: late ? 'offline' : null,
             error: late ? 'Server was not running that day' : null,
@@ -352,7 +387,7 @@ async function attempt(paymentId: string) {
       walletId: user.walletId,
       walletAddress: user.walletAddress,
       strategyId: plan.strategyId,
-      amount: unitsToUsd(plan.amountUnits, USDC_DECIMALS),
+      amount: unitsToUsd(p.amountUnits ?? plan.amountUnits, USDC_DECIMALS),
       idempotencyKey: attemptKey(p.id, n),
       planPaymentId: p.id,
     });

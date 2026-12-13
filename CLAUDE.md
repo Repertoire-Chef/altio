@@ -76,7 +76,8 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.
 - SIPs are real plans on the server (`/plans`, `server/src/plans.ts`, app side `src/api/plans.ts`): payments run at
   10:00 New York time (weekends too), short cash retries every 2 hours until midnight New York then is missed, a plan
-  starting on its payment day pays at once; pause/resume/stop are API only. The scheduler runs inside `npm run dev`,
+  starting on its payment day pays at once. Manage (`src/app/sip/manage.tsx`) pauses, resumes, stops and changes a plan
+  (`PATCH /plans/:id`: from the next payment; each payment keeps the amount it came due with). The scheduler runs inside `npm run dev`,
   so payments only happen while the server runs. Tests: `scripts/test-plan-dates.ts`, `scripts/test-scheduler.ts`
   (no money), `scripts/plans-check.ts` (API, no money).
 - Invest once is real, **mainnet only** (`POST /investments`, `server/src/investments.ts`): swaps through Titan

@@ -7,7 +7,7 @@ import { eq, inArray } from 'drizzle-orm';
 
 import { db } from '../src/db';
 import { planPayments, plans, users } from '../src/db/schema';
-import { _internals, addDays, nyToday } from '../src/plans';
+import { _internals, addDays, dueOnOrAfter, listPlans, nyToday, updatePlan } from '../src/plans';
 
 const USER = 'did:test:scheduler';
 let failed = 0;
@@ -67,6 +67,24 @@ await db.update(planPayments).set({ status: 'due', nextAttemptAt: new Date(0) })
 await _internals.runDuePayments();
 const [pausedAfter] = await db.select().from(planPayments).where(eq(planPayments.id, pay!.id));
 t('paused plan → missed', [pausedAfter!.status, pausedAfter!.missReason], ['missed', 'paused']);
+
+// 5. Change (Manage): a new amount applies from the next payment; days already due keep theirs.
+await db.update(plans).set({ status: 'active' }).where(eq(plans.id, weekly!.id));
+await db.update(planPayments).set({ amountUnits: 10_000_000n }).where(eq(planPayments.id, pay!.id));
+const before = (await db.select().from(plans).where(eq(plans.id, weekly!.id)))[0]!;
+await updatePlan(USER, weekly!.id, { amount: '25', schedule: { every: 'week', day: before.day } });
+const [changed] = await db.select().from(plans).where(eq(plans.id, weekly!.id));
+t('new amount saved', String(changed!.amountUnits), '25000000');
+t('same day keeps the next payment', changed!.nextRunOn, before.nextRunOn);
+const mine = (await listPlans(USER)).find((p) => p.id === weekly!.id)!;
+t("a payment already due keeps its amount", mine.payments.find((x) => x.on === today)?.amountUsd, '10');
+t('paused-day payment shows as paused', mine.payments.find((x) => x.on === today)?.status, 'paused');
+
+// 6. Change the day: the next payment moves to the first new day after today (today's payment exists).
+const newDay = before.day === 3 ? 4 : 3;
+await updatePlan(USER, weekly!.id, { amount: '25', schedule: { every: 'week', day: newDay } });
+const [moved] = await db.select().from(plans).where(eq(plans.id, weekly!.id));
+t('next payment on the new day', moved!.nextRunOn, dueOnOrAfter({ every: 'week', day: newDay }, addDays(today, 1)));
 
 await cleanup();
 console.log(failed ? `${failed} failed` : 'all passed');

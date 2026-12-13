@@ -16,6 +16,8 @@ const ICONS = {
   chevronRight: ['M9 6l6 6-6 6'],
   autoInvest: ['M19 12a7 7 0 0 1-12 5', 'M5 12a7 7 0 0 1 12-5', 'M17 3v4h-4M7 21v-4h4'],
   pause: ['M9 6v12M15 6v12'],
+  play: ['M8 5l11 7-11 7z'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z'],
   chevronLeft: ['M15 6l-6 6 6 6'],
   trendUp: ['M4 17l5-5 4 3 7-8', 'M15 7h5v5'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],

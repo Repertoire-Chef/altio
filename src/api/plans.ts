@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type { CreatePlanRequest, PlanResponse } from '../../shared/api';
+import type { CreatePlanRequest, PlanResponse, UpdatePlanRequest } from '../../shared/api';
 import { ApiRequestError, useApi } from '@/api/client';
 
 /**
@@ -31,6 +31,15 @@ export type Sip = {
   next: Date;
   /** Loops only: room before auto-close, %. Loops aren't plans yet. */
   roomLeft?: number;
+  /** Payment days that have happened, oldest first: paid, missed (with why), or skipped while paused. */
+  payments: SipPayment[];
+};
+
+export type SipPayment = {
+  date: Date;
+  status: 'paid' | 'missed' | 'paused';
+  reason?: 'cash' | 'failed' | 'wallet' | 'offline';
+  amount: number;
 };
 
 /** "2026-12-14" → that calendar day at local midnight (the day is what matters, not the time zone). */
@@ -57,6 +66,7 @@ function toSip(p: PlanResponse): Sip {
     paid: p.paidOn.map(parseDay),
     skipped: p.missedOn.map(parseDay),
     next: p.nextPaymentOn ? parseDay(p.nextPaymentOn) : since,
+    payments: (p.payments ?? []).map((x) => ({ date: parseDay(x.on), status: x.status, reason: x.reason, amount: Number(x.amountUsd) })),
   };
 }
 
@@ -91,6 +101,16 @@ export async function startPlan(request: ReturnType<typeof useApi>, input: Creat
       await new Promise((r) => setTimeout(r, 1500));
     }
   }
+}
+
+/** Manage: pause, resume or stop a plan. */
+export function planAction(request: ReturnType<typeof useApi>, id: string, action: 'pause' | 'resume' | 'stop') {
+  return request<PlanResponse>(`/plans/${id}/${action}`, { method: 'POST' });
+}
+
+/** Manage → Change: a new amount and/or schedule, from the next payment. */
+export function updatePlan(request: ReturnType<typeof useApi>, id: string, input: UpdatePlanRequest) {
+  return request<PlanResponse>(`/plans/${id}`, { method: 'PATCH', body: JSON.stringify(input) });
 }
 
 /** Today in New York, where plan payments run, as a calendar day. */

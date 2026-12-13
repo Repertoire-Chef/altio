@@ -73,6 +73,7 @@ function RootNavigator() {
         <Stack.Screen name="fund/[id]" />
         <Stack.Screen name="sip/amount" />
         <Stack.Screen name="sip/review" />
+        <Stack.Screen name="sip/manage" />
         <Stack.Screen name="sip/result" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="withdraw/amount" />
         <Stack.Screen name="withdraw/review" />

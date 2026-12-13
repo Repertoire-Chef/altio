@@ -2,9 +2,9 @@ import type { Schedule } from '@/api/plans';
 
 /**
  * Route params shared by the amount, review and result screens. `once` = "1" for Invest once (no schedule);
- * `key` is the idempotency key made when the slide is confirmed.
+ * `edit` = a plan id for Manage → Change; `key` is the idempotency key made when the slide is confirmed.
  */
-export type SipParams = { fund: string; amount: string; every: string; day: string; once?: string; key?: string };
+export type SipParams = { fund: string; amount: string; every: string; day: string; once?: string; edit?: string; key?: string };
 
 export function scheduleFromParams(p: Partial<SipParams>): Schedule {
   const day = Number(p.day) || 1;

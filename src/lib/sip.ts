@@ -105,3 +105,11 @@ export function yearProjection(amount: number, s: Schedule, ratePct: number) {
 }
 
 export const MIN_SIP = 10;
+
+/** Why a payment was missed, for the user (the real reason, not just "not enough cash"). */
+export const MISS_REASON: Record<'cash' | 'failed' | 'wallet' | 'offline', string> = {
+  cash: 'Not enough cash',
+  failed: 'The buy didn’t go through',
+  wallet: 'Your wallet wasn’t ready',
+  offline: 'Our service was down',
+};

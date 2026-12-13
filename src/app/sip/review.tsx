@@ -24,6 +24,7 @@ export default function SipReview() {
   const amount = Number(params.amount) || 0;
   const schedule = scheduleFromParams(params);
   const once = params.once === '1';
+  const editing = !!params.edit;
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
 
   if (!fund) return <View style={styles.screen} />;
@@ -47,7 +48,8 @@ export default function SipReview() {
           {once ? null : (
             <>
               <Row k="Schedule" v={scheduleShort(schedule)} />
-              <Row k="First payment" v={firstPaymentText(schedule, planToday())} />
+              {/* A change applies from the next payment; the server works out which day that is. */}
+              {editing ? null : <Row k="First payment" v={firstPaymentText(schedule, planToday())} />}
             </>
           )}
           <Row k="Paid from" v="[Brand] balance" sub={`${usd(cash ?? 0)} available`} />
@@ -66,7 +68,8 @@ export default function SipReview() {
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom }]}>
         <SlideToConfirm
-          label={once ? `Slide to invest ${usd(amount)}` : 'Slide to start SIP'}
+          // "Slide to update" is placeholder copy: the design has no review for a change (DESIGN.md §6.9).
+          label={once ? `Slide to invest ${usd(amount)}` : editing ? 'Slide to update' : 'Slide to start SIP'}
           // A new key per confirmed slide, so a retried request never buys twice.
           onConfirm={() => router.push({ pathname: '/sip/result', params: { ...params, key: newIdempotencyKey() } })}
         />

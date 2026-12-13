@@ -6,16 +6,21 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { colors, durations, easings, radii, spacing } from '@/theme';
 
-/** Sheet that slides up over a dark scrim (DESIGN.md §7.4). Tap the scrim to close. */
+/**
+ * Sheet that slides up over a dark scrim (DESIGN.md §7.4). Tap the scrim to close. `confirm`: the paper-coloured
+ * ask-once sheet with a grab handle (Pause / Stop Auto invest, §6.9).
+ */
 export function BottomSheet({
   open,
   onClose,
   label,
+  variant = 'default',
   children,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
+  variant?: 'default' | 'confirm';
   children: ReactNode;
 }) {
   const [mounted, setMounted] = useState(open);
@@ -58,8 +63,11 @@ export function BottomSheet({
         role="dialog"
         aria-label={label}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
-        style={[styles.sheet, sheet]}>
-        <View style={{ paddingBottom }}>{children}</View>
+        style={[styles.sheet, variant === 'confirm' && styles.confirm, sheet]}>
+        <View style={[{ paddingBottom }, variant === 'confirm' && styles.confirmBody]}>
+          {variant === 'confirm' ? <View style={styles.grab} /> : null}
+          {children}
+        </View>
       </Animated.View>
     </Modal>
   );
@@ -78,4 +86,7 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingHorizontal: spacing.screenX,
   },
+  confirm: { backgroundColor: colors.paper, paddingTop: 12 },
+  confirmBody: { gap: 18 },
+  grab: { width: 40, height: 5, borderRadius: radii.pill, backgroundColor: colors.outline, alignSelf: 'center' },
 });

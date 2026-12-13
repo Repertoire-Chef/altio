@@ -74,7 +74,7 @@ export async function fundHistory(userId: string, strategyId: string): Promise<F
       .orderBy(asc(investments.createdAt)),
     planIds.length
       ? db
-          .select({ id: planPayments.id, dueOn: planPayments.dueOn, reason: planPayments.missReason, amountUnits: plans.amountUnits })
+          .select({ id: planPayments.id, dueOn: planPayments.dueOn, reason: planPayments.missReason, dueUnits: planPayments.amountUnits, amountUnits: plans.amountUnits })
           .from(planPayments)
           .innerJoin(plans, eq(plans.id, planPayments.planId))
           .where(and(inArray(planPayments.planId, planIds), eq(planPayments.status, 'missed')))
@@ -107,7 +107,7 @@ export async function fundHistory(userId: string, strategyId: string): Promise<F
         id: m.id,
         kind: 'missed' as const,
         on: m.dueOn,
-        amountUsd: usd(m.amountUnits),
+        amountUsd: usd(m.dueUnits ?? m.amountUnits),
         reason: (m.reason ?? 'failed') as FundHistoryRow['reason'],
         sort: `${m.dueOn}T23:59:59`,
       })),

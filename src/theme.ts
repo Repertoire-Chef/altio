@@ -79,6 +79,12 @@ export const colors = {
   spinnerTrackLight: 'rgba(255,255,255,0.3)',
   spinnerTrackDark: 'rgba(11,11,12,0.15)',
   scrimSheet: 'rgba(11,11,12,0.35)',
+  // Manage Auto invest (DESIGN.md §6.9)
+  manageSkyTop: '#D6E6F5',
+  manageSkyMid: '#EEF3F7',
+  /** "Last payment missed" / "Low cash for Monday". */
+  alertSoft: '#FBEDE5',
+  stopBorder: '#E8C9B8',
 } as const;
 
 /** Font family names as registered by @expo-google-fonts in app/_layout. */
@@ -164,6 +170,11 @@ export const type = {
   amount: { fontFamily: fonts.tight500, fontSize: 64, lineHeight: 67, letterSpacing: em(-0.04, 64) },
   key: { fontFamily: fonts.tight500, fontSize: 26 },
   sheetTitle: { fontFamily: fonts.tight500, fontSize: 24, letterSpacing: em(-0.02, 24) },
+  /** "Pause Auto invest?", "Stop Auto invest?" */
+  confirmTitle: { fontFamily: fonts.tight500, fontSize: 26, letterSpacing: em(-0.03, 26) },
+  /** Manage: "$10" and " / week". */
+  manageAmount: { fontFamily: fonts.tight500, fontSize: 48, lineHeight: 48, letterSpacing: em(-0.04, 48) },
+  manageUnit: { fontFamily: fonts.tight500, fontSize: 22, letterSpacing: em(-0.02, 22) },
   option: { fontFamily: fonts.inter500, fontSize: 16 },
   reviewTitle: { fontFamily: fonts.tight500, fontSize: 30, letterSpacing: em(-0.03, 30) },
   resultTitle: { fontFamily: fonts.tight500, fontSize: 40, lineHeight: 40, letterSpacing: em(-0.035, 40) },

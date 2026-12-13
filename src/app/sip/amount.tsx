@@ -8,7 +8,7 @@ import { Icon } from '@/components/icons/Icon';
 import { Keypad, useAmountInput } from '@/components/Keypad';
 import { FlowHeader } from '@/components/FlowHeader';
 import { ScheduleSheet } from '@/features/sip/ScheduleSheet';
-import { MAX_ONCE, onceProjection } from '@/features/sip/params';
+import { MAX_ONCE, onceProjection, scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
@@ -24,11 +24,13 @@ import { Tap } from '@/components/Tap';
  */
 export default function SipAmount() {
   const cash = useCash();
-  const { fund: fundId, once: onceParam } = useLocalSearchParams<{ fund: string; once?: string }>();
+  const params = useLocalSearchParams<Partial<SipParams>>();
+  const { fund: fundId = '', once: onceParam, edit } = params;
   const once = onceParam === '1';
   const fund = useStrategy(fundId);
-  const amount = useAmountInput();
-  const [schedule, setSchedule] = useState<Schedule>({ every: 'week', weekday: 1 });
+  // Manage → Change: start from the plan as it is.
+  const amount = useAmountInput(edit && params.amount ? String(Number(params.amount)) : '0');
+  const [schedule, setSchedule] = useState<Schedule>(edit ? scheduleFromParams(params) : { every: 'week', weekday: 1 });
   const [sheet, setSheet] = useState(false);
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
@@ -56,6 +58,7 @@ export default function SipAmount() {
         fund: fund.id,
         amount: String(amount.value),
         ...(once ? { once: '1' } : {}),
+        ...(edit ? { edit } : {}),
         every: schedule.every,
         day: String(schedule.every === 'week' ? schedule.weekday : schedule.day),
       },

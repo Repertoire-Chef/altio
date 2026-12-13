@@ -10,17 +10,114 @@ import { scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { firstPaymentText, scheduleSentence } from '@/lib/sip';
 import { useStrategy } from '@/features/funds/strategies';
-import { parseDay, startPlan, toPlanSchedule } from '@/api/plans';
+import { parseDay, startPlan, toPlanSchedule, updatePlan } from '@/api/plans';
 import { ApiRequestError, useApi } from '@/api/client';
 import { sendInvestment } from '@/api/investments';
-import { usd } from '@/lib/format';
+import { dayMonth, usd } from '@/lib/format';
 import type { InvestmentResponse } from '../../../shared/api';
 import { colors, spacing, type } from '@/theme';
 
 /** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). With `once=1`, Invest once. */
 export default function SipResultScreen() {
-  const { once } = useLocalSearchParams<SipParams>();
-  return once === '1' ? <OnceResult /> : <SipResult />;
+  const { once, edit } = useLocalSearchParams<SipParams>();
+  return once === '1' ? <OnceResult /> : edit ? <EditResult /> : <SipResult />;
+}
+
+/**
+ * Manage → Change: saves the new amount / schedule (from the next payment). The design has no result for a change,
+ * so the copy here is placeholder (flagged for the designer); it reuses the SIP result moments.
+ */
+function EditResult() {
+  const params = useLocalSearchParams<SipParams>();
+  const request = useApi();
+  const queryClient = useQueryClient();
+  const [next, setNext] = useState<Date | null>(null);
+  const fund = useStrategy(params.fund);
+  const amount = Number(params.amount) || 0;
+  const schedule = scheduleFromParams(params);
+  const { paddingBottom } = useEdgePadding(0, spacing.bottom);
+  useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
+
+  const backToManage = useCallback(() => {
+    router.dismissTo({ pathname: '/sip/manage', params: { fund: params.fund } });
+  }, [params.fund]);
+  const { phase, elapsed } = useResultRun(async () => {
+    try {
+      const plan = await updatePlan(request, params.edit ?? '', { amount: String(amount), schedule: toPlanSchedule(schedule) });
+      if (plan.nextPaymentOn) setNext(parseDay(plan.nextPaymentOn));
+      return 'ok';
+    } catch (e) {
+      if (__DEV__) console.warn('[api] changing the SIP failed', e instanceof Error ? e.message : e);
+      return 'fail';
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+    }
+  }, backToManage);
+
+  const sentence = `${scheduleSentence(amount, schedule)} into ${fund?.name ?? 'your plan'}.`;
+  const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
+
+  return (
+    <View style={styles.screen}>
+      <ResultSky phase={phase} />
+      <View style={[styles.body, { paddingBottom }]}>
+        <View key={phase} style={styles.copy}>
+          {phase === 'wait' ? (
+            <>
+              <View style={styles.heading}>
+                <Rise delay={t[0]}>
+                  <Text role="heading" style={[type.waitTitle, styles.ink]}>
+                    Updating your SIP…
+                  </Text>
+                </Rise>
+                <Rise delay={t[1]}>
+                  <Text style={[type.resultBody, styles.muted]}>{sentence}</Text>
+                </Rise>
+              </View>
+              <Rise delay={t[2]}>
+                <WaitSteps elapsed={elapsed} first="Checking your plan" second="Saving your changes" />
+              </Rise>
+            </>
+          ) : phase === 'ok' ? (
+            <View style={styles.heading}>
+              <Rise delay={t[0]}>
+                <Text role="heading" style={[type.resultTitle, styles.ink]}>
+                  Your SIP is updated.
+                </Text>
+              </Rise>
+              <Rise delay={t[1]}>
+                <Text style={[type.resultBody, styles.muted]}>
+                  {sentence}
+                  {next ? ` Next payment ${dayMonth(next)}.` : ''}
+                </Text>
+              </Rise>
+            </View>
+          ) : (
+            <View style={styles.heading}>
+              <Rise delay={t[0]}>
+                <Text role="heading" style={[type.waitTitle, styles.ink]}>
+                  We couldn’t update{'\n'}your SIP.
+                </Text>
+              </Rise>
+              <Rise delay={t[1]}>
+                <Text style={[type.resultBody, styles.muted]}>Your plan hasn’t changed. Please try again.</Text>
+              </Rise>
+            </View>
+          )}
+        </View>
+
+        <View>
+          {phase === 'fail' ? (
+            <SlideIn key="fail">
+              <Button label="Try again" onPress={() => router.back()} />
+            </SlideIn>
+          ) : null}
+          <Button label="Back to Auto invest" variant={phase === 'ok' ? 'primary' : 'outline'} onPress={backToManage} />
+        </View>
+      </View>
+    </View>
+  );
 }
 
 function SipResult() {
