@@ -233,3 +233,33 @@ export const planPayments = pgTable(
   },
   (t) => [uniqueIndex('plan_payments_day').on(t.planId, t.dueOn), index('plan_payments_next').on(t.status, t.nextAttemptAt)],
 );
+
+/**
+ * USDC that arrived in a user's wallet ("Money added" in Activity), found on the chain by syncDeposits. Any
+ * transaction that raised the wallet's USDC counts, whoever sent it.
+ */
+export const deposits = pgTable(
+  'deposits',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    signature: text('signature').notNull(),
+    amountUnits: bigint('amount_units', { mode: 'bigint' }).notNull(),
+    /** When it landed (the block time). */
+    at: timestamp('at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('deposits_signature').on(t.signature), index('deposits_user_at').on(t.userId, t.at)],
+);
+
+/** How far syncDeposits has read each user's USDC account: the newest signature already looked at. */
+export const depositSync = pgTable('deposit_sync', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id),
+  walletAddress: text('wallet_address').notNull(),
+  lastSignature: text('last_signature'),
+  syncedAt: timestamp('synced_at', { withTimezone: true }).notNull().defaultNow(),
+});

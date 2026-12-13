@@ -52,6 +52,7 @@ export default function WithdrawResult() {
       return 'fail';
     } finally {
       queryClient.invalidateQueries({ queryKey: ['balance'] });
+      queryClient.invalidateQueries({ queryKey: ['activity'] });
     }
   }, backToHome);
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];

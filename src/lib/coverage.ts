@@ -1,4 +1,4 @@
-import type { UpcomingPayment } from '@/mock/account';
+import type { UpcomingPayment } from '@/api/activity';
 
 import { daysBetween, dayMonth, dow, usdShort } from './format';
 
@@ -19,9 +19,12 @@ export function coverPayments(cash: number, payments: UpcomingPayment[]): Covere
 export function coverageNote(rows: CoveredPayment[]) {
   const firstShort = rows.find((r) => !r.covered);
   if (!firstShort) return 'Covers the next 2 weeks';
-  const covered = rows.filter((r) => r.covered).map((r) => dow(r.date));
-  const short = `short ${usdShort(firstShort.shortBy)} for ${dow(firstShort.date)}`;
-  return covered.length ? `Covers ${covered.join(', ')} · ${short}` : `Short ${usdShort(firstShort.shortBy)} for ${dow(firstShort.date)}`;
+  // Weekdays alone ("Covers Mon · short $5 for Mon") are ambiguous when two payments share one: add the date.
+  const days = rows.map((r) => dow(r.date));
+  const label = new Set(days).size < days.length ? (d: Date) => `${dow(d)} ${d.getDate()}` : dow;
+  const covered = rows.filter((r) => r.covered).map((r) => label(r.date));
+  const short = `short ${usdShort(firstShort.shortBy)} for ${label(firstShort.date)}`;
+  return covered.length ? `Covers ${covered.join(', ')} · ${short}` : `Short ${usdShort(firstShort.shortBy)} for ${label(firstShort.date)}`;
 }
 
 /** Copy for the black low-cash warning, or null when cash covers everything. */

@@ -188,4 +188,21 @@ export type HoldingResponse = {
   buys: { id: string; on: string; amountUsd: string; kind: 'sip' | 'once' }[];
 };
 
+/**
+ * GET /activity: one entry per thing that happened, newest first (at most 100). `at` is an ISO time.
+ * - added: USDC arrived in the wallet (read from the chain). withdrawn: sent out (`toAddress`).
+ * - sip-paid / invested: a buy (SIP payment / Invest once) into `strategyId`.
+ * - sip-started: a SIP was started (`schedule`, `amountUsd` per payment).
+ * Amounts are positive; the app shows money out with a minus.
+ */
+export type ActivityEntry = {
+  id: string;
+  kind: 'added' | 'withdrawn' | 'sip-paid' | 'invested' | 'sip-started';
+  at: string;
+  amountUsd: string;
+  strategyId?: string;
+  schedule?: PlanSchedule;
+  toAddress?: string;
+};
+
 export type ApiError = { error: string };

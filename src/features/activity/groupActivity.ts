@@ -1,5 +1,5 @@
 import { monthLong, sameDay, startOfWeek, time, dayMonth } from '@/lib/format';
-import type { ActivityItem, ActivityKind } from '@/mock/account';
+import type { ActivityItem, ActivityKind } from '@/api/activity';
 
 export type Filter = 'all' | 'sip' | 'added' | 'withdrawn';
 
@@ -13,6 +13,7 @@ export const FILTERS: { key: Filter; label: string }[] = [
 const MATCH: Record<Filter, (k: ActivityKind) => boolean> = {
   all: () => true,
   sip: (k) => k === 'sip-paid',
+  // Invest once shows under All only (the design's filters predate it).
   added: (k) => k === 'added',
   withdrawn: (k) => k === 'withdrawn',
 };

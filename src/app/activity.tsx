@@ -8,13 +8,15 @@ import { Icon, type IconName } from '@/components/icons/Icon';
 import { activitySub, FILTERS, groupActivity, type Filter } from '@/features/activity/groupActivity';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usdSigned } from '@/lib/format';
-import { activity, MOCK_TODAY, type ActivityKind } from '@/mock/account';
+import { useActivity, type ActivityKind } from '@/api/activity';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 import { colors, radii, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 const ICON: Record<ActivityKind, { name: IconName; strokeWidth?: number }> = {
   'sip-paid': { name: 'repeat' },
   'sip-started': { name: 'trendUp' },
+  invested: { name: 'plus', strokeWidth: 2 },
   added: { name: 'arrowDown' },
   withdrawn: { name: 'arrowUp', strokeWidth: 2 },
 };
@@ -23,7 +25,10 @@ const ICON: Record<ActivityKind, { name: IconName; strokeWidth?: number }> = {
 export default function ActivityScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const { paddingTop } = useEdgePadding(56, 0);
-  const groups = groupActivity(activity, filter, MOCK_TODAY);
+  const { items, refetch } = useActivity();
+  useRefreshOnFocus(refetch);
+  const today = new Date();
+  const groups = groupActivity(items ?? [], filter, today);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
 
   return (
@@ -67,7 +72,7 @@ export default function ActivityScreen() {
                   </View>
                   <View style={styles.rowText}>
                     <Text style={[type.rowTitle14, styles.ink]}>{item.title}</Text>
-                    <Text style={[type.sub, styles.ink3]}>{activitySub(item, MOCK_TODAY)}</Text>
+                    <Text style={[type.sub, styles.ink3]}>{activitySub(item, today)}</Text>
                   </View>
                   {item.amount !== undefined ? (
                     <Text style={[type.metric, { color: item.amount > 0 ? colors.up : colors.ink }]}>

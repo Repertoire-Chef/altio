@@ -8,11 +8,14 @@ import { RiskTag } from '@/components/RiskTag';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { coverageNote, coverPayments, inDays, lowCashWarning } from '@/lib/coverage';
-import { FEATURED, groups, useStrategy } from '@/features/funds/strategies';
+import { FEATURED, groups, useStrategies, useStrategy } from '@/features/funds/strategies';
 import { dowUpper, greeting, pct, usd, usdShort } from '@/lib/format';
 import { MIN_SIP } from '@/lib/sip';
 import type { BalanceResponse } from '../../../shared/api';
-import { account, MOCK_TODAY, type UpcomingPayment } from '@/mock/account';
+import type { UpcomingPayment } from '@/api/activity';
+import { useHoldings } from '@/api/holdings';
+import { planToday, useSips, type Sip } from '@/api/plans';
+import { account } from '@/mock/account';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -20,9 +23,14 @@ import { Tap } from '@/components/Tap';
 export function HomeActive({ balance }: { balance: BalanceResponse }) {
   const total = usd(Number(balance.totalUsd));
   const cash = Number(balance.cash.usd);
-  // SIP parts (coming up, coverage, earned, loop alert, SIP count) stay hidden until SIPs are real.
-  const upcoming: UpcomingPayment[] = [];
-  const hasSips = upcoming.length > 0;
+  const sips = useSips();
+  const { data: holdings } = useHoldings();
+  const { data: strategies } = useStrategies();
+  const today = planToday();
+  const upcoming = comingUp(sips, today, (id) => strategies?.find((s) => s.id === id)?.name ?? '');
+  const hasSips = sips.length > 0;
+  const putIn = holdings?.reduce((a, h) => a + h.putIn, 0) ?? 0;
+  const earned = (holdings?.reduce((a, h) => a + h.value, 0) ?? 0) - putIn;
   const rows = coverPayments(cash, upcoming);
   const warning = lowCashWarning(rows);
   const goAddMoney = () => router.push('/add-money');
@@ -51,9 +59,12 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
           <View style={styles.totalBlock}>
             <Text style={[type.smallStrong, styles.ink]}>Total value</Text>
             <Text style={[type.total, styles.ink]}>{total}</Text>
-            {hasSips ? (
+            {putIn > 0 ? (
               <Text style={[type.body, styles.ink]}>
-                You put in {usdShort(account.putIn)} · <Text style={styles.strong}>+{usd(account.earned)} earned</Text>
+                You put in {usdShort(putIn)} ·{' '}
+                <Text style={styles.strong}>
+                  {earned < 0 ? `−${usd(-earned)}` : `+${usd(earned)}`} earned
+                </Text>
               </Text>
             ) : null}
           </View>
@@ -84,7 +95,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
           <View role="navigation" aria-label="Quick actions" style={styles.actions}>
             <QuickAction icon="plus" label="Add money" dark onPress={goAddMoney} />
             <QuickAction icon="arrowUp" label="Withdraw" onPress={() => router.push('/withdraw/amount')} />
-            <QuickAction icon="repeat" label="Your SIPs" badge={hasSips ? account.sipCount : undefined} onPress={() => router.navigate('/funds?tab=sips')} />
+            <QuickAction icon="repeat" label="Your SIPs" badge={hasSips ? sips.length : undefined} onPress={() => router.navigate('/funds?tab=sips')} />
             <QuickAction icon="list" label="Activity" onPress={() => router.push('/activity')} />
           </View>
         </View>
@@ -104,7 +115,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
           </View>
         ) : null}
 
-        {hasSips ? (
+        {upcoming.length ? (
         <View style={[styles.card, styles.upcoming]}>
           <Text style={[type.label, styles.ink2]}>COMING UP</Text>
           {rows.map((r) => (
@@ -118,7 +129,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
                   {usdShort(r.amount)} into {r.fund}
                 </Text>
                 <Text style={[type.sub, styles.ink3]}>
-                  {inDays(MOCK_TODAY, r.date)} ·{' '}
+                  {inDays(today, r.date)} ·{' '}
                   <Text style={{ color: r.covered ? colors.up : colors.alert }}>
                     {r.covered ? 'Covered' : `Short ${usdShort(r.shortBy)}`}
                   </Text>
@@ -129,23 +140,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
         </View>
         ) : null}
 
-        {hasSips && account.loopAlert ? (
-          <Tap feedback="row"
-            role="link"
-            onPress={() => router.push(`/fund/${account.loopAlert?.fundId}`)}
-            style={[styles.notice]} pressedStyle={styles.noticePressed}>
-            <View style={styles.noticeIcon}>
-              <Icon name="gauge" color={colors.alert} />
-            </View>
-            <View style={styles.flexText3}>
-              <Text style={[type.noticeTitle, styles.ink]}>{account.loopAlert.fund} has less room</Text>
-              <Text style={[type.sub, styles.ink3, styles.lh]}>
-                Room before auto-close is down to {account.loopAlert.roomLeft}%. Tap to see your position.
-              </Text>
-            </View>
-            <Icon name="chevronRight" size={16} strokeWidth={2} color={colors.ink4} />
-          </Tap>
-        ) : null}
+        {/* The loop room alert (Home.dc.html) returns with loops; no loop can be held yet. */}
 
         {featured ? (
           <View style={styles.section}>
@@ -175,6 +170,21 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
       </View>
     </CollapsingSkyScreen>
   );
+}
+
+/** Payments in the next 14 days (as many as fit), soonest first: what "Coming up" and the cash note cover. */
+function comingUp(sips: Sip[], today: Date, fundName: (id: string) => string): UpcomingPayment[] {
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
+  const out: UpcomingPayment[] = [];
+  for (const s of sips) {
+    if (s.status !== 'active') continue;
+    for (let d = new Date(s.next); d < end; ) {
+      out.push({ date: new Date(d), amount: s.amount, fund: fundName(s.fundId) });
+      if (s.schedule.every === 'week') d.setDate(d.getDate() + 7);
+      else d.setMonth(d.getMonth() + 1);
+    }
+  }
+  return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 3);
 }
 
 function QuickAction({

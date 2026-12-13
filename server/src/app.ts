@@ -3,6 +3,7 @@ import { logger } from 'hono/logger';
 
 import { balance } from './routes/balance';
 import { investmentsRoute } from './routes/investments';
+import { activityRoute } from './routes/activity';
 import { holdingsRoute } from './routes/holdings';
 import { plansRoute } from './routes/plans';
 import { me } from './routes/me';
@@ -19,6 +20,7 @@ export const app = new Hono()
   .route('/investments', investmentsRoute)
   .route('/plans', plansRoute)
   .route('/holdings', holdingsRoute)
+  .route('/activity', activityRoute)
   .onError((err, c) => {
     console.error(err);
     return c.json({ error: 'Something went wrong' }, 500);

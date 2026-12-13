@@ -65,8 +65,10 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   `server/.env` as `PRIVY_SIGNER_POLICY_ID`.
 - After changing the DB schema: `npm run db:generate` then `npm run db:migrate` (in `server/`).
 - Cash is real: `GET /balance` (server reads the chain on devnet, CoinGecko wallet balances on mainnet). Home-New
-  shows while the balance is $0; fund devnet USDC at faucet.circle.com to see Home. SIPs, payments and activity are
-  still sample data in `src/mock/account.ts` (dates assume today is Mon 7 Dec 2026).
+  shows while there is no money, holding or SIP; fund devnet USDC at faucet.circle.com to see Home. Total value adds
+  fund holdings (`GET /holdings`: confirmed buys × price, one total per fund). Activity is real (`GET /activity`;
+  deposits are read from the chain into the `deposits` table). Only the greeting name is still sample data
+  (`src/mock/account.ts`): sign-in gives no name.
 - Strategies are real: `GET /strategies`. The catalogue (names, risk, CoinGecko ids, Kamino addresses) is in
   `server/src/strategies/catalog.ts` and is synced into the DB on server start; live figures (mainnet, CoinGecko +
   Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.
@@ -74,7 +76,7 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   10:00 New York time (weekends too), short cash retries every 2 hours until midnight New York then is missed, a plan
   starting on its payment day pays at once; pause/resume/stop are API only. The scheduler runs inside `npm run dev`,
   so payments only happen while the server runs. Tests: `scripts/test-plan-dates.ts`, `scripts/test-scheduler.ts`
-  (no money), `scripts/plans-check.ts` (API, no money). Home and Activity still show sample data (step 4).
+  (no money), `scripts/plans-check.ts` (API, no money).
 - Invest once is real, **mainnet only** (`POST /investments`, `server/src/investments.ts`): swaps through Titan
   (`TITAN_API_KEY`); the user's wallet signs via our signer, our fee-payer wallet (`FEE_PAYER_SECRET`, made by
   `npm run feepayer:create`, needs a little SOL) co-signs and pays fees and rent. Stocks, ETFs and Gold buy the best of

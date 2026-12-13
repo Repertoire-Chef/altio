@@ -1,46 +1,7 @@
 /**
- * Sample data (DESIGN.md §8) for what isn't real yet. Cash and the Home / Home-New switch come from
- * the server (GET /balance); SIPs, payments and activity are still samples until the SIP slice.
+ * Sample data (DESIGN.md §8) for what isn't real yet. Everything else on Home and Activity comes from the server.
+ * There is no name to greet the user by yet (sign-in only gives an email), so Home keeps the design's sample name.
  */
-
-/** The screens' sample dates are written for Monday 7 Dec 2026. */
-export const MOCK_TODAY = new Date(2026, 11, 7, 9, 30);
-
-export type UpcomingPayment = { date: Date; amount: number; fund: string };
-
-export type ActivityKind = 'sip-paid' | 'sip-started' | 'added' | 'withdrawn';
-export type ActivityItem = {
-  id: string;
-  kind: ActivityKind;
-  title: string;
-  date: Date;
-  /** Shown after the date, e.g. "USDC on Solana". */
-  detail?: string;
-  /** Signed: money in is positive. Omitted for events without money. */
-  amount?: number;
-};
-
 export const account = {
   firstName: 'Arjun',
-  putIn: 2350,
-  earned: 86.4,
-  sipCount: 3,
-  loopAlert: { fund: 'PRIME loop', fundId: 'prime-loop', roomLeft: 12 } as { fund: string; fundId: string; roomLeft: number } | null,
 };
-
-export const upcoming: UpcomingPayment[] = [
-  { date: new Date(2026, 11, 11), amount: 25, fund: 'ONyc Loop' },
-  { date: new Date(2026, 11, 14), amount: 50, fund: 'RWA Vault' },
-];
-
-
-export const activity: ActivityItem[] = [
-  { id: 'a1', kind: 'sip-paid', title: 'SIP paid · RWA Vault', date: new Date(2026, 11, 7, 9, 0), amount: -50 },
-  { id: 'a2', kind: 'sip-paid', title: 'SIP paid · ONyc Loop', date: new Date(2026, 11, 4), amount: -25 },
-  { id: 'a3', kind: 'added', title: 'Money added', date: new Date(2026, 11, 3), detail: 'USDC on Solana', amount: 100 },
-  { id: 'a4', kind: 'sip-paid', title: 'SIP paid · RWA Vault', date: new Date(2026, 10, 30), amount: -50 },
-  { id: 'a5', kind: 'sip-started', title: 'SIP started · ONyc Loop', date: new Date(2026, 10, 27), detail: '$25 every Friday' },
-  { id: 'a6', kind: 'withdrawn', title: 'Withdrawn', date: new Date(2026, 10, 25), detail: 'to 7Hc9…k2Qp', amount: -40 },
-  { id: 'a7', kind: 'sip-paid', title: 'SIP paid · S&P 500 ETF', date: new Date(2026, 10, 20), amount: -200 },
-  { id: 'a8', kind: 'added', title: 'Money added', date: new Date(2026, 10, 19), detail: 'USDC on Solana', amount: 500 },
-];

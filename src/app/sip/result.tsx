@@ -56,6 +56,7 @@ function SipResult() {
     } finally {
       queryClient.invalidateQueries({ queryKey: ['plans'] });
       queryClient.invalidateQueries({ queryKey: ['balance'] });
+      queryClient.invalidateQueries({ queryKey: ['activity'] });
       queryClient.invalidateQueries({ queryKey: ['holdings'] });
     }
   }, backToFunds);
@@ -179,6 +180,7 @@ function OnceResult() {
       return 'fail';
     } finally {
       queryClient.invalidateQueries({ queryKey: ['balance'] });
+      queryClient.invalidateQueries({ queryKey: ['activity'] });
       queryClient.invalidateQueries({ queryKey: ['holdings'] });
     }
   }, backToFunds);
