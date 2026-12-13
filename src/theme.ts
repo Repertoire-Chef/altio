@@ -59,6 +59,8 @@ export const colors = {
   /** A loss in "You put in $X · −$Y"; and "Missed · …" in the fund page's activity. */
   down: '#B5532A',
   chartLine: '#3F86C8',
+  /** Unread dot on Alerts rows and the Home bell (§6.11). */
+  unread: '#3F86C8',
   chartFill: '#7FB2E0',
   chartHalo: 'rgba(63,134,200,0.18)',
   /** A range in the chart's tray that the history is too short for. */
@@ -173,6 +175,8 @@ export const type = {
   key: { fontFamily: fonts.tight500, fontSize: 26 },
   sheetTitle: { fontFamily: fonts.tight500, fontSize: 24, letterSpacing: em(-0.02, 24) },
   /** "Pause Auto invest?", "Stop Auto invest?" */
+  /** Permission sheet "Get payment alerts?" (§6.11). */
+  permissionTitle: { fontFamily: fonts.tight500, fontSize: 28, letterSpacing: em(-0.03, 28) },
   confirmTitle: { fontFamily: fonts.tight500, fontSize: 26, letterSpacing: em(-0.03, 26) },
   /** Manage: "$10" and " / week". */
   manageAmount: { fontFamily: fonts.tight500, fontSize: 48, lineHeight: 48, letterSpacing: em(-0.04, 48) },
@@ -187,6 +191,9 @@ export const type = {
 } as const;
 
 export const radii = {
+  /** Grain tile behind an alert's icon (48px row tile; 72px empty-state tile). */
+  alertTile: 16,
+  alertTileLg: 22,
   card: 22,
   skyCard: 26,
   skyHeader: 32,
@@ -222,6 +229,15 @@ export const spacing = {
 } as const;
 
 export const sizes = {
+  alertTile: 48,
+  alertTileLg: 72,
+  permissionTile: 56,
+  /** Empty-state Turn on button (Alerts-Off). */
+  buttonCompact: 48,
+  switchW: 52,
+  switchH: 32,
+  switchKnob: 26,
+  unreadDot: 8,
   button: 56,
   iconButton: 44,
   field: 56,

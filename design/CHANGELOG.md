@@ -6,6 +6,23 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.8 — 2026-12-13
+Notifications, Alerts and Profile.
+
+### Added
+- screens/Notif-Permission.dc.html — our sheet before Android's permission prompt
+- screens/Alerts.dc.html, Alerts-Empty.dc.html, Alerts-Off.dc.html — in-app alert list and its empty states
+- screens/Profile.dc.html — notification switches, copy wallet address, Sign out
+- images/tile-paid.jpg, tile-money.jpg, tile-low.jpg, tile-missed.jpg — grain tiles for alert icons
+
+### Changed
+- screens/Home-Invest.dc.html — bell opens Alerts (blue unread dot), Profile button opens Profile
+
+### Spec
+- DESIGN.md §6.11 Notifications: push copy table, defaults, timing, tap targets, permission rules, screens
+
+---
+
 ## v1.7 — 2026-12-13
 Show every position, and keep plans in their own tab.
 

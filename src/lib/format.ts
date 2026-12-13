@@ -34,6 +34,9 @@ export const dowUpper = (d: Date) => DOW[d.getDay()].toUpperCase();
 export const dow = (d: Date) => DOW[d.getDay()];
 /** "9:00" */
 export const time = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+/** "9:02 AM" (Alerts) */
+export const time12 = (d: Date) =>
+  `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
 export const monthLong = (d: Date) => MONTHS_LONG[d.getMonth()];
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());

@@ -13,7 +13,8 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
  * Every user gets an embedded Solana wallet on first sign-in (never shown in the UI).
  * Screens only use this hook, so they don't depend on Privy directly.
  */
-export type Session = { email: string | null; userId: string; walletAddress: string | null };
+/** `method`: how the user signs in (Profile → Sign-in): Google if a Google account is linked, else email. */
+export type Session = { email: string | null; userId: string; walletAddress: string | null; method: 'google' | 'email' };
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
 type AuthContextValue = {
@@ -72,12 +73,16 @@ function AuthBridge({ children }: { children: ReactNode }) {
   const session = useMemo<Session | null>(() => {
     if (!user) return null;
     let mail: string | null = null;
+    let method: Session['method'] = 'email';
     for (const a of user.linked_accounts) {
       if (a.type === 'email') mail = a.address;
-      else if (a.type === 'google_oauth' && !mail) mail = a.email;
+      else if (a.type === 'google_oauth') {
+        method = 'google';
+        if (!mail) mail = a.email;
+      }
     }
     const wallet = solana.wallets?.[0]?.address ?? null;
-    return { email: mail, userId: user.id, walletAddress: wallet };
+    return { email: mail, userId: user.id, walletAddress: wallet, method };
   }, [user, solana.wallets]);
 
   // Development check: who is signed in, their wallet, and whether a backend token is available.

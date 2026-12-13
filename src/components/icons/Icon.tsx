@@ -12,6 +12,8 @@ const ICONS = {
   bell: ['M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z', 'M10 20.5a2 2 0 0 0 4 0'],
   profile: ['c:12,8.5,3.5', 'M5 20c1.2-3.4 4-5 7-5s5.8 1.6 7 5'],
   alertCircle: ['c:12,12,9', 'M12 7.5v5.5M12 16.5v.5'],
+  /** Alerts tile for a missed payment (§6.11). */
+  missed: ['c:12,12,8', 'M12 8v5M12 16v.5'],
   gauge: ['M4 17a8 8 0 1 1 16 0', 'M12 17l4-5'],
   chevronRight: ['M9 6l6 6-6 6'],
   autoInvest: ['M19 12a7 7 0 0 1-12 5', 'M5 12a7 7 0 0 1 12-5', 'M17 3v4h-4M7 21v-4h4'],

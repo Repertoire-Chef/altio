@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { FrostButton } from '@/components/FrostButton';
+import { HeaderButtons } from '@/features/home/HeaderButtons';
 import { Icon } from '@/components/icons/Icon';
 import { RiskTag } from '@/components/RiskTag';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -35,10 +35,7 @@ export function HomeNew() {
               <Text style={[type.small, styles.greetLabel]}>Welcome</Text>
               <Text style={[type.name, styles.ink]}>{name}</Text>
             </View>
-            <View style={styles.heroButtons}>
-              <FrostButton icon="bell" label="Alerts" />
-              <FrostButton icon="profile" label="Profile" />
-            </View>
+            <HeaderButtons />
           </View>
           <View style={styles.heroCopy}>
             <Text role="heading" style={[type.welcomeTitle, styles.ink]}>
@@ -125,7 +122,6 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   greet: { gap: 2 },
   greetLabel: { color: colors.ink, opacity: 0.8 },
-  heroButtons: { flexDirection: 'row', gap: 8 },
   heroCopy: { gap: 10 },
   heroBody: { maxWidth: 280, lineHeight: 20 },
   content: { marginTop: -60, paddingHorizontal: spacing.screenX, gap: spacing.section },

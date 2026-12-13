@@ -19,6 +19,10 @@ export const users = pgTable('users', {
   walletAddress: text('wallet_address'),
   /** When we first saw our server signer on the wallet; null = not attached. */
   signerAttachedAt: timestamp('signer_attached_at', { withTimezone: true }),
+  /** Profile → Notifications switches (push only; Alerts lists everything). */
+  notifyMissed: boolean('notify_missed').notNull().default(true),
+  notifyPaid: boolean('notify_paid').notNull().default(true),
+  notifyMoney: boolean('notify_money').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -378,13 +382,16 @@ export const notifications = pgTable('notifications', {
     .notNull()
     .references(() => users.id),
   key: text('key').notNull().unique(),
-  kind: text('kind', { enum: ['paid', 'missed', 'lowcash', 'test'] }).notNull(),
+  kind: text('kind', { enum: ['paid', 'missed', 'lowcash', 'money', 'buyfail', 'sellfail', 'test'] }).notNull(),
   title: text('title').notNull(),
   body: text('body').notNull(),
   /** App route to open when tapped, e.g. "/sip/manage?fund=sp500". */
   url: text('url'),
-  status: text('status', { enum: ['pending', 'sent', 'failed'] }).notNull().default('pending'),
+  /** muted = the user turned this kind off in Profile: listed in Alerts, not pushed. */
+  status: text('status', { enum: ['pending', 'sent', 'failed', 'muted'] }).notNull().default('pending'),
   error: text('error'),
+  /** When the user saw it (opened Alerts or tapped the push); null = unread, the bell shows a dot. */
+  readAt: timestamp('read_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   sentAt: timestamp('sent_at', { withTimezone: true }),
 });

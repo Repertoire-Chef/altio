@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -20,6 +20,7 @@ import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { haptic } from '@/lib/haptics';
 import { dayMonth, dayMonthShort, dowLong, usd, usdShort } from '@/lib/format';
 import { MISS_REASON } from '@/lib/sip';
+import { markPushReasked, shouldReaskPush, turnOnPush } from '@/notifications/push';
 import { colors, radii, sizes, spacing, type } from '@/theme';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -42,6 +43,30 @@ export default function ManageScreen() {
   const [busy, setBusy] = useState(false);
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
+
+  // §6.11: after a missed payment, ask once more for alerts if the user said no on the "all set" screen. Showing it
+  // uses the one re-ask; it stays up for this visit.
+  const hasMissed = !!sip?.payments.some((p) => p.status === 'missed');
+  const [reask, setReask] = useState(false);
+  useEffect(() => {
+    if (!hasMissed) return;
+    let live = true;
+    shouldReaskPush()
+      .then((yes) => {
+        if (!live || !yes) return;
+        setReask(true);
+        markPushReasked().catch(() => undefined);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [hasMissed]);
+  const pushTurnOn = () => {
+    turnOnPush(request)
+      .then((on) => on && setReask(false))
+      .catch(() => undefined);
+  };
 
   const run = async (action: 'pause' | 'resume' | 'stop') => {
     if (!sip || busy) return;
@@ -102,6 +127,18 @@ export default function ManageScreen() {
             <Text style={[type.rowTitle14, styles.ink, styles.flex]}>{alert}</Text>
             <View style={styles.alertLink}>
               <Text style={[type.bodyStrong, styles.ink]}>Add money</Text>
+              <Icon name="chevronRight" size={16} strokeWidth={2} />
+            </View>
+          </Tap>
+        ) : null}
+
+        {reask ? (
+          // PLACEHOLDER: the spec describes this banner (§6.11) but has no screen for it yet; reuses the alert row.
+          <Tap feedback="card" role="button" onPress={pushTurnOn} style={styles.alert}>
+            <Icon name="bell" size={18} />
+            <Text style={[type.rowTitle14, styles.ink, styles.flex]}>Get payment alerts?</Text>
+            <View style={styles.alertLink}>
+              <Text style={[type.bodyStrong, styles.ink]}>Turn on</Text>
               <Icon name="chevronRight" size={16} strokeWidth={2} />
             </View>
           </Tap>

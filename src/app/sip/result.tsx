@@ -15,7 +15,8 @@ import { ApiRequestError, useApi } from '@/api/client';
 import { sendInvestment } from '@/api/investments';
 import { dayMonth, usd } from '@/lib/format';
 import type { InvestmentResponse } from '../../../shared/api';
-import { askForPush } from '@/notifications/push';
+import { PushSheet } from '@/features/alerts/PushSheet';
+import { markPushAsked, shouldOfferPush, turnOnPush } from '@/notifications/push';
 import { colors, spacing, type } from '@/theme';
 
 /** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). With `once=1`, Invest once. */
@@ -161,16 +162,31 @@ function SipResult() {
     }
   }, backToFunds);
 
-  // Ask for notifications once a SIP is running (Android asks only once), after the success animation.
+  // §6.11: once a plan is running, offer payment alerts (our sheet, then Android's prompt), after the success animation.
+  const [askPush, setAskPush] = useState(false);
   useEffect(() => {
     if (phase !== 'ok') return;
+    let live = true;
     const t = setTimeout(() => {
-      askForPush(request).catch((e: unknown) => {
-        if (__DEV__) console.warn('[push] asking failed', e instanceof Error ? e.message : e);
-      });
+      shouldOfferPush()
+        .then((offer) => live && setAskPush(offer))
+        .catch(() => undefined);
     }, 2200);
-    return () => clearTimeout(t);
-  }, [phase, request]);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [phase]);
+  const pushTurnOn = () => {
+    setAskPush(false);
+    turnOnPush(request).catch((e: unknown) => {
+      if (__DEV__) console.warn('[push] turning on failed', e instanceof Error ? e.message : e);
+    });
+  };
+  const pushNotNow = () => {
+    setAskPush(false);
+    markPushAsked().catch(() => undefined);
+  };
 
   const sentence = `${scheduleSentence(amount, schedule)} into ${fund?.name ?? 'your plan'}.`;
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
@@ -259,6 +275,7 @@ function SipResult() {
           <Button label="Back to Funds" variant="outline" onPress={backToFunds} />
         </View>
       </View>
+      <PushSheet open={askPush} onTurnOn={pushTurnOn} onNotNow={pushNotNow} />
     </View>
   );
 }

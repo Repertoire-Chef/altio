@@ -114,6 +114,9 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 | `Add-Money` (+`-Copied`) | Fixed screen: QR + address, Copy address, Share address, "Send only USDC on Solana" |
 | `Inv-Explore`, `Inv-Invested`, `Inv-Recurring` | Auto invest section, 3 tabs (§6.10). Replace `Funds` / `Funds-SIPs` |
 | `Home-Invest` | Home with **Your investments** (§6.10). Replaces `Home` |
+| `Notif-Permission` | Our sheet before Android's prompt, on the "all set" screen after the first plan (§6.11) |
+| `Alerts`, `Alerts-Empty`, `Alerts-Off` | In-app alert list, from the bell on Home (§6.11) |
+| `Profile` | Profile: notification switches, wallet address (tap = copy), sign-in, help, Sign out (§6.11) |
 | `Manage-B` (+`-Paused`, `-Missed`, `-Lowcash`) | Manage Auto invest — opened from the plan row on the fund page (§6.9) |
 | `Sell-Amount` | Sell step 1: keypad, 25% · 50% · All, hint "~0.0732 shares" |
 | `Sell-Review` | Sell step 2: review (~ values) + **Slide to sell** |
@@ -277,6 +280,38 @@ Opened by tapping the plan row ("Auto invest is on / paused") on the fund page.
   ("Paused" in grey when paused). Loops keep "Room before auto-close: 12%" (no dot). "New recurring plan" → Explore.
 - **Home:** "Your investments" (top 3 by value, same rows) + See all → Invested tab, placed under Coming up.
   Quick action "Your SIPs" → **Recurring** (opens the Recurring tab). Cash label "Cash" (not "Cash for SIPs").
+
+### 6.11 Notifications — `Notif-Permission`, `Alerts*`, `Profile`
+**Push notifications (title · body):**
+
+| Event | Title | Body | Default | Tap goes to |
+|---|---|---|---|---|
+| Plan payment went in | Paid | $10 into S&P 500 | On, **silent channel** | Manage |
+| Missed: not enough cash | Payment missed | $10 into S&P 500 · not enough cash | On | Add money |
+| Missed: buy failed | Payment missed | $10 into S&P 500 · couldn't buy. Cash is safe. | On | Manage |
+| Missed: wallet not ready | Payment missed | Open the app to finish setup | On | Home |
+| Missed: our service down | Payment missed | Our side had a problem. Cash is safe. | On | Manage |
+| Low cash for next payment | Low cash for tomorrow | Add $5 for S&P 500 | On, **6 PM the day before** | Add money |
+| Deposit landed | Money arrived | $25.35 added to your cash | On | Activity |
+| One-time buy/sell failed | Couldn't buy / Couldn't sell | reason line (§6.8) | Only if the app is closed | fund page |
+| Pause / resume / stop | — | none (the user did it) | — | — |
+
+**Permission:** ask once, on the "all set" screen after the user's **first** plan starts. Our sheet first
+(grain tile with bell · "Get payment alerts?" · "We'll tell you if a payment misses." · Turn on / Not now), then Android's
+prompt on Turn on. If "Not now" or denied: ask again **once**, as a banner on Manage after the first missed payment.
+Never nag otherwise.
+
+**Alerts screen** (bell on Home; bell shows a #3F86C8 dot when there are unread alerts): last 30 days, grouped
+Today / Yesterday / This week. White cards, each with a 48px grain tile + icon, title, body, time, unread dot.
+Tiles: paid `tile-paid` (black icon) · money arrived `tile-money` · low cash `tile-low` · missed `tile-missed` (white icon).
+Empty: tile with bell + "No alerts yet". Empty and notifications off: + "Notifications are off" + **Turn on**
+(opens Android's prompt, or system settings if blocked).
+
+**Profile:** Notifications switches: Missed & low cash ("Recommended") · Payments done · Money arrived (all on).
+Account: Wallet address (tap copies; value turns into a pale blue "Copied" pill for 1.6s) · Sign-in (Google, not tappable).
+Help: Help · Terms & privacy. **Sign out**: white pill, 1px #E8C9B8, #B5532A text.
+
+**Android small icon:** white silhouette of the logo (pending logo), accent colour #3F86C8.
 
 ### Activity rows (everywhere)
 Title = what happened, sub-line = date (and reason if any). Same as the Activity page.

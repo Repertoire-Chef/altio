@@ -280,3 +280,11 @@ export type SaleResponse = {
 };
 
 export type ApiError = { error: string };
+
+/** GET /alerts: the in-app Alerts list (last 30 days, newest first). DESIGN.md §6.11. */
+export type AlertKind = 'paid' | 'missed' | 'lowcash' | 'money' | 'buyfail' | 'sellfail';
+export type Alert = { id: string; kind: AlertKind; title: string; body: string; url: string | null; at: string; read: boolean };
+export type AlertsResponse = { alerts: Alert[]; unread: number };
+
+/** GET/PATCH /alerts/settings: Profile → Notifications switches (push only; Alerts lists everything). */
+export type NotificationSettings = { missed: boolean; paid: boolean; money: boolean };

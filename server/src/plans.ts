@@ -5,7 +5,7 @@ import { unitsToUsd } from './balance';
 import { db } from './db';
 import { investments, planEvents, planPayments, plans, rwaTokens, strategyMetrics, users } from './db/schema';
 import { createInvestment, findByKey, getInvestment, InvestmentError, MAX_INVEST_USD, MIN_INVEST_USD, settleSentInvestments } from './investments';
-import { sendPlanNotifications } from './notifications';
+import { sendNotifications } from './notifications';
 import { settleSentSales } from './sales';
 import { env } from './env';
 import { USDC_DECIMALS, usdcUnits } from './solana';
@@ -429,7 +429,7 @@ export async function startPlanScheduler() {
         await settleSentSales();
       }
       // Pushes for payments that just went through or were missed, and for plans cash won't cover tomorrow.
-      await sendPlanNotifications().catch((e) => console.error('[push] plan notifications failed', e));
+      await sendNotifications().catch((e) => console.error('[push] plan notifications failed', e));
     } catch (err) {
       console.error('[plans] scheduler tick failed', err);
     } finally {
