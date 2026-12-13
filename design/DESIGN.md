@@ -106,7 +106,8 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 | `Funds` / `Funds-SIPs` | **Auto invest** with **Explore \| Your plans** switch (one screen, two states). Explore lists the 5 groups |
 | `Group-Core`, `Group-Stocks`, `Group-Income`, `Group-Lending`, `Group-HighRisk` | The 5 group pages ("after tap"): Core funds, Top companies, Managed income, Direct lending, Leveraged. Each row: name + ticker/source, a data line (pool size and daily volume, or vault size and 30-day APY, or free-to-withdraw amount), APY or 1-year return, risk marker + word |
 | `Fund-Etf`, `Fund-Vault`, `Fund-Loop` | Strategy page **before investing** (templates for: Core fund / Top company, Managed income / Direct lending, Leveraged): Estimate earnings card, details, Start a SIP |
-| `Fund-*-SIP` | Same fund page **after investing** ("your SIP"): simple *Your value* line chart, Withdraw + Invest extra. Loops keep the "Room before auto-close" card |
+| `Hold-*` | Fund page **after investing** — the layout for every fund once the user owns some (see §6.7). Five states: `Hold-Day1`, `Hold-Once`, `Hold-SIP`, `Hold-Paused`, `Hold-Stopped`. Withdraw + Invest extra at the bottom |
+| `Fund-*-SIP` | Older after-investing pages. Use `Hold-*` for layout and text; keep only the Loop's "Room before auto-close" card from `Fund-Loop-SIP` (place it under the value chart) |
 | `SIP-Amount` (+`-WeeklySheet`, `-Monthly`) | Start a SIP step 1: amount keypad + schedule pill → schedule sheet (Weekly Mon–Fri / Monthly calendar 1–28) |
 | `SIP-Review` (+`-Monthly`) | Step 2: review + **Slide to start SIP** |
 | `SIP-Result-Success` / `-Failure` (+`-Monthly`) | Fly-through result (see §7.3) |
@@ -192,6 +193,42 @@ bar i = value after (i+1)/12 of the period: grey #D8D6D0 = money put in, black =
 X labels: 6M "Now · 2 mo · 4 mo · 6 mo"; 1Y "Now · 3 mo · 6 mo · 9 mo · 1 yr"; 3Y "Now · 1 yr · 2 yr · 3 yr";
 5Y "Now · 1 yr … 5 yr". Legend: Your money / Earnings.
 Accessibility: chart has a label like "Projected value $2,678.74 in 1 year; scale up to $3K".
+
+### 6.7 After investing (fund page once the user owns some) — `Hold-*`
+Top to bottom: sky header → **Your investment** card → **Your value** chart card (only with data) → **Activity** → About this fund → note.
+
+**Header:** back button (left), risk chip (right). **No gear/settings icon** — managing the plan is the plan row.
+Logo: every fund uses the same 40px circle (32px in the collapsed bar). Real logos sit on a white circle with a
+1px #E2E0DB border; funds without a logo (index funds, Gold, vaults, pools, loops) use our own icons (ink style).
+
+**Your investment card** (label `YOUR INVESTMENT`, no status chip):
+Current value (42px) → "You put in $X · +$Y (+Z%)" (gain green #2E7D4F when up, orange #B5532A when down, black at 0) →
+**plan row** (grey #F4F3F0, radius 16, icon circle + title + one detail line + ›, whole row tappable, no button words):
+
+| Plan state | Icon | Title | Detail (keep to one line) | Tap goes to |
+|---|---|---|---|---|
+| Active | repeat arrows | Auto invest is on | `$10 a week · next tomorrow` / `$40 a month · next 1 Jan` | Manage screen (later) |
+| Paused | pause bars | Auto invest is paused | `$10 a week · paused 1 Dec` | Manage screen (later) |
+| None (never had one, or stopped) | repeat arrows | Turn on Auto invest | `Every week or every month` | SIP amount flow |
+
+A plan changed weekly → monthly just shows the new details. The history summary (since when, how many, missed)
+is **not** on this page — it will live on the Manage screen.
+
+**Your value chart:** shown only when there are **2+ days of prices**; otherwise the whole card is hidden.
+One blue line (#3F86C8, 2.2px) with a soft fill (#7FB2E0 45% → 0) and an end dot with halo. **No "you put in" line**
+(withdrawals would make it look like a loss). Y-axis: 3 labels, mono 10px, fitted to the visible values
+(steps 1/1.5/2/2.5/3/4/5/6/8 × 10ⁿ; show cents when the step is under $1). X labels: start · middle · Today.
+Header: "Your value" + "Since 19 Nov" / "Last month". Ranges 1M · 6M · 1Y · All in a grey pill tray, equal widths
+(same component as Every week | Every month); ranges longer than the history are greyed and not tappable.
+Range change: the line redraws left→right (0.7s) and labels fade in (0.6s).
+
+**Activity** (newest first, 4 rows + "See all" when there are more):
+| Event | Sub-line | Amount |
+|---|---|---|
+| plan payment | Weekly plan / Monthly plan | $10.00 |
+| one-time buy | One-time | $50.00 |
+| missed | **Missed · not enough cash** (orange) | struck through, grey |
+| paused / resumed / stopped / changed | Plan paused · Plan resumed · Plan stopped · Changed to $40 a month | none |
 
 ---
 

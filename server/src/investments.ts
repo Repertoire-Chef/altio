@@ -43,11 +43,15 @@ const SLIPPAGE_BPS = 100;
 /** Priority fee, micro-lamports per compute unit. ~270k units → ~0.00003 SOL; paid by our fee payer. */
 const PRIORITY_MICRO_LAMPORTS = 100_000n;
 
-/** A problem with the request; the route answers 400 (or 409 for setup problems) with this message. */
+/**
+ * A problem with the request; the route answers 400 (or 409 for setup problems) with this message. `code` 'cash'
+ * marks not enough cash (the scheduler records it as the reason a SIP payment was missed).
+ */
 export class InvestmentError extends Error {
   constructor(
     message: string,
     readonly status: 400 | 409 = 400,
+    readonly code?: 'cash',
   ) {
     super(message);
   }
@@ -141,7 +145,7 @@ export async function createInvestment(input: {
     const available = (await usdcBalanceUnits(input.walletAddress)) - BigInt(buying?.units ?? 0) - BigInt(sending?.units ?? 0);
     if (amountUnits > available) {
       const left = Number(unitsToUsd(available > 0n ? available : 0n, USDC_DECIMALS)).toFixed(2);
-      throw new InvestmentError(`You have $${left} in cash`);
+      throw new InvestmentError(`You have $${left} in cash`, 400, 'cash');
     }
 
     const [created] = await tx

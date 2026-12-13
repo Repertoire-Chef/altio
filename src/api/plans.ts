@@ -17,6 +17,8 @@ export type Sip = {
   amount: number;
   schedule: Schedule;
   status: 'active' | 'paused';
+  /** While paused: the day it was paused. */
+  pausedOn?: Date;
   /** What the paid payments are worth now, and what they cost. */
   value: number;
   putIn: number;
@@ -48,6 +50,7 @@ function toSip(p: PlanResponse): Sip {
     amount: Number(p.amountUsd),
     schedule: p.schedule.every === 'week' ? { every: 'week', weekday: p.schedule.day } : { every: 'month', day: p.schedule.day },
     status: p.status,
+    pausedOn: p.pausedOn ? parseDay(p.pausedOn) : undefined,
     value: Number(p.valueUsd),
     putIn: Number(p.putInUsd),
     since,

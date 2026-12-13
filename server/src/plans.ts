@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, lte, ne } from 'drizzle-orm';
 import type { PlanResponse, PlanSchedule } from '../../shared/api';
 import { unitsToUsd } from './balance';
 import { db } from './db';
-import { investments, planPayments, plans, rwaTokens, strategyMetrics, users } from './db/schema';
+import { investments, planEvents, planPayments, plans, rwaTokens, strategyMetrics, users } from './db/schema';
 import { createInvestment, findByKey, getInvestment, InvestmentError, MAX_INVEST_USD, MIN_INVEST_USD } from './investments';
 import { USDC_DECIMALS, usdcUnits } from './solana';
 import { CATALOG } from './strategies/catalog';
@@ -144,6 +144,7 @@ export async function startPlan(input: {
         nextRunOn: first === today ? dueOnOrAfter(schedule, addDays(today, 1)) : first,
       })
       .returning();
+    await tx.insert(planEvents).values({ planId: created!.id, kind: 'started' });
     if (first === today) await tx.insert(planPayments).values({ planId: created!.id, dueOn: today });
     return created!;
   });
@@ -162,8 +163,10 @@ async function ownPlan(userId: string, id: string) {
 }
 
 export async function pausePlan(userId: string, id: string) {
-  await ownPlan(userId, id);
+  const plan = await ownPlan(userId, id);
+  if (plan.status === 'paused') return;
   await db.update(plans).set({ status: 'paused', updatedAt: new Date() }).where(eq(plans.id, id));
+  await db.insert(planEvents).values({ planId: id, kind: 'paused' });
 }
 
 /** Resumes from the next payment day from today on (days while paused are not made up). */
@@ -176,11 +179,13 @@ export async function resumePlan(userId: string, id: string) {
   const done = await db.query.planPayments.findFirst({ where: and(eq(planPayments.planId, id), eq(planPayments.dueOn, today)) });
   if (next === today && (done || nyParts(new Date()).minutes >= RUN_AT_MINUTES)) next = dueOnOrAfter(scheduleOf(plan), addDays(today, 1));
   await db.update(plans).set({ status: 'active', nextRunOn: next, updatedAt: new Date() }).where(eq(plans.id, id));
+  await db.insert(planEvents).values({ planId: id, kind: 'resumed' });
 }
 
 export async function stopPlan(userId: string, id: string) {
   await ownPlan(userId, id);
   await db.update(plans).set({ status: 'stopped', updatedAt: new Date() }).where(eq(plans.id, id));
+  await db.insert(planEvents).values({ planId: id, kind: 'stopped' });
 }
 
 const scheduleOf = (p: Plan): PlanSchedule => ({ every: p.every, day: p.day });
@@ -217,6 +222,11 @@ export async function listPlans(userId: string): Promise<PlanResponse[]> {
     .leftJoin(strategyMetrics, eq(strategyMetrics.strategyId, investments.strategyId))
     .where(inArray(planPayments.planId, rows.map((r) => r.id)))
     .orderBy(planPayments.dueOn);
+  const pauses = await db
+    .select({ planId: planEvents.planId, at: planEvents.at })
+    .from(planEvents)
+    .where(and(inArray(planEvents.planId, rows.map((r) => r.id)), eq(planEvents.kind, 'paused')))
+    .orderBy(desc(planEvents.at));
 
   return rows.map((p) => {
     const mine = payments.filter((x) => x.planId === p.id);
@@ -239,6 +249,7 @@ export async function listPlans(userId: string): Promise<PlanResponse[]> {
       valueUsd: value.toFixed(2),
       paidOn: paid.map((x) => x.dueOn),
       missedOn: mine.filter((x) => x.status === 'missed').map((x) => x.dueOn),
+      pausedOn: p.status === 'paused' ? nyToday(pauses.find((e) => e.planId === p.id)?.at ?? p.updatedAt) : null,
     };
   });
 }
@@ -263,7 +274,13 @@ async function createDuePayments() {
         const late = next < today;
         await tx
           .insert(planPayments)
-          .values({ planId: p.id, dueOn: next, status: late ? 'missed' : 'due', error: late ? 'Server was not running that day' : null })
+          .values({
+            planId: p.id,
+            dueOn: next,
+            status: late ? 'missed' : 'due',
+            missReason: late ? 'offline' : null,
+            error: late ? 'Server was not running that day' : null,
+          })
           .onConflictDoNothing();
         next = dueOnOrAfter(scheduleOf(p), addDays(next, 1));
       }
@@ -282,7 +299,7 @@ async function claim(id: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-async function setPayment(id: string, set: Partial<Pick<Payment, 'status' | 'attempts' | 'nextAttemptAt' | 'investmentId' | 'error'>>) {
+async function setPayment(id: string, set: Partial<Pick<Payment, 'status' | 'attempts' | 'nextAttemptAt' | 'investmentId' | 'error' | 'missReason'>>) {
   await db
     .update(planPayments)
     .set({ ...set, updatedAt: new Date() })
@@ -290,9 +307,9 @@ async function setPayment(id: string, set: Partial<Pick<Payment, 'status' | 'att
 }
 
 /** Try again in 2 hours, or give up if that would be past midnight New York after the payment day. */
-async function retryOrMiss(p: Payment, error: string) {
+async function retryOrMiss(p: Payment, error: string, reason: 'cash' | 'failed' | 'wallet') {
   const at = new Date(Date.now() + RETRY_MS);
-  if (at >= nyMidnight(addDays(p.dueOn, 1))) await setPayment(p.id, { status: 'missed', error });
+  if (at >= nyMidnight(addDays(p.dueOn, 1))) await setPayment(p.id, { status: 'missed', missReason: reason, error });
   else await setPayment(p.id, { status: 'due', nextAttemptAt: at, error });
 }
 
@@ -323,8 +340,8 @@ async function attempt(paymentId: string) {
       }
     }
 
-    if (plan.status !== 'active') return await setPayment(p.id, { status: 'missed', error: `Plan ${plan.status}` });
-    if (!user?.walletId || !user.walletAddress || !user.signerAttachedAt) return await retryOrMiss(p, 'Wallet not set up for investing');
+    if (plan.status !== 'active') return await setPayment(p.id, { status: 'missed', missReason: plan.status, error: `Plan ${plan.status}` });
+    if (!user?.walletId || !user.walletAddress || !user.signerAttachedAt) return await retryOrMiss(p, 'Wallet not set up for investing', 'wallet');
 
     const n = p.attempts + 1;
     await setPayment(p.id, { attempts: n });
@@ -339,11 +356,11 @@ async function attempt(paymentId: string) {
     });
     if (inv.status === 'confirmed') await setPayment(p.id, { status: 'paid', investmentId: inv.id, error: null });
     else if (inv.status === 'sent') await setPayment(p.id, { status: 'due', investmentId: inv.id, nextAttemptAt: new Date(Date.now() + RECHECK_MS) });
-    else await retryOrMiss({ ...p, attempts: n }, inv.error ?? 'Buy failed');
+    else await retryOrMiss({ ...p, attempts: n }, inv.error ?? 'Buy failed', 'failed');
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     if (!(e instanceof InvestmentError)) console.error('[plans] payment attempt failed', p.id, message);
-    await retryOrMiss(p, message.slice(0, 500));
+    await retryOrMiss(p, message.slice(0, 500), e instanceof InvestmentError && e.code === 'cash' ? 'cash' : 'failed');
   }
 }
 

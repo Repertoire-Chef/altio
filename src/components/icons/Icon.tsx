@@ -14,6 +14,8 @@ const ICONS = {
   alertCircle: ['c:12,12,9', 'M12 7.5v5.5M12 16.5v.5'],
   gauge: ['M4 17a8 8 0 1 1 16 0', 'M12 17l4-5'],
   chevronRight: ['M9 6l6 6-6 6'],
+  autoInvest: ['M19 12a7 7 0 0 1-12 5', 'M5 12a7 7 0 0 1 12-5', 'M17 3v4h-4M7 21v-4h4'],
+  pause: ['M9 6v12M15 6v12'],
   chevronLeft: ['M15 6l-6 6 6 6'],
   trendUp: ['M4 17l5-5 4 3 7-8', 'M15 7h5v5'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],

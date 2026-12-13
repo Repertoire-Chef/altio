@@ -64,6 +64,13 @@
       "when": 1797142437952,
       "tag": "0008_deposits",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797145865315,
+      "tag": "0009_plan_events",
+      "breakpoints": true
     }
   ]
 }

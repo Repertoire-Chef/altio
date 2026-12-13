@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>After investing · invested once</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.stat{padding:2px 12px;display:flex;flex-direction:column;gap:6px}
+.stat .k{font-size:11px;font-weight:500;color:#5E5E62}
+.stat .v{font-family:'Inter Tight',Inter,sans-serif;font-size:17px;font-weight:500;letter-spacing:-0.01em}
+.card{background:#FFFFFF;border-radius:22px}
+.btn-dark{flex:1;height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{flex:1;height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-line:hover{border-color:#0B0B0C}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:13px;font-weight:500;color:#0B0B0C;white-space:nowrap;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.amt{flex:1;height:44px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.amt.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.seg{height:44px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#3A3A3D;cursor:pointer}
+.seg.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.ctl{height:76px;border:0;border-radius:18px;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.ctl:hover{outline:1px solid #0B0B0C}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #EFEDE8}
+.hrow:last-child{border-bottom:0}
+.crow{position:absolute;left:0;right:0;bottom:0;height:56px;box-sizing:border-box;padding:0 20px 12px;display:flex;align-items:center;gap:12px;z-index:3}
+.cb-btn{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:0;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.cb-pill{height:36px;padding:0 14px;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0}
+
+/* risk markers: D · day to night */
+.dot.low{background:#7FB2E0!important}.dot.mid{background:#E8C29A!important}.dot.mh{background:#D98A6A!important}.dot.high{background:#3B2F6B!important}
+.dot{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+
+/* after-investing v2 */
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:#F4F3F0}
+.tray .seg{height:36px;font-size:13px}
+.tray .seg.off{color:#BDBBB6;cursor:default}
+.hy{position:relative;width:46px;height:132px;flex-shrink:0}
+.hy span{position:absolute;right:6px;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:#5E5E62;white-space:nowrap}
+.hx{display:flex;justify-content:space-between;margin-left:46px;font-size:11px;color:#5E5E62}
+.gl{stroke:#E2E0DB;stroke-width:1;stroke-dasharray:3 4}
+.area.blue{fill:url(#hgBlue)}.area.green{fill:url(#hgGreen)}
+.ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.ln.blue{stroke:#3F86C8}.ln.green{stroke:#3E8E66}
+.halo.blue{fill:rgba(63,134,200,.18)}.halo.green{fill:rgba(62,142,102,.18)}
+.pt.blue{fill:#3F86C8}.pt.green{fill:#3E8E66}
+.inv{fill:none;stroke:#9A9893;stroke-width:1.4;stroke-dasharray:4 4}
+.draw-a{animation:drawA .7s cubic-bezier(.3,.7,.3,1) both}.draw-b{animation:drawB .7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes drawA{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes drawB{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fade-a{animation:fdA .6s ease both}.fade-b{animation:fdB .6s ease both}
+@keyframes fdA{from{opacity:0}to{opacity:1}}@keyframes fdB{from{opacity:0}to{opacity:1}}
+.plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#F4F3F0;text-decoration:none;color:#0B0B0C}
+.plan:hover{outline:1px solid #0B0B0C}
+.lg{display:inline-flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion: reduce){.draw-a,.draw-b,.fade-a,.fade-b{animation:none}}
+/* strategy icons (ink) */
+.mono.ic{font-size:0!important;color:transparent}
+.ic-sp500{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M6.5 17v-4M10.5 17V9M14.5 17v-6M18.5 17V6'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-nasdaq{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17l5-5 3.5 3.5L20 8'/%3E%3Cpath d='M15 8h5v5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-gold{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8C29A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 19h17l-2.2-5H5.7z'/%3E%3Cpath d='M8.2 14h7.6l-1.8-4.5h-4z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-nvda{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='7' width='10' height='10' rx='1.5'/%3E%3Crect x='10' y='10' width='4' height='4'/%3E%3Cpath d='M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-googl{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='5.5'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-msft{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-amzn{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4z'/%3E%3Cpath d='M4 8l8 4 8-4M12 12v8'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-aapl{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='10' height='18' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-mcd{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11a7 5 0 0 1 14 0z'/%3E%3Cpath d='M4.5 14h15'/%3E%3Cpath d='M5.5 17h13a1 1 0 0 1-1 2.5h-11a1 1 0 0 1-1-2.5z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-rwa{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l8-5 8 5z'/%3E%3Cpath d='M6 9v8M10 9v8M14 9v8M18 9v8M4 20h16'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-credit{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M10 12h5M10 16h5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-safe{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='3.5'/%3E%3Cpath d='M12 8.5V7M15.5 12H17'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-waves{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-2 6 2 9 0s6-2 9 0'/%3E%3Cpath d='M3 14c3-2 6 2 9 0s6-2 9 0'/%3E%3Cpath d='M3 19c3-2 6 2 9 0s6-2 9 0'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-coins{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='6.5' rx='6.5' ry='2.5'/%3E%3Cpath d='M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5'/%3E%3Cpath d='M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-flow{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13l-3-3M20 16H7l3 3'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-bolt{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3L5 14h6l-1 7 8-11h-6z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-loop{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12a7 7 0 0 1-12 5'/%3E%3Cpath d='M5 12a7 7 0 0 1 12-5'/%3E%3Cpath d='M17 3v4h-4M7 21v-4h4'/%3E%3C/svg%3E") center/56% no-repeat!important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 24px 30px; background: #F4F3F0; border-top: 1px solid #E2E0DB; display: flex; gap: 10px">
+    <button class="btn-line">Withdraw</button>
+    <button class="btn-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Invest extra</button>
+  </div>
+<div class="scroll" onScroll="{{ onScroll }}" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 0 0 120px; display: flex; flex-direction: column; gap: 20px">
+    <div style="{{ heroBox }}">
+      <div class="crow" style="{{ rowStyle }}">
+      <a href="Group-Core.dc.html" class="cb-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span class="mono ic ic-sp500" aria-hidden="true" style="width: 32px; height: 32px"></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; color: #0B0B0C"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1">S&amp;P 500</span><span style="font-size: 11px; color: #3A3A3D">Core fund · Lower risk</span></span>
+      </div>
+
+      <img src="../images/sky-aura.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%">
+      <div style="{{ heroStyle }}">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <a href="Group-Core.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; color: #0B0B0C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+          <span style="padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.88); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><span class="dot low"></span>Core fund · Lower risk</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span class="mono ic ic-sp500" aria-hidden="true"></span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em; line-height: 1">S&amp;P 500</h1>
+            <span style="font-size: 13px; opacity: 0.85">500 large US companies</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 20px">
+    <section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; justify-content: space-between; min-height: 26px">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #3A3A3D">YOUR INVESTMENT</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #5E5E62">Current value</span>
+        <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 42px; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums">{{ valNow }}</span>
+        <span style="font-size: 14px; color: #3A3A3D">You put in <strong style="color: #0B0B0C">{{ invNow }}</strong> · <strong style="{{ gainStyle }}">{{ gainNow }}</strong></span>
+      </div>
+      <sc-if value="{{ hasPlan }}">
+        <a class="plan" href="#" aria-label="{{ planTitle }}">
+          <span style="width: 40px; height: 40px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ planIconD }}"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ planTitle }}</span><span style="font-size: 12px; color: #4A4A4E">{{ planLine }}</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </sc-if>
+      <sc-if value="{{ noPlan }}">
+        <a class="plan" href="SIP-Amount.dc.html" aria-label="Turn on Auto invest">
+          <span style="width: 40px; height: 40px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 0 1-12 5"></path><path d="M5 12a7 7 0 0 1 12-5"></path><path d="M17 3v4h-4M7 21v-4h4"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Turn on Auto invest</span><span style="font-size: 12px; color: #4A4A4E">Every week or every month</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ hasChart }}">
+    <section class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600">Your value</span>
+        <span style="font-size: 12px; color: #5E5E62">{{ rangeWord }}</span>
+      </div>
+      <sc-if value="{{ hasChart }}">
+        <div style="display: flex">
+          <div class="hy" aria-hidden="true">
+            <span class="{{ fadeCls }}" style="top: 2px">{{ yTop }}</span>
+            <span class="{{ fadeCls }}" style="top: 66px">{{ yMid }}</span>
+            <span class="{{ fadeCls }}" style="top: 130px">{{ yLow }}</span>
+          </div>
+          <svg width="264" height="132" viewBox="0 0 264 132" role="img" aria-label="{{ chartAria }}" style="overflow: visible; display: block">
+            <defs>
+              <linearGradient id="hgBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB2E0" stop-opacity="0.45"></stop><stop offset="1" stop-color="#7FB2E0" stop-opacity="0"></stop></linearGradient>
+              <linearGradient id="hgGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC7A4" stop-opacity="0.45"></stop><stop offset="1" stop-color="#8CC7A4" stop-opacity="0"></stop></linearGradient>
+            </defs>
+            <line class="gl" x1="0" x2="264" y1="2" y2="2"></line>
+            <line class="gl" x1="0" x2="264" y1="66" y2="66"></line>
+            <line x1="0" x2="264" y1="130" y2="130" stroke="#CFCDC7" stroke-width="1"></line>
+            <path class="{{ areaCls }}" d="{{ areaD }}"></path>
+            <path class="{{ lineCls }}" d="{{ lineD }}" pathLength="1" style="stroke-dasharray: 1 1"></path>
+            <circle class="{{ haloCls }}" cx="{{ endX }}" cy="{{ endY }}" r="9"></circle>
+            <circle class="{{ ptCls }}" cx="{{ endX }}" cy="{{ endY }}" r="4"></circle>
+          </svg>
+        </div>
+        <div class="{{ hxCls }}"><sc-for list="{{ xTicks }}" as="x" hint-placeholder-count="3"><span>{{ x }}</span></sc-for></div>
+      </sc-if>
+      <div role="group" aria-label="Time range" class="tray">
+        <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="4"><button class="{{ r.cls }}" onClick="{{ r.pick }}" aria-disabled="{{ r.off }}">{{ r.label }}</button></sc-for>
+      </div>
+    </section>
+    </sc-if>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 21px; letter-spacing: -0.02em">{{ listTitle }}</h2><sc-if value="{{ manyRows }}"><a href="#" style="font-size: 13px; font-weight: 500">See all</a></sc-if></div>
+      <div class="card" style="padding: 4px 16px">
+        <sc-for list="{{ rows }}" as="h" hint-placeholder-count="3">
+        <div class="hrow">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{ h.date }}</span><span style="{{ h.subStyle }}">{{ h.sub }}</span></span>
+          <span class="metric" style="{{ h.amtStyle }}">{{ h.amt }}</span>
+        </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 21px; letter-spacing: -0.02em">About this fund</h2><a href="Fund-Etf.dc.html" style="font-size: 13px; font-weight: 500">How it works</a></div>
+      <div class="card" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 4px">
+      <div class="stat"><span class="k">Price</span><span class="v">$683.12</span></div>
+      <div class="stat" style="border-left: 1px solid #EFEDE8; border-right: 1px solid #EFEDE8"><span class="k">1Y return</span><span class="v metric">+12.4%</span></div>
+      <div class="stat"><span class="k">Backed by</span><span class="v">Real shares, 1:1</span></div>
+    </div>
+    </section>
+    <div style="display: flex; gap: 10px; padding: 0 4px">
+      <span style="flex-shrink: 0; display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5E62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg></span>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5E5E62">The value moves with the US stock market and can go down. Not a bank deposit.</p>
+    </div>
+    </div>
+  </div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["Day 1","Once","SIP","Paused","Stopped"],"default":"Once"},"start":{"editor":"enum","options":["Top","Scrolled"],"default":"Top"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { range: 'All', k: 0 };
+  }
+  renderVals() {
+    const v = this.renderValsBase() || {};
+    const y = this.state.y || 0;
+    const T = 122;                     // scroll distance until the sky becomes the bar
+    const p = Math.min(1, Math.max(0, y / T));
+    const stuck = y >= T - 0.5;
+    const OV = 0;                   // how far the next card overlaps the sky
+    v.heroBox = "position: relative; height: 230px; flex-shrink: 0; overflow: hidden; border-radius: 0 0 32px 32px; color: #0B0B0C" + '; background: #DCE3EA; position: sticky; top: -' + T + 'px; z-index: ' + (stuck || !OV ? 7 : 1) + (stuck ? '; box-shadow: 0 8px 24px rgba(20,40,70,0.14)' : '');
+    v.heroStyle = "position: relative; height: 100%; box-sizing: border-box; padding: 56px 24px 22px; display: flex; flex-direction: column; justify-content: space-between" + '; opacity: ' + Math.max(0, 1 - p * 1.8).toFixed(3);
+    const q = Math.min(1, Math.max(0, (p - 0.65) / 0.35));
+    v.rowStyle = 'opacity: ' + q.toFixed(3) + '; transform: translateY(' + ((1 - q) * 10).toFixed(1) + 'px); pointer-events: ' + (q > 0.5 ? 'auto' : 'none');
+    v.lowStyle = "" + '; transform: translateY(' + (OV * p).toFixed(1) + 'px)';
+    v.onScroll = (e) => {
+      const ny = e && e.target ? e.target.scrollTop : 0;
+      if (Math.abs(ny - (this.state.y || 0)) > 0.5) this.setState({ y: ny });
+    };
+    return v;
+  }
+  componentDidMount() {
+    if (this.__base_mount) this.__base_mount();
+    if ((this.props.start ?? 'Top') === 'Scrolled') {
+      setTimeout(() => {
+        const el = document.querySelector('.scroll');
+        if (el) { el.scrollTop = 420; this.setState({ y: 420 }); }
+      }, 300);
+    }
+  }
+  renderValsBase() {
+    const s = this.state;
+    const mode = this.props.state ?? 'Once';
+    const col = 'blue';
+    const planMode = mode === 'SIP' || mode === 'Paused' || mode === 'Stopped';
+    const days = mode === 'Day 1' ? 0 : (planMode ? 83 : 24);
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const price = [100];
+    for (let d = 1; d <= days; d++) price.push(price[d - 1] * (1 + 0.0007 + (rnd() - 0.5) * 0.018));
+    // events: plan buys, one-time buys, missed, plan changes
+    const ev = [];
+    if (!planMode) ev.push({ d: 0, t: 'once', amt: 10 });
+    if (planMode) {
+      const last = mode === 'SIP' ? days : (mode === 'Paused' ? 70 : 56);
+      for (let d = 0; d <= last; d += 7) ev.push(d === 63 && mode !== 'Stopped' ? { d, t: 'missed', amt: 10 } : { d, t: 'plan', amt: 10 });
+      if (mode === 'Paused') ev.push({ d: 71, t: 'paused' });
+      if (mode === 'Stopped') { ev.push({ d: 57, t: 'stopped' }); ev.push({ d: 75, t: 'once', amt: 50 }); }
+    }
+    const val = [], inv = []; let units = 0, put = 0;
+    for (let d = 0; d <= days; d++) {
+      ev.filter((e) => e.d === d && (e.t === 'plan' || e.t === 'once')).forEach((e) => { units += e.amt / price[d]; put += e.amt; });
+      val.push(units * price[d]); inv.push(put);
+    }
+    const sip = mode === 'SIP';
+    const today = new Date(2026, 11, 13);
+    const dayDate = (d) => { const t = new Date(today); t.setDate(t.getDate() - (days - d)); return t; };
+    const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const W = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const short = (t) => t.getDate() + ' ' + M[t.getMonth()];
+    const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const R = { '1M': 30, '6M': 182, '1Y': 365, 'All': days };
+    const keys = ['1M', '6M', '1Y', 'All'];
+    const avail = (k) => k === 'All' || days >= R[k] * 0.9;
+    const range = avail(s.range) ? s.range : 'All';
+    const span = Math.max(1, Math.min(days, R[range]));
+    const from = days - span;
+    const vs = val.slice(from), is = inv.slice(from);
+    let lo = Math.min(...vs), hi = Math.max(...vs);
+    if (hi - lo < hi * 0.02) { lo -= hi * 0.01; hi += hi * 0.01; }
+    const cands = [];
+    for (let n = -3; n <= 7; n++) for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8]) cands.push(m * Math.pow(10, n));
+    const step = cands.find((c) => Math.floor(lo / c) * c + 2 * c >= hi);
+    const a0 = Math.floor(lo / step) * step;
+    const top = a0 + 2 * step;
+    const yf = (v) => 2 + (1 - (v - a0) / (top - a0)) * 128;
+    const xf = (i) => (i / (vs.length - 1)) * 264;
+    const ax = (v) => step < 1 ? fmt(v) : '$' + v.toLocaleString('en-US', { maximumFractionDigits: step < 10 ? 1 : 0 });
+    const pts = vs.map((v, i) => [xf(i), yf(v)]);
+    const lineD = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+    let invD = 'M0 ' + yf(is[0]).toFixed(1);
+    for (let i = 1; i < is.length; i++) { invD += ' L' + xf(i).toFixed(1) + ' ' + yf(is[i - 1]).toFixed(1); if (is[i] !== is[i - 1]) invD += ' L' + xf(i).toFixed(1) + ' ' + yf(is[i]).toFixed(1); }
+    const areaD = lineD + ' L264 130 L0 130 Z';
+    const end = pts[pts.length - 1] || [132, 66];
+    const mid = from + Math.round(span / 2);
+    const vNow = val[days], iNow = inv[days], g = vNow - iNow;
+    const k = s.k || 0;
+    const label = { plan: 'Weekly plan', once: 'One-time', missed: 'Missed · not enough cash', paused: 'Plan paused', stopped: 'Plan stopped' };
+    const rows = ev.slice().sort((x, y) => y.d - x.d).slice(0, 4).map((e) => { const t = dayDate(e.d);
+      return { date: W[t.getDay()] + ', ' + short(t), sub: label[e.t], amt: e.amt ? '$' + e.amt.toFixed(2) : '',
+        subStyle: 'font-size: 12px; color: ' + (e.t === 'missed' ? '#B5532A' : '#5E5E62'),
+        amtStyle: e.t === 'missed' ? 'color: #8A8985; text-decoration: line-through' : '' }; });
+    const buys = ev.filter((e) => e.t === 'plan' || e.t === 'once').length;
+    const missed = mode === 'Stopped' ? 0 : ev.filter((e) => e.t === 'missed').length;
+    const first = dayDate(Math.min(...ev.map((e) => e.d)));
+    const historyLine = buys === 1 ? 'Invested once · ' + (days === 0 ? 'today' : short(first))
+      : 'Since ' + short(first) + ' · ' + buys + ' investments' + (missed ? ' · ' + missed + ' missed' : '');
+    const hasPlan = mode === 'SIP' || mode === 'Paused';
+    return {
+      hasPlan, noPlan: !hasPlan, manyRows: ev.length > 4,
+      chipWord: mode === 'Paused' ? 'Paused' : 'Active', chipDot: 'width: 8px; height: 8px; border-radius: 999px; background: ' + (mode === 'Paused' ? '#8A8985' : '#2E7D4F'),
+      planTitle: mode === 'Paused' ? 'Auto invest is paused' : 'Auto invest is on',
+      planLine: mode === 'Paused' ? '$10 a week · paused 1 Dec' : '$10 a week · next tomorrow',
+      planIconD: mode === 'Paused' ? 'M9 6v12M15 6v12' : 'M19 12a7 7 0 0 1-12 5M5 12a7 7 0 0 1 12-5M17 3v4h-4M7 21v-4h4',
+      valNow: fmt(vNow), invNow: '$' + iNow.toLocaleString('en-US'),
+      gainNow: (g >= 0 ? '+' : '−') + fmt(Math.abs(g)) + ' (' + (g >= 0 ? '+' : '−') + Math.abs(iNow ? g / iNow * 100 : 0).toFixed(1) + '%)',
+      gainStyle: 'color: ' + (g > 0.004 ? '#2E7D4F' : g < -0.004 ? '#B5532A' : '#0B0B0C'),
+      historyLine,
+      hasChart: days > 0, noChart: days === 0,
+      rangeWord: days === 0 ? 'Today' : (range === 'All' ? 'Since ' + short(dayDate(0)) : 'Last ' + { '1M': 'month', '6M': '6 months', '1Y': 'year' }[range]),
+      yTop: ax(top), yMid: ax(a0 + step), yLow: ax(a0),
+      xTicks: [short(dayDate(from)), short(dayDate(mid)), 'Today'],
+      lineD, invD, areaD, endX: end[0].toFixed(1), endY: end[1].toFixed(1),
+      lineCls: 'ln ' + col + (k % 2 ? ' draw-a' : ' draw-b'), areaCls: 'area ' + col + (k % 2 ? ' fade-a' : ' fade-b'),
+      hxCls: 'hx ' + (k % 2 ? 'fade-a' : 'fade-b'), haloCls: 'halo ' + col, ptCls: 'pt ' + col, fadeCls: k % 2 ? 'fade-a' : 'fade-b',
+      legendSwatch: 'width: 14px; height: 3px; border-radius: 2px; background: ' + (col === 'green' ? '#3E8E66' : '#3F86C8'),
+      dayOneDot: 'width: 12px; height: 12px; border-radius: 999px; background: ' + (col === 'green' ? '#3E8E66' : '#3F86C8') + '; box-shadow: 0 0 0 7px ' + (col === 'green' ? 'rgba(62,142,102,.18)' : 'rgba(63,134,200,.18)'),
+      chartAria: 'Your value ' + fmt(vNow) + ', from ' + ax(a0) + ' to ' + ax(top),
+      ranges: keys.map((r) => { const ok = avail(r) && days > 0; return { label: r, off: ok ? 'false' : 'true', cls: 'seg' + (r === range && days > 0 ? ' active' : '') + (ok ? '' : ' off'), pick: () => { if (ok && r !== range) this.setState({ range: r, k: k + 1 }); } }; }),
+      rows, listTitle: sip ? 'Payments' : 'Activity'
+    };
+  }
+}
+</script>
+</body>
+</html>

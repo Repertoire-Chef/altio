@@ -226,6 +226,11 @@ export const planPayments = pgTable(
     attempts: integer('attempts').notNull().default(0),
     nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
     investmentId: uuid('investment_id').references(() => investments.id),
+    /**
+     * Why a payment was missed, for the user: not enough cash, the buy kept failing, the wallet couldn't sign, the
+     * server wasn't running that day, or the plan was paused / stopped before it ran.
+     */
+    missReason: text('miss_reason', { enum: ['cash', 'failed', 'wallet', 'offline', 'paused', 'stopped'] }),
     /** Why the last attempt failed or why it was missed, for us. */
     error: text('error'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -263,3 +268,17 @@ export const depositSync = pgTable('deposit_sync', {
   lastSignature: text('last_signature'),
   syncedAt: timestamp('synced_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** What happened to a plan and when: shown on the fund page ("Plan paused", "paused 1 Dec"). */
+export const planEvents = pgTable(
+  'plan_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    planId: uuid('plan_id')
+      .notNull()
+      .references(() => plans.id),
+    kind: text('kind', { enum: ['started', 'paused', 'resumed', 'stopped'] }).notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('plan_events_plan').on(t.planId, t.at)],
+);

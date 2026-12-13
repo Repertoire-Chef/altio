@@ -77,7 +77,8 @@ export function Segmented<K extends string>({
   muted = colors.ink2,
   label,
 }: {
-  options: { key: K; label: ReactNode }[];
+  /** `disabled`: greyed and not tappable (e.g. a chart range longer than the history). */
+  options: { key: K; label: ReactNode; disabled?: boolean }[];
   value: K;
   onChange: (k: K) => void;
   height?: number;
@@ -116,10 +117,12 @@ export function Segmented<K extends string>({
             key={o.key}
             role="radio"
             aria-checked={on}
+            aria-disabled={o.disabled}
+            disabled={o.disabled}
             onPress={() => onChange(o.key)}
             style={[styles.segBtn, { height }, on && thumbW === 0 && styles.segOn]}>
             {typeof o.label === 'string' ? (
-              <Text style={[on ? type.segmentOn : type.segment, { color: on ? colors.ink : muted }]}>{o.label}</Text>
+              <Text style={[on ? type.segmentOn : type.segment, { color: on ? colors.ink : o.disabled ? colors.segOff : muted }]}>{o.label}</Text>
             ) : (
               o.label
             )}

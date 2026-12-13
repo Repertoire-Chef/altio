@@ -17,7 +17,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Add money \u00b7 after Copy",
+      "title": "Add money · after Copy",
       "w": 390,
       "x": 470,
       "y": 7800
@@ -35,7 +35,7 @@
     "Chart-Colours.dc.html": {
       "h": 640,
       "page": "fundpages",
-      "title": "Estimate chart \u00b7 colour options",
+      "title": "Estimate chart · colour options",
       "w": 1696,
       "x": 1410,
       "y": 2554
@@ -43,7 +43,7 @@
     "Chart-Grain.dc.html": {
       "h": 640,
       "page": "fundpages",
-      "title": "Option 01 \u00b7 grain versions",
+      "title": "Option 01 · grain versions",
       "w": 1352,
       "x": 2842,
       "y": 4074
@@ -51,7 +51,7 @@
     "Chart-SkyFill.dc.html": {
       "h": 640,
       "page": "fundpages",
-      "title": "Option 05 \u00b7 sky-fill variations",
+      "title": "Option 05 · sky-fill variations",
       "w": 2000,
       "x": 1410,
       "y": 3314
@@ -71,7 +71,7 @@
       "is_interactive": true,
       "page": "collapse",
       "radius": 44,
-      "title": "Fund group \u00b7 collapsed",
+      "title": "Fund group · collapsed",
       "w": 390,
       "x": 1410,
       "y": 0
@@ -81,7 +81,7 @@
       "is_interactive": true,
       "page": "collapse",
       "radius": 44,
-      "title": "Fund group \u00b7 scroll me",
+      "title": "Fund group · scroll me",
       "w": 390,
       "x": 940,
       "y": 0
@@ -91,7 +91,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "After tap \u00b7 Tokenized ETFs (old, before real data)",
+      "title": "After tap · Tokenized ETFs (old, before real data)",
       "w": 390,
       "x": 0,
       "y": 3394
@@ -101,7 +101,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "After tap \u00b7 Real-world income (old, before real data)",
+      "title": "After tap · Real-world income (old, before real data)",
       "w": 390,
       "x": 470,
       "y": 3394
@@ -111,7 +111,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "After tap \u00b7 RWA loops (old, before real data)",
+      "title": "After tap · RWA loops (old, before real data)",
       "w": 390,
       "x": 940,
       "y": 3394
@@ -130,7 +130,7 @@
       "h": 1290,
       "page": "fundpages",
       "radius": 44,
-      "title": "ETF \u00b7 before (full length)",
+      "title": "ETF · before (full length)",
       "w": 390,
       "x": 0,
       "y": 2554
@@ -139,7 +139,7 @@
       "h": 1500,
       "page": "fundpages",
       "radius": 44,
-      "title": "ETF \u00b7 your SIP (full length)",
+      "title": "ETF · your SIP (full length)",
       "w": 390,
       "x": 0,
       "y": 4374
@@ -147,19 +147,19 @@
     "Fund-Etf-SIP.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "page": "confirmed",
+      "page": "fundpages",
       "radius": 44,
-      "title": "ETF \u00b7 your SIP",
+      "title": "ETF · your SIP (old, replaced by After investing v2)",
       "w": 390,
       "x": 0,
-      "y": 3900
+      "y": 6474
     },
     "Fund-Etf.dc.html": {
       "h": 844,
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "ETF \u00b7 before investing",
+      "title": "ETF · before investing",
       "w": 390,
       "x": 0,
       "y": 2600
@@ -168,7 +168,7 @@
       "h": 1410,
       "page": "fundpages",
       "radius": 44,
-      "title": "Loop \u00b7 before (full length)",
+      "title": "Loop · before (full length)",
       "w": 390,
       "x": 940,
       "y": 2554
@@ -177,7 +177,7 @@
       "h": 1800,
       "page": "fundpages",
       "radius": 44,
-      "title": "Loop \u00b7 your SIP (full length)",
+      "title": "Loop · your SIP (full length)",
       "w": 390,
       "x": 940,
       "y": 4374
@@ -185,19 +185,19 @@
     "Fund-Loop-SIP.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "page": "confirmed",
+      "page": "fundpages",
       "radius": 44,
-      "title": "Loop \u00b7 your SIP",
+      "title": "Loop · your SIP (old, replaced by After investing v2)",
       "w": 390,
       "x": 940,
-      "y": 3900
+      "y": 6474
     },
     "Fund-Loop.dc.html": {
       "h": 844,
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Loop \u00b7 before investing",
+      "title": "Loop · before investing",
       "w": 390,
       "x": 940,
       "y": 2600
@@ -207,7 +207,7 @@
       "is_interactive": true,
       "page": "collapse",
       "radius": 44,
-      "title": "Fund page \u00b7 collapsed",
+      "title": "Fund page · collapsed",
       "w": 390,
       "x": 2350,
       "y": 0
@@ -217,16 +217,36 @@
       "is_interactive": true,
       "page": "collapse",
       "radius": 44,
-      "title": "Fund page \u00b7 scroll me",
+      "title": "Fund page · scroll me",
       "w": 390,
       "x": 1880,
       "y": 0
+    },
+    "Fund-Vault-Est-Demo.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "estchart",
+      "radius": 44,
+      "title": "Auto demo · plays by itself",
+      "w": 390,
+      "x": 470,
+      "y": 290
+    },
+    "Fund-Vault-Est.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "estchart",
+      "radius": 44,
+      "title": "Try it · tap − / +, week / month, periods",
+      "w": 390,
+      "x": 0,
+      "y": 290
     },
     "Fund-Vault-Full.dc.html": {
       "h": 1310,
       "page": "fundpages",
       "radius": 44,
-      "title": "RWA vault \u00b7 before (full length)",
+      "title": "RWA vault · before (full length)",
       "w": 390,
       "x": 470,
       "y": 2554
@@ -236,7 +256,7 @@
       "is_interactive": true,
       "page": "fundpages",
       "radius": 44,
-      "title": "Compare \u00b7 RWA vault with light lime chart",
+      "title": "Compare · RWA vault with light lime chart",
       "w": 390,
       "x": -470,
       "y": 2554
@@ -245,7 +265,7 @@
       "h": 1540,
       "page": "fundpages",
       "radius": 44,
-      "title": "RWA vault \u00b7 your SIP (full length)",
+      "title": "RWA vault · your SIP (full length)",
       "w": 390,
       "x": 470,
       "y": 4374
@@ -253,19 +273,19 @@
     "Fund-Vault-SIP.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "page": "confirmed",
+      "page": "fundpages",
       "radius": 44,
-      "title": "RWA vault \u00b7 your SIP",
+      "title": "RWA vault · your SIP (old, replaced by After investing v2)",
       "w": 390,
       "x": 470,
-      "y": 3900
+      "y": 6474
     },
     "Fund-Vault.dc.html": {
       "h": 844,
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "RWA vault \u00b7 before investing",
+      "title": "RWA vault · before investing",
       "w": 390,
       "x": 470,
       "y": 2600
@@ -275,7 +295,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "C3 \u00b7 Collections carousel + trending list",
+      "title": "C3 · Collections carousel + trending list",
       "w": 390,
       "x": 1410,
       "y": 964
@@ -285,7 +305,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "C4 \u00b7 Trending spotlight + kind tiles",
+      "title": "C4 · Trending spotlight + kind tiles",
       "w": 390,
       "x": 1880,
       "y": 964
@@ -295,7 +315,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "C5 \u00b7 One tab bar, image changes per tab",
+      "title": "C5 · One tab bar, image changes per tab",
       "w": 390,
       "x": 2350,
       "y": 964
@@ -305,7 +325,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "C2 \u00b7 Collections + Trending",
+      "title": "C2 · Collections + Trending",
       "w": 390,
       "x": 940,
       "y": 964
@@ -315,7 +335,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "C \u00b7 Collections",
+      "title": "C · Collections",
       "w": 390,
       "x": 940,
       "y": 0
@@ -330,12 +350,92 @@
       "x": 1410,
       "y": 0
     },
+    "Funds-Real-Autopilot.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "Name: Autopilot",
+      "w": 390,
+      "x": 940,
+      "y": 290
+    },
+    "Funds-Real-Grow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "Name: Grow",
+      "w": 390,
+      "x": 1410,
+      "y": 290
+    },
+    "Funds-Real-Plans.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "Name: Plans",
+      "w": 390,
+      "x": 470,
+      "y": 290
+    },
+    "Funds-Real-Risk-Bars.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "C · Ink bars",
+      "w": 390,
+      "x": 940,
+      "y": 3138
+    },
+    "Funds-Real-Risk-Dusk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "D · Day to night",
+      "w": 390,
+      "x": 1410,
+      "y": 3138
+    },
+    "Funds-Real-Risk-Ink.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "B · Ink fill",
+      "w": 390,
+      "x": 470,
+      "y": 3138
+    },
+    "Funds-Real-Risk-Sky.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "A · Sky blues",
+      "w": 390,
+      "x": 0,
+      "y": 3138
+    },
+    "Funds-Real.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "fundsreal",
+      "radius": 44,
+      "title": "Name: Auto invest (recommended)",
+      "w": 390,
+      "x": 0,
+      "y": 290
+    },
     "Funds-Risk.dc.html": {
       "h": 844,
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "B \u00b7 Risk ladder + type filter",
+      "title": "B · Risk ladder + type filter",
       "w": 390,
       "x": 470,
       "y": 0
@@ -345,7 +445,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "1 \u00b7 Your SIPs strip on top",
+      "title": "1 · Your SIPs strip on top",
       "w": 390,
       "x": 0,
       "y": 2150
@@ -355,7 +455,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Auto invest \u00b7 Your plans",
+      "title": "Auto invest · Your plans",
       "w": 390,
       "x": 470,
       "y": 1300
@@ -365,7 +465,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "A \u00b7 Shelves by goal",
+      "title": "A · Shelves by goal",
       "w": 390,
       "x": 0,
       "y": 0
@@ -375,7 +475,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "2 \u00b7 Switch: Your SIPs",
+      "title": "2 · Switch: Your SIPs",
       "w": 390,
       "x": 940,
       "y": 2150
@@ -385,7 +485,7 @@
       "is_interactive": true,
       "page": "funds",
       "radius": 44,
-      "title": "2 \u00b7 Switch: Explore",
+      "title": "2 · Switch: Explore",
       "w": 390,
       "x": 470,
       "y": 2150
@@ -395,9 +495,59 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Auto invest \u00b7 Explore",
+      "title": "Auto invest · Explore",
       "w": 390,
       "x": 0,
+      "y": 1300
+    },
+    "Group-Core.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Core funds",
+      "w": 390,
+      "x": 940,
+      "y": 1300
+    },
+    "Group-HighRisk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Leveraged",
+      "w": 390,
+      "x": 2820,
+      "y": 1300
+    },
+    "Group-Income.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Managed income",
+      "w": 390,
+      "x": 1880,
+      "y": 1300
+    },
+    "Group-Lending.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Direct lending",
+      "w": 390,
+      "x": 2350,
+      "y": 1300
+    },
+    "Group-Stocks.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Top companies",
+      "w": 390,
+      "x": 1410,
       "y": 1300
     },
     "Home-A-Actions-Full.dc.html": {
@@ -405,7 +555,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "A + quick actions (card) \u00b7 full length",
+      "title": "A + quick actions (card) · full length",
       "w": 390,
       "x": 1410,
       "y": 5610
@@ -415,7 +565,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "A + quick actions (sky) \u00b7 full length",
+      "title": "A + quick actions (sky) · full length",
       "w": 390,
       "x": 1880,
       "y": 5610
@@ -445,7 +595,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "A \u00b7 Sky header \u00b7 full length",
+      "title": "A · Sky header · full length",
       "w": 390,
       "x": 470,
       "y": 1300
@@ -455,7 +605,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "A + switch tabs \u00b7 full length",
+      "title": "A + switch tabs · full length",
       "w": 390,
       "x": 940,
       "y": 3640
@@ -475,7 +625,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "A + sticky tabs \u00b7 full length",
+      "title": "A + sticky tabs · full length",
       "w": 390,
       "x": 1410,
       "y": 3640
@@ -495,7 +645,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "A \u00b7 Sky header",
+      "title": "A · Sky header",
       "w": 390,
       "x": 470,
       "y": 0
@@ -505,7 +655,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "B \u00b7 This week \u00b7 full length",
+      "title": "B · This week · full length",
       "w": 390,
       "x": 940,
       "y": 1300
@@ -515,7 +665,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "B \u00b7 This week",
+      "title": "B · This week",
       "w": 390,
       "x": 940,
       "y": 0
@@ -525,7 +675,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "C \u00b7 SIP cards \u00b7 full length",
+      "title": "C · SIP cards · full length",
       "w": 390,
       "x": 1410,
       "y": 1300
@@ -535,7 +685,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "C \u00b7 SIP cards",
+      "title": "C · SIP cards",
       "w": 390,
       "x": 1410,
       "y": 0
@@ -545,7 +695,7 @@
       "is_interactive": true,
       "page": "collapse",
       "radius": 44,
-      "title": "Home \u00b7 collapsed",
+      "title": "Home · collapsed",
       "w": 390,
       "x": 470,
       "y": 0
@@ -555,7 +705,7 @@
       "is_interactive": true,
       "page": "collapse",
       "radius": 44,
-      "title": "Home \u00b7 scroll me",
+      "title": "Home · scroll me",
       "w": 390,
       "x": 0,
       "y": 0
@@ -565,7 +715,7 @@
       "is_interactive": true,
       "page": "home",
       "radius": 44,
-      "title": "New user \u00b7 nothing invested yet \u00b7 full length",
+      "title": "New user · nothing invested yet · full length",
       "w": 390,
       "x": 0,
       "y": 1300
@@ -575,7 +725,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Home \u00b7 new user",
+      "title": "Home · new user",
       "w": 390,
       "x": 1880,
       "y": 0
@@ -585,10 +735,289 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Home \u00b7 A + quick actions",
+      "title": "Home · A + quick actions",
       "w": 390,
       "x": 1410,
       "y": 0
+    },
+    "Icons-Ink-Core.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "A · Ink: black circle, white glyph (gold glyph for Gold)",
+      "w": 390,
+      "x": 0,
+      "y": 290
+    },
+    "Icons-Ink-HighRisk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Ink · HighRisk",
+      "w": 390,
+      "x": 1880,
+      "y": 290
+    },
+    "Icons-Ink-Income.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Ink · Income",
+      "w": 390,
+      "x": 940,
+      "y": 290
+    },
+    "Icons-Ink-Lending.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Ink · Lending",
+      "w": 390,
+      "x": 1410,
+      "y": 290
+    },
+    "Icons-Ink-Stocks.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Ink · Stocks",
+      "w": 390,
+      "x": 470,
+      "y": 290
+    },
+    "Icons-Sheet.dc.html": {
+      "h": 640,
+      "page": "icons",
+      "radius": 24,
+      "title": "All 17 icons · both styles",
+      "w": 900,
+      "x": 0,
+      "y": -760
+    },
+    "Icons-Sky-Core.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "B · Sky: soft risk-colour circle, black glyph",
+      "w": 390,
+      "x": 0,
+      "y": 1390
+    },
+    "Icons-Sky-HighRisk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Sky · HighRisk",
+      "w": 390,
+      "x": 1880,
+      "y": 1390
+    },
+    "Icons-Sky-Income.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Sky · Income",
+      "w": 390,
+      "x": 940,
+      "y": 1390
+    },
+    "Icons-Sky-Lending.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Sky · Lending",
+      "w": 390,
+      "x": 1410,
+      "y": 1390
+    },
+    "Icons-Sky-Stocks.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "icons",
+      "radius": 44,
+      "title": "Sky · Stocks",
+      "w": 390,
+      "x": 470,
+      "y": 1390
+    },
+    "Login-Code-Boxes-Breathe.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "4 · Breathe",
+      "w": 390,
+      "x": 1410,
+      "y": 3138
+    },
+    "Login-Code-Boxes-Chase.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "3 · Chase",
+      "w": 390,
+      "x": 940,
+      "y": 3138
+    },
+    "Login-Code-Boxes-Join.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "5 · Join into one bar",
+      "w": 390,
+      "x": 1880,
+      "y": 3138
+    },
+    "Login-Code-Boxes-Shimmer.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "2 · Shimmer",
+      "w": 390,
+      "x": 470,
+      "y": 3138
+    },
+    "Login-Code-Boxes-Wave.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "1 · Wave",
+      "w": 390,
+      "x": 0,
+      "y": 3138
+    },
+    "Login-Code-Verify-Error.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Verify code · wrong code",
+      "w": 390,
+      "x": 1880,
+      "y": 13000
+    },
+    "Login-Code-Verify-Slow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Verify code · slow",
+      "w": 390,
+      "x": 2350,
+      "y": 13000
+    },
+    "Login-Code-Verify.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Verify code · success",
+      "w": 390,
+      "x": 1410,
+      "y": 13000
+    },
+    "Login-Email-Send-Error.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Send code · failed",
+      "w": 390,
+      "x": 940,
+      "y": 13000
+    },
+    "Login-Email-Send-Slow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Send code · slow",
+      "w": 390,
+      "x": 470,
+      "y": 13000
+    },
+    "Login-Email-Send.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Send code · success",
+      "w": 390,
+      "x": 0,
+      "y": 13000
+    },
+    "Login-Google-Button-Error.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Google sign-in · failed",
+      "w": 390,
+      "x": 940,
+      "y": 11700
+    },
+    "Login-Google-Button-Slow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Google sign-in · slow",
+      "w": 390,
+      "x": 470,
+      "y": 11700
+    },
+    "Login-Google-Button.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Google sign-in · success",
+      "w": 390,
+      "x": 0,
+      "y": 11700
+    },
+    "Login-Google-Sky-Error.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "B · sign-in failed",
+      "w": 390,
+      "x": 1410,
+      "y": 290
+    },
+    "Login-Google-Sky-Slow.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "B · slow connection",
+      "w": 390,
+      "x": 940,
+      "y": 290
+    },
+    "Login-Google-Sky.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "loginfb",
+      "radius": 44,
+      "title": "B · Sky takes over",
+      "w": 390,
+      "x": 470,
+      "y": 290
     },
     "Main.dc.html": {
       "h": 844,
@@ -605,7 +1034,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "2 \u00b7 Centre Trade button + action sheet",
+      "title": "2 · Centre Trade button + action sheet",
       "w": 390,
       "x": 470,
       "y": 0
@@ -615,7 +1044,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "6 \u00b7 Hub menu",
+      "title": "6 · Hub menu",
       "w": 390,
       "x": 2350,
       "y": 0
@@ -635,7 +1064,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "3 \u00b7 Pop",
+      "title": "3 · Pop",
       "w": 390,
       "x": 940,
       "y": 1300
@@ -645,7 +1074,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "1 \u00b7 Slide",
+      "title": "1 · Slide",
       "w": 390,
       "x": 0,
       "y": 1300
@@ -655,7 +1084,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "2 \u00b7 Stretch",
+      "title": "2 · Stretch",
       "w": 390,
       "x": 470,
       "y": 1300
@@ -665,7 +1094,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Nav motion \u00b7 stretch + hide on scroll",
+      "title": "Nav motion · stretch + hide on scroll",
       "w": 390,
       "x": 0,
       "y": 10400
@@ -675,7 +1104,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "3 \u00b7 Floating pill",
+      "title": "3 · Floating pill",
       "w": 390,
       "x": 940,
       "y": 0
@@ -685,7 +1114,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "4 \u00b7 Sky dock",
+      "title": "4 · Sky dock",
       "w": 390,
       "x": 1410,
       "y": 0
@@ -695,7 +1124,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "7 \u00b7 Mix of 3 + 4: floating sky pill",
+      "title": "7 · Mix of 3 + 4: floating sky pill",
       "w": 390,
       "x": 2820,
       "y": 0
@@ -705,7 +1134,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "1 \u00b7 Classic tab bar",
+      "title": "1 · Classic tab bar",
       "w": 390,
       "x": 0,
       "y": 0
@@ -715,7 +1144,7 @@
       "is_interactive": true,
       "page": "nav",
       "radius": 44,
-      "title": "5 \u00b7 Top tabs + Trade button",
+      "title": "5 · Top tabs + Trade button",
       "w": 390,
       "x": 1880,
       "y": 0
@@ -725,7 +1154,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Start a SIP \u00b7 1 amount + calendar (monthly)",
+      "title": "Start a SIP · 1 amount + calendar (monthly)",
       "w": 390,
       "x": 0,
       "y": 6500
@@ -735,7 +1164,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Start a SIP \u00b7 schedule sheet (weekly)",
+      "title": "Start a SIP · schedule sheet (weekly)",
       "w": 390,
       "x": 470,
       "y": 5200
@@ -745,7 +1174,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Start a SIP \u00b7 1 amount (weekly)",
+      "title": "Start a SIP · 1 amount (weekly)",
       "w": 390,
       "x": 0,
       "y": 5200
@@ -755,7 +1184,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Success \u00b7 clouds part (animated)",
+      "title": "Success · clouds part (animated)",
       "w": 390,
       "x": 0,
       "y": 2508
@@ -765,7 +1194,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Success \u00b7 growing bars (animated)",
+      "title": "Success · growing bars (animated)",
       "w": 390,
       "x": 1880,
       "y": 2508
@@ -775,7 +1204,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Success \u00b7 fly through clouds (animated)",
+      "title": "Success · fly through clouds (animated)",
       "w": 390,
       "x": 1410,
       "y": 2508
@@ -785,7 +1214,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Success \u00b7 sunrise (animated)",
+      "title": "Success · sunrise (animated)",
       "w": 390,
       "x": 940,
       "y": 2508
@@ -805,7 +1234,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Failure backdrop \u00b7 Distant storm",
+      "title": "Failure backdrop · Distant storm",
       "w": 390,
       "x": 940,
       "y": 5016
@@ -815,7 +1244,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Failure backdrop \u00b7 Low mist",
+      "title": "Failure backdrop · Low mist",
       "w": 390,
       "x": 1410,
       "y": 5016
@@ -825,7 +1254,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Failure backdrop \u00b7 Plain overcast",
+      "title": "Failure backdrop · Plain overcast",
       "w": 390,
       "x": 470,
       "y": 5016
@@ -835,7 +1264,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Failure backdrop \u00b7 Thin wisps",
+      "title": "Failure backdrop · Thin wisps",
       "w": 390,
       "x": 0,
       "y": 5016
@@ -845,7 +1274,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Issue \u00b7 storm rolls in (animated)",
+      "title": "Issue · storm rolls in (animated)",
       "w": 390,
       "x": 470,
       "y": 2508
@@ -855,7 +1284,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Issue \u00b7 cloud covers the sun (animated)",
+      "title": "Issue · cloud covers the sun (animated)",
       "w": 390,
       "x": 2350,
       "y": 2508
@@ -865,7 +1294,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Result \u00b7 failure (monthly)",
+      "title": "Result · failure (monthly)",
       "w": 390,
       "x": 1410,
       "y": 6500
@@ -875,7 +1304,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Result \u00b7 failure",
+      "title": "Result · failure",
       "w": 390,
       "x": 1880,
       "y": 5200
@@ -885,7 +1314,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Result \u00b7 success (monthly)",
+      "title": "Result · success (monthly)",
       "w": 390,
       "x": 940,
       "y": 6500
@@ -895,7 +1324,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Result \u00b7 success",
+      "title": "Result · success",
       "w": 390,
       "x": 1410,
       "y": 5200
@@ -905,7 +1334,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Start a SIP \u00b7 2 review (monthly)",
+      "title": "Start a SIP · 2 review (monthly)",
       "w": 390,
       "x": 470,
       "y": 6500
@@ -915,7 +1344,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Start a SIP \u00b7 2 review (weekly)",
+      "title": "Start a SIP · 2 review (weekly)",
       "w": 390,
       "x": 940,
       "y": 5200
@@ -925,7 +1354,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Fly-through \u00b7 7s wait \u2192 failure (loops)",
+      "title": "Fly-through · 7s wait → failure (loops)",
       "w": 390,
       "x": 1410,
       "y": 3762
@@ -935,7 +1364,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Fly-through \u00b7 7s wait \u2192 success (loops)",
+      "title": "Fly-through · 7s wait → success (loops)",
       "w": 390,
       "x": 940,
       "y": 3762
@@ -945,7 +1374,7 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Sunrise \u00b7 20s wait \u2192 failure",
+      "title": "Sunrise · 20s wait → failure",
       "w": 390,
       "x": 470,
       "y": 3762
@@ -955,17 +1384,27 @@
       "is_interactive": true,
       "page": "startsip",
       "radius": 44,
-      "title": "Sunrise \u00b7 20s wait \u2192 success",
+      "title": "Sunrise · 20s wait → success",
       "w": 390,
       "x": 0,
       "y": 3762
+    },
+    "Tap-Feedback.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "confirmed",
+      "radius": 44,
+      "title": "Tap feedback · press and hold",
+      "w": 390,
+      "x": 0,
+      "y": 14300
     },
     "Welcome-Aura.dc.html": {
       "h": 844,
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "F \u00b7 Aura gradient",
+      "title": "F · Aura gradient",
       "w": 390,
       "x": 3396,
       "y": 1300
@@ -975,7 +1414,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "G \u00b7 Motion blur crowd",
+      "title": "G · Motion blur crowd",
       "w": 390,
       "x": 562,
       "y": 1300
@@ -985,7 +1424,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "B \u00b7 Welcome (dusk sky, frosted card)",
+      "title": "B · Welcome (dusk sky, frosted card)",
       "w": 390,
       "x": 470,
       "y": 0
@@ -995,7 +1434,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "C \u00b7 Analog film (field & horizon)",
+      "title": "C · Analog film (field & horizon)",
       "w": 390,
       "x": 0,
       "y": 1300
@@ -1005,7 +1444,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "K \u00b7 Dotted globe",
+      "title": "K · Dotted globe",
       "w": 390,
       "x": 1880,
       "y": 2600
@@ -1015,7 +1454,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "E \u00b7 Editorial grid",
+      "title": "E · Editorial grid",
       "w": 390,
       "x": 2865,
       "y": 1300
@@ -1025,7 +1464,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "J \u00b7 Newsprint halftone",
+      "title": "J · Newsprint halftone",
       "w": 390,
       "x": 1410,
       "y": 2600
@@ -1035,7 +1474,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "D \u00b7 Night (dark mode)",
+      "title": "D · Night (dark mode)",
       "w": 390,
       "x": 2334,
       "y": 1300
@@ -1045,7 +1484,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "H \u00b7 Skyscrapers (business district)",
+      "title": "H · Skyscrapers (business district)",
       "w": 390,
       "x": 1123,
       "y": 1300
@@ -1055,7 +1494,7 @@
       "is_interactive": true,
       "page": "styles",
       "radius": 44,
-      "title": "I \u00b7 Night light trails",
+      "title": "I · Night light trails",
       "w": 390,
       "x": 940,
       "y": 2600
@@ -1065,7 +1504,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Withdraw \u00b7 1 amount (address pasted)",
+      "title": "Withdraw · 1 amount (address pasted)",
       "w": 390,
       "x": 470,
       "y": 9100
@@ -1075,7 +1514,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Withdraw \u00b7 1 amount",
+      "title": "Withdraw · 1 amount",
       "w": 390,
       "x": 0,
       "y": 9100
@@ -1085,7 +1524,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Withdraw \u00b7 failure",
+      "title": "Withdraw · failure",
       "w": 390,
       "x": 1880,
       "y": 9100
@@ -1095,7 +1534,7 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Withdraw \u00b7 success",
+      "title": "Withdraw · success",
       "w": 390,
       "x": 1410,
       "y": 9100
@@ -1105,340 +1544,60 @@
       "is_interactive": true,
       "page": "confirmed",
       "radius": 44,
-      "title": "Withdraw \u00b7 2 review",
+      "title": "Withdraw · 2 review",
       "w": 390,
       "x": 940,
       "y": 9100
     },
-    "Login-Google-Button.dc.html": {
+    "Hold-Day1.dc.html": {
       "w": 390,
       "h": 844,
       "radius": 44,
       "is_interactive": true,
       "x": 0,
-      "y": 11700,
-      "title": "Google sign-in \u00b7 success",
+      "y": 3900,
+      "title": "After investing · first day (no chart yet)",
       "page": "confirmed"
     },
-    "Login-Google-Sky.dc.html": {
+    "Hold-Once.dc.html": {
       "w": 390,
       "h": 844,
       "radius": 44,
       "is_interactive": true,
       "x": 470,
-      "y": 290,
-      "title": "B \u00b7 Sky takes over",
-      "page": "loginfb"
+      "y": 3900,
+      "title": "After investing · invested once",
+      "page": "confirmed"
     },
-    "Login-Google-Sky-Slow.dc.html": {
+    "Hold-SIP.dc.html": {
       "w": 390,
       "h": 844,
       "radius": 44,
       "is_interactive": true,
       "x": 940,
-      "y": 290,
-      "title": "B \u00b7 slow connection",
-      "page": "loginfb"
+      "y": 3900,
+      "title": "After investing · Auto invest on",
+      "page": "confirmed"
     },
-    "Login-Google-Sky-Error.dc.html": {
+    "Hold-Paused.dc.html": {
       "w": 390,
       "h": 844,
       "radius": 44,
       "is_interactive": true,
       "x": 1410,
-      "y": 290,
-      "title": "B \u00b7 sign-in failed",
-      "page": "loginfb"
-    },
-    "Login-Email-Send.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 0,
-      "y": 13000,
-      "title": "Send code \u00b7 success",
+      "y": 3900,
+      "title": "After investing · Auto invest paused",
       "page": "confirmed"
     },
-    "Login-Email-Send-Slow.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 470,
-      "y": 13000,
-      "title": "Send code \u00b7 slow",
-      "page": "confirmed"
-    },
-    "Login-Email-Send-Error.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 940,
-      "y": 13000,
-      "title": "Send code \u00b7 failed",
-      "page": "confirmed"
-    },
-    "Login-Code-Verify.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1410,
-      "y": 13000,
-      "title": "Verify code \u00b7 success",
-      "page": "confirmed"
-    },
-    "Login-Code-Verify-Error.dc.html": {
+    "Hold-Stopped.dc.html": {
       "w": 390,
       "h": 844,
       "radius": 44,
       "is_interactive": true,
       "x": 1880,
-      "y": 13000,
-      "title": "Verify code \u00b7 wrong code",
+      "y": 3900,
+      "title": "After investing · plan stopped, then one-time",
       "page": "confirmed"
-    },
-    "Login-Code-Verify-Slow.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 2350,
-      "y": 13000,
-      "title": "Verify code \u00b7 slow",
-      "page": "confirmed"
-    },
-    "Login-Code-Boxes-Wave.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 0,
-      "y": 3138,
-      "title": "1 \u00b7 Wave",
-      "page": "loginfb"
-    },
-    "Login-Code-Boxes-Shimmer.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 470,
-      "y": 3138,
-      "title": "2 \u00b7 Shimmer",
-      "page": "loginfb"
-    },
-    "Login-Code-Boxes-Chase.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 940,
-      "y": 3138,
-      "title": "3 \u00b7 Chase",
-      "page": "loginfb"
-    },
-    "Login-Code-Boxes-Breathe.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1410,
-      "y": 3138,
-      "title": "4 \u00b7 Breathe",
-      "page": "loginfb"
-    },
-    "Login-Code-Boxes-Join.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1880,
-      "y": 3138,
-      "title": "5 \u00b7 Join into one bar",
-      "page": "loginfb"
-    },
-    "Tap-Feedback.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 0,
-      "y": 14300,
-      "title": "Tap feedback \u00b7 press and hold",
-      "page": "confirmed"
-    },
-    "Login-Google-Button-Slow.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 470,
-      "y": 11700,
-      "title": "Google sign-in \u00b7 slow",
-      "page": "confirmed"
-    },
-    "Login-Google-Button-Error.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 940,
-      "y": 11700,
-      "title": "Google sign-in \u00b7 failed",
-      "page": "confirmed"
-    },
-    "Funds-Real.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 0,
-      "y": 290,
-      "title": "Name: Auto invest (recommended)",
-      "page": "fundsreal"
-    },
-    "Funds-Real-Plans.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 470,
-      "y": 290,
-      "title": "Name: Plans",
-      "page": "fundsreal"
-    },
-    "Funds-Real-Autopilot.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 940,
-      "y": 290,
-      "title": "Name: Autopilot",
-      "page": "fundsreal"
-    },
-    "Funds-Real-Grow.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1410,
-      "y": 290,
-      "title": "Name: Grow",
-      "page": "fundsreal"
-    },
-    "Group-Core.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 940,
-      "y": 1300,
-      "title": "Core funds",
-      "page": "confirmed"
-    },
-    "Group-Stocks.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1410,
-      "y": 1300,
-      "title": "Top companies",
-      "page": "confirmed"
-    },
-    "Group-Income.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1880,
-      "y": 1300,
-      "title": "Managed income",
-      "page": "confirmed"
-    },
-    "Group-Lending.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 2350,
-      "y": 1300,
-      "title": "Direct lending",
-      "page": "confirmed"
-    },
-    "Group-HighRisk.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 2820,
-      "y": 1300,
-      "title": "Leveraged",
-      "page": "confirmed"
-    },
-    "Funds-Real-Risk-Sky.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 0,
-      "y": 3138,
-      "title": "A \u00b7 Sky blues",
-      "page": "fundsreal"
-    },
-    "Funds-Real-Risk-Ink.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 470,
-      "y": 3138,
-      "title": "B \u00b7 Ink fill",
-      "page": "fundsreal"
-    },
-    "Funds-Real-Risk-Bars.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 940,
-      "y": 3138,
-      "title": "C \u00b7 Ink bars",
-      "page": "fundsreal"
-    },
-    "Funds-Real-Risk-Dusk.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 1410,
-      "y": 3138,
-      "title": "D \u00b7 Day to night",
-      "page": "fundsreal"
-    },
-    "Fund-Vault-Est.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 0,
-      "y": 290,
-      "title": "Try it \u00b7 tap \u2212 / +, week / month, periods",
-      "page": "estchart"
-    },
-    "Fund-Vault-Est-Demo.dc.html": {
-      "w": 390,
-      "h": 844,
-      "radius": 44,
-      "is_interactive": true,
-      "x": 470,
-      "y": 290,
-      "title": "Auto demo \u00b7 plays by itself",
-      "page": "estchart"
     }
   },
   "createdOnFiles": {
@@ -1502,17 +1661,47 @@
     "frnote3",
     "oldcolstitle",
     "esttitle",
-    "estnote"
+    "estnote",
+    "ictitle",
+    "icnote",
+    "holdnote"
   ],
   "notes": {
     "collapsenote": {
       "fill": "gray",
       "page": "collapse",
       "size": 24,
-      "text": "Collapsing header (v2)\n\nThe sky itself shrinks into the bar:\n\u2022 As you scroll, the sky header moves up with the page\n\u2022 The big title fades out on the way\n\u2022 When only a 108px strip of sky is left, it stops and stays pinned at the top\n\u2022 The slim row (title + key button) fades in at the bottom of that strip\n\u2022 Home: the white card eases down a little so it tucks under the bar instead of overlapping it\n\nWhat the slim row keeps:\n\u2022 Home: total value and Add money\n\u2022 Fund group: back, name, number of funds, risk\n\u2022 Fund page: back, fund name, APY and risk\n\nTry it in Play on the 'scroll me' boards. 'collapsed' boards start scrolled (Tweak: start).",
+      "text": "Collapsing header (v2)\n\nThe sky itself shrinks into the bar:\n• As you scroll, the sky header moves up with the page\n• The big title fades out on the way\n• When only a 108px strip of sky is left, it stops and stays pinned at the top\n• The slim row (title + key button) fades in at the bottom of that strip\n• Home: the white card eases down a little so it tucks under the bar instead of overlapping it\n\nWhat the slim row keeps:\n• Home: total value and Add money\n• Fund group: back, name, number of funds, risk\n• Fund page: back, fund name, APY and risk\n\nTry it in Play on the 'scroll me' boards. 'collapsed' boards start scrolled (Tweak: start).",
       "w": 420,
       "x": 2820,
       "y": 0
+    },
+    "conftitle10": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "confirmed",
+      "text": "Sign-in feedback · Google",
+      "w": 240,
+      "x": 0,
+      "y": 11410
+    },
+    "conftitle11": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "confirmed",
+      "text": "Sign-in feedback · email",
+      "w": 240,
+      "x": 0,
+      "y": 12710
+    },
+    "conftitle12": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "confirmed",
+      "text": "Tap feedback",
+      "w": 240,
+      "x": 0,
+      "y": 14010
     },
     "conftitle2": {
       "kind": "title1",
@@ -1527,7 +1716,7 @@
       "kind": "title1",
       "maxW": 1330,
       "page": "confirmed",
-      "text": "Fund page \u00b7 before investing",
+      "text": "Fund page · before investing",
       "w": 240,
       "x": 0,
       "y": 2310
@@ -1536,7 +1725,7 @@
       "kind": "title1",
       "maxW": 1330,
       "page": "confirmed",
-      "text": "Fund page \u00b7 after investing (your SIP)",
+      "text": "Fund page · after investing (your SIP)",
       "w": 240,
       "x": 0,
       "y": 3610
@@ -1545,7 +1734,7 @@
       "kind": "title1",
       "maxW": 2270,
       "page": "confirmed",
-      "text": "Start a SIP \u00b7 weekly",
+      "text": "Start a SIP · weekly",
       "w": 240,
       "x": 0,
       "y": 4910
@@ -1554,7 +1743,7 @@
       "kind": "title1",
       "maxW": 1800,
       "page": "confirmed",
-      "text": "Start a SIP \u00b7 monthly",
+      "text": "Start a SIP · monthly",
       "w": 240,
       "x": 0,
       "y": 6210
@@ -1590,16 +1779,34 @@
       "fill": "gray",
       "page": "confirmed",
       "size": 24,
-      "text": "Confirmed so far\n\n\u2022 Look: dull white (#F4F3F0) and near-black (#0B0B0C), with soft, grainy sky images\n\u2022 Type: Inter Tight for headlines, Inter for text\n\u2022 Buttons: pill-shaped; black for the main action, outlined for the second\n\u2022 Sign-in: Google, or email + 6-digit code\n\u2022 Sections: Home, Explore, Trade, Funds, Portfolio\n\u2022 Navigation: floating black pill (idea 3)\n\u2022 Backup navigation: sky dock (idea 4), if 3 stops feeling right\n\u2022 Funds: real-world assets only; SIP only for RWA funds\n\u2022 Funds layout: collections (idea C). Backup: one tab bar (C5)\n\u2022 Money is shown only in dollars; stablecoins are handled by the platform\n\u2022 Fund page: one page, two states (before investing / your SIP)\n\u2022 Before: Estimate earnings card, ink bars (grey = your money, black = earnings)\n\u2022 After: simple 'Your value' line only; no SIP controls, Withdraw + Invest extra\n\u2022 Start a SIP: 2 steps (amount + schedule \u2192 review), paid from the in-app balance only\n\u2022 Schedule: one pill opens a sheet; Weekly (Mon\u2013Fri) or Monthly (calendar 1\u201328)\n\u2022 Confirm with 'Slide to start SIP'\n\u2022 Result: fly-through clouds while waiting; success clears to blue sky, failure clears to plain overcast with an X\n\u2022 Add money: one fixed screen (no scrolling). QR + address, Copy address (row 1) and Share (row 2, the phone's own share menu); 'Send only USDC on Solana' warning; Copied turns pale sky\n\u2022 Withdraw: 2 steps like Start a SIP. 1 amount + 'Use max' + Send to (Paste a Solana address) \u2192 2 review + 'Slide to withdraw' \u2192 fly-through result. Success shows 'View transaction' on Orb; 'Back to Home' always there\n\u2022 Funds: Explore | Your SIPs switch. Your SIPs = sky summary (total, earned, next payment) + one card per SIP + 'Start another SIP'\n\u2022 Home: sky header with total, white card with cash + 4 shortcuts (Add money, Withdraw, Your SIPs \u2192 Funds \u00b7 Your SIPs, Activity), then low-cash warning, Coming up, loop alert, Worth a look\n\u2022 New-user Home: sky header 'Start small. Let it grow.', 3 steps (Add money \u2192 Pick a fund \u2192 Start your SIP) with Add money button, then the 3 fund groups\n\u2022 Collapsing header on Home, fund groups and fund pages: the sky scrolls up and pins as a slim strip; title fades out, a slim row (back / name / risk; Home: total + Add money) fades in\n\u2022 Nav motion: Stretch (highlight's front edge leads, back edge catches up; label opens, icon bounces) + hide on scroll (pill slides away scrolling down, returns scrolling up)\n\u2022 Sign-in feedback: Google \u2014 the Google button turns into a spinner ('Signing you in' \u2192 'Getting your account ready'), slow note after ~6s, error note + 'Try Google again'. Email \u2014 one spinner on the button only, field locks; code checks itself after the 6th digit with the Wave boxes; wrong code = orange + shake. No '\u2026' next to spinners\n\u2022 Tap feedback: press-shrink everywhere (97% buttons, 98% sky cards), rows dim, icon buttons get a grey circle; spinner + ignore taps for slow actions; haptics only for main actions and results\n\u2022 Section renamed 'Auto invest' (nav tab label 'Invest' so the pill keeps its width); second tab 'Your plans'. SIP wording elsewhere stays until all screens are built\n\u2022 5 real groups from the strategy sheet: Core funds (lower), Top companies (medium\u2013high), Managed income (medium), Direct lending (medium\u2013high), Leveraged (high)\n\u2022 Risk markers D \u00b7 day to night: lower #7FB2E0, medium #E8C29A, medium\u2013high #D98A6A, high #3B2F6B, used everywhere\n\u2022 Estimate chart on fund pages: $ scale with guide lines + time labels; Every week | Every month (no 'Once'); periods 6M/1Y/3Y/5Y; bars move first, then the scale catches up while the value counts to the new number\n\nStill placeholder: [Brand] name and logo",
+      "text": "Confirmed so far\n\n• Look: dull white (#F4F3F0) and near-black (#0B0B0C), with soft, grainy sky images\n• Type: Inter Tight for headlines, Inter for text\n• Buttons: pill-shaped; black for the main action, outlined for the second\n• Sign-in: Google, or email + 6-digit code\n• Sections: Home, Explore, Trade, Funds, Portfolio\n• Navigation: floating black pill (idea 3)\n• Backup navigation: sky dock (idea 4), if 3 stops feeling right\n• Funds: real-world assets only; SIP only for RWA funds\n• Funds layout: collections (idea C). Backup: one tab bar (C5)\n• Money is shown only in dollars; stablecoins are handled by the platform\n• Fund page: one page, two states (before investing / your SIP)\n• Before: Estimate earnings card, ink bars (grey = your money, black = earnings)\n• After: simple 'Your value' line only; no SIP controls, Withdraw + Invest extra\n• Start a SIP: 2 steps (amount + schedule → review), paid from the in-app balance only\n• Schedule: one pill opens a sheet; Weekly (Mon–Fri) or Monthly (calendar 1–28)\n• Confirm with 'Slide to start SIP'\n• Result: fly-through clouds while waiting; success clears to blue sky, failure clears to plain overcast with an X\n• Add money: one fixed screen (no scrolling). QR + address, Copy address (row 1) and Share (row 2, the phone's own share menu); 'Send only USDC on Solana' warning; Copied turns pale sky\n• Withdraw: 2 steps like Start a SIP. 1 amount + 'Use max' + Send to (Paste a Solana address) → 2 review + 'Slide to withdraw' → fly-through result. Success shows 'View transaction' on Orb; 'Back to Home' always there\n• Funds: Explore | Your SIPs switch. Your SIPs = sky summary (total, earned, next payment) + one card per SIP + 'Start another SIP'\n• Home: sky header with total, white card with cash + 4 shortcuts (Add money, Withdraw, Your SIPs → Funds · Your SIPs, Activity), then low-cash warning, Coming up, loop alert, Worth a look\n• New-user Home: sky header 'Start small. Let it grow.', 3 steps (Add money → Pick a fund → Start your SIP) with Add money button, then the 3 fund groups\n• Collapsing header on Home, fund groups and fund pages: the sky scrolls up and pins as a slim strip; title fades out, a slim row (back / name / risk; Home: total + Add money) fades in\n• Nav motion: Stretch (highlight's front edge leads, back edge catches up; label opens, icon bounces) + hide on scroll (pill slides away scrolling down, returns scrolling up)\n• Sign-in feedback: Google — the Google button turns into a spinner ('Signing you in' → 'Getting your account ready'), slow note after ~6s, error note + 'Try Google again'. Email — one spinner on the button only, field locks; code checks itself after the 6th digit with the Wave boxes; wrong code = orange + shake. No '…' next to spinners\n• Tap feedback: press-shrink everywhere (97% buttons, 98% sky cards), rows dim, icon buttons get a grey circle; spinner + ignore taps for slow actions; haptics only for main actions and results\n• Section renamed 'Auto invest' (nav tab label 'Invest' so the pill keeps its width); second tab 'Your plans'. SIP wording elsewhere stays until all screens are built\n• 5 real groups from the strategy sheet: Core funds (lower), Top companies (medium–high), Managed income (medium), Direct lending (medium–high), Leveraged (high)\n• Risk markers D · day to night: lower #7FB2E0, medium #E8C29A, medium–high #D98A6A, high #3B2F6B, used everywhere\n• Estimate chart on fund pages: $ scale with guide lines + time labels; Every week | Every month (no 'Once'); periods 6M/1Y/3Y/5Y; bars move first, then the scale catches up while the value counts to the new number\n• After investing page: one blue value line with a fitted $ scale (hidden until there are 2+ days of prices); range tray like the estimate chart; plan row = 'Auto invest is on / paused' or 'Turn on Auto invest' with › only; history moves to the Manage screen; 'Missed · not enough cash'\n\nStill placeholder: [Brand] name and logo",
       "w": 420,
       "x": 3290,
+      "y": 0
+    },
+    "estnote": {
+      "fill": "gray",
+      "page": "estchart",
+      "size": 24,
+      "text": "What changed\n\n• A dollar scale on the left ($0, middle, top) with dashed guide lines, and time labels underneath (Now … 1 yr). The bars now mean something.\n• 'Once' is replaced by 'Every month'. Week amounts: $10–$250; month amounts: $50–$1K.\n• Periods: 6M · 1Y · 3Y · 5Y (5 years shows compounding much better than 1 month did).\n\nHow it moves\n1. Change the amount, period or week/month: the bars grow or shrink against the current scale first (left to right, a little stagger). If they pass the top, a black line flashes at the top edge.\n2. About 0.4s later the scale catches up: the $ labels slide in with the new values and the bars settle to their new heights.\n3. The big projected value counts up or down to the new number at the same time.\n4. Period change: the time labels under the chart fade to the new ones.\n\nThe scale always rounds up to a friendly number (e.g. $3K, $20K, $100K), so the bars fill most of the chart.",
+      "w": 460,
+      "x": 940,
+      "y": 290
+    },
+    "esttitle": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "estchart",
+      "text": "Estimate earnings · with a real scale (confirmed)",
+      "w": 240,
+      "x": 0,
       "y": 0
     },
     "fp3": {
       "kind": "title1",
       "maxW": 1330,
       "page": "fundpages",
-      "text": "Full length \u00b7 before investing",
+      "text": "Full length · before investing",
       "w": 240,
       "x": 0,
       "y": 2264
@@ -1608,7 +1815,7 @@
       "kind": "title1",
       "maxW": 1330,
       "page": "fundpages",
-      "text": "Full length \u00b7 your SIP",
+      "text": "Full length · your SIP",
       "w": 240,
       "x": 0,
       "y": 4084
@@ -1622,11 +1829,65 @@
       "x": 1410,
       "y": 0
     },
+    "frnote1": {
+      "fill": "gray",
+      "page": "fundsreal",
+      "size": 24,
+      "text": "Naming the section (instead of 'Funds')\n\n• Auto invest (recommended): says exactly what happens; works for people who've never heard 'SIP'. Button: 'Start auto invest'. List: 'Your plans'.\n• Plans: short and friendly, but vaguer ('plans' for what?).\n• Autopilot: memorable, a bit playful; implies 'hands-off'.\n• Grow: warm, but promises an outcome, which is risky in a money app.\n\nThe nav tab says 'Invest' (short, so the pill keeps its confirmed width; 'Auto invest' made it touch the screen edges). The page title, line under it and the second tab all change with the name (Tweak 'name').\n\nOnly the Explore side uses real data; 'Your plans' still shows the old sample SIPs.",
+      "w": 440,
+      "x": 1880,
+      "y": 290
+    },
+    "frnote2": {
+      "fill": "gray",
+      "page": "fundsreal",
+      "size": 24,
+      "text": "Group names to confirm (your sheet → shown to users)\n\n01 Core ETFs → Core funds\n02 Stocks → Top companies\n03 RWA yield: vaults → Managed income\n04 RWA yield: solo pools → Direct lending\n05 High risk → Leveraged\n\nWhat each row shows\n• Name people know (S&P 500, NVIDIA) + ticker underneath\n• Funds/stocks: pool size and daily volume (APY isn't in the sheet, so '1Y x.x%' is a placeholder for the past-year return)\n• Vaults: APY now + 30-day average + vault size\n• Pools: APY now + how much is free to withdraw\n• Risk word + marker from your 'Risk level' column (Core funds set to Lower)\n\n'USDC' is left out of the names (e.g. 'RWA USDC (RockawayX)' → 'RockawayX RWA Vault'), because users only see dollars.\n\nPRIME loop APY (43.45%) is from your screenshot and not verified; liquidity shows 'not confirmed yet'.",
+      "w": 440,
+      "x": 2350,
+      "y": 1714
+    },
+    "frnote3": {
+      "fill": "gray",
+      "page": "fundsreal",
+      "size": 24,
+      "text": "Risk markers that fit the theme\n\nA · Sky blues: one blue, getting deeper with risk (pale sky → night navy)\nB · Ink fill: a black circle that fills up — empty, a third, two thirds, full\nC · Ink bars: 1 to 4 little bars, like signal strength\nD · Day to night (chosen): the sky colours we use (day blue, soft peach, dusk orange, night indigo)\n\nB and C use only black/white, so they work on any sky and for colour-blind users.\nThe risk word always sits next to the marker.\n\nCore funds are now 'Lower risk'. 'Medium to high' has its own level instead of sharing High's colour.\n\nTweak 'riskStyle' switches any board on this page, including the group pages — all set to D (chosen).",
+      "w": 440,
+      "x": 1880,
+      "y": 3138
+    },
+    "frtitle1": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "fundsreal",
+      "text": "The section, with your 5 real groups · 4 name options",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "frtitle2": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "fundsreal",
+      "text": "Inside each group · moved to Confirmed design",
+      "w": 240,
+      "x": 0,
+      "y": 1424
+    },
+    "frtitle3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "fundsreal",
+      "text": "Risk markers · 4 options (4 levels: lower, medium, medium–high, high)",
+      "w": 240,
+      "x": 0,
+      "y": 2848
+    },
     "fundsnote": {
       "fill": "gray",
       "page": "funds",
       "size": 24,
-      "text": "Rule: Funds lists only real-world-asset (RWA) products, and SIPs are only for these.\nVaults and loops must use an RWA token as the strategy asset, backed by dollars. The platform manages the stablecoin; users only ever see dollars.\n\nPlaceholders to replace with live data\n\u2022 Every APY and 1-year return shows x.x%\n\u2022 Risk levels are my first guess per fund\n\u2022 Sample list: 5 tokenized ETFs (xStocks), 4 RWA vaults, 4 RWA loops\n\u2022 K / L / ETF circles stand in for real logos",
+      "text": "Rule: Funds lists only real-world-asset (RWA) products, and SIPs are only for these.\nVaults and loops must use an RWA token as the strategy asset, backed by dollars. The platform manages the stablecoin; users only ever see dollars.\n\nPlaceholders to replace with live data\n• Every APY and 1-year return shows x.x%\n• Risk levels are my first guess per fund\n• Sample list: 5 tokenized ETFs (xStocks), 4 RWA vaults, 4 RWA loops\n• K / L / ETF circles stand in for real logos",
       "w": 400,
       "x": 1880,
       "y": 0
@@ -1635,7 +1896,7 @@
       "fill": "gray",
       "page": "funds",
       "size": 24,
-      "text": "Where your active SIPs sit on Funds\n\n1 \u00b7 Strip on top\n\u2022 A row of small SIP cards you swipe sideways: value, earned, next payment\n\u2022 Orange dot = needs a look (loop room is low)\n\u2022 'Explore funds' below, same 3 fund groups\n\u2022 Only shows once you have a SIP\n\n2 \u00b7 Switch\n\u2022 Explore | Your SIPs (3) \u2014 same pill switch as Home\n\u2022 Your SIPs: sky summary (total, earned, next payment), a card per SIP with value / earned / next payment, and 'Start another SIP'\n\u2022 Tap a SIP to open its 'your SIP' page\n\nSample numbers match Home.",
+      "text": "Where your active SIPs sit on Funds\n\n1 · Strip on top\n• A row of small SIP cards you swipe sideways: value, earned, next payment\n• Orange dot = needs a look (loop room is low)\n• 'Explore funds' below, same 3 fund groups\n• Only shows once you have a SIP\n\n2 · Switch\n• Explore | Your SIPs (3) — same pill switch as Home\n• Your SIPs: sky summary (total, earned, next payment), a card per SIP with value / earned / next payment, and 'Start another SIP'\n• Tap a SIP to open its 'your SIP' page\n\nSample numbers match Home.",
       "w": 420,
       "x": 1410,
       "y": 2150
@@ -1653,7 +1914,7 @@
       "kind": "title1",
       "maxW": 1800,
       "page": "funds",
-      "text": "Funds \u2014 three ways to browse, one fund detail",
+      "text": "Funds — three ways to browse, one fund detail",
       "w": 240,
       "x": 0,
       "y": -300
@@ -1662,7 +1923,7 @@
       "fill": "gray",
       "page": "home",
       "size": 24,
-      "text": "Home for the MVP\n\nEvery idea has the same parts:\n\u2022 Total value + cash for SIPs, with Add money / Withdraw\n\u2022 What's coming up: next SIP payments, and whether cash covers them\n\u2022 Alerts only when needed (low cash, loop running out of room)\n\u2022 Your SIPs (stands in for Portfolio for now)\n\u2022 One fund worth a look\n\nTweaks on A, B and C:\n\u2022 Cash: Low shows the 'Add $25 before Monday' warning; Enough hides it\n\u2022 Loop alert: Show / Hide\n\nNumbers are sample data. Tap a SIP to open its 'your SIP' page.",
+      "text": "Home for the MVP\n\nEvery idea has the same parts:\n• Total value + cash for SIPs, with Add money / Withdraw\n• What's coming up: next SIP payments, and whether cash covers them\n• Alerts only when needed (low cash, loop running out of room)\n• Your SIPs (stands in for Portfolio for now)\n• One fund worth a look\n\nTweaks on A, B and C:\n• Cash: Low shows the 'Add $25 before Monday' warning; Enough hides it\n• Loop alert: Show / Hide\n\nNumbers are sample data. Tap a SIP to open its 'your SIP' page.",
       "w": 420,
       "x": 1880,
       "y": 0
@@ -1671,7 +1932,7 @@
       "fill": "gray",
       "page": "home",
       "size": 24,
-      "text": "A with quick actions\n\nInstead of tabs at the bottom, 4 shortcuts near the top:\n\u2022 Add money \u2192 Add money screen\n\u2022 Withdraw \u2192 Withdraw flow\n\u2022 Your SIPs (3) \u2192 Funds \u00b7 Your SIPs\n\u2022 Activity \u2192 new Activity screen\n\nTwo placements:\n\u2022 In the white card, under Cash for SIPs\n\u2022 Right on the sky, under the total\n\nBelow stays short: low-cash warning, Coming up, loop alert, Worth a look.\n\nActivity: grouped by week/month, filter chips (All, SIP payments, Added, Withdrawn).",
+      "text": "A with quick actions\n\nInstead of tabs at the bottom, 4 shortcuts near the top:\n• Add money → Add money screen\n• Withdraw → Withdraw flow\n• Your SIPs (3) → Funds · Your SIPs\n• Activity → new Activity screen\n\nTwo placements:\n• In the white card, under Cash for SIPs\n• Right on the sky, under the total\n\nBelow stays short: low-cash warning, Coming up, loop alert, Worth a look.\n\nActivity: grouped by week/month, filter chips (All, SIP payments, Added, Withdrawn).",
       "w": 420,
       "x": 2350,
       "y": 5610
@@ -1680,7 +1941,7 @@
       "fill": "gray",
       "page": "home",
       "size": 24,
-      "text": "Two ways to put A's lists in tabs\n\nSwitch tabs (left)\n\u2022 Grey pill switch: Your SIPs / Upcoming / Activity\n\u2022 'Coming up' moves into the Upcoming tab\n\u2022 The low-cash warning stays above, always visible\n\nSticky tabs (right)\n\u2022 'Coming up' stays on top, as in A\n\u2022 Underline tabs: Your SIPs / Activity / For you\n\u2022 The tabs stick to the top while you scroll the list\n\nThe full-length copies show the first tab; tap to switch.",
+      "text": "Two ways to put A's lists in tabs\n\nSwitch tabs (left)\n• Grey pill switch: Your SIPs / Upcoming / Activity\n• 'Coming up' moves into the Upcoming tab\n• The low-cash warning stays above, always visible\n\nSticky tabs (right)\n• 'Coming up' stays on top, as in A\n• Underline tabs: Your SIPs / Activity / For you\n• The tabs stick to the top while you scroll the list\n\nThe full-length copies show the first tab; tap to switch.",
       "w": 420,
       "x": 1880,
       "y": 3640
@@ -1689,7 +1950,7 @@
       "kind": "title1",
       "maxW": 1800,
       "page": "home",
-      "text": "Full length \u00b7 same screens, unscrolled",
+      "text": "Full length · same screens, unscrolled",
       "w": 240,
       "x": 0,
       "y": 1010
@@ -1698,7 +1959,7 @@
       "kind": "title1",
       "maxW": 1800,
       "page": "home",
-      "text": "A with tabs \u00b7 tap the tabs to switch",
+      "text": "A with tabs · tap the tabs to switch",
       "w": 240,
       "x": 0,
       "y": 3350
@@ -1712,11 +1973,74 @@
       "x": 0,
       "y": 5320
     },
+    "icnote": {
+      "fill": "gray",
+      "page": "icons",
+      "size": 24,
+      "text": "Every strategy gets its own icon, drawn by us, showing what it is:\n\n• S&P 500: rising bars · Nasdaq-100: trend line · Gold: gold bars\n• NVIDIA: chip · Alphabet: search · Microsoft: cloud · Amazon: parcel · Apple: phone · McDonald's: burger\n• RockawayX: building (real-world assets) · Allez: credit note · Plume × Re7: safe\n• Plume pool: water · xStocks pool: coins · Huma: money flow\n• 3× Nasdaq: bolt · PRIME loop: loop arrows\n\nA keeps today's black circles. B colours each circle with its risk colour, so risk shows at a glance.\n\nReal company logos: these icons are the fallback. If you want official logos for the stocks, the app can load them from the token data (xStocks lists a logo per token) when you have the right to use them.",
+      "w": 460,
+      "x": 960,
+      "y": -760
+    },
+    "ictitle": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "icons",
+      "text": "Strategy icons · our own set",
+      "w": 240,
+      "x": 0,
+      "y": -900
+    },
+    "lfbnote1": {
+      "fill": "gray",
+      "page": "loginfb",
+      "size": 24,
+      "text": "Google: what the user sees after the browser hands back to the app\n\nEach board plays on a loop: welcome → tap → waiting → result.\n\nA · Button shows progress\n• The Google button turns into a spinner: 'Signing you in…' → 'Getting your account ready…'\n• Email button and terms fade back (can't double-tap)\n• Success: tick + 'You're in', then the sky zooms and fades into Home\n\nB · Sky takes over (recommended)\n• The welcome text slides away, the sky fills the screen, clouds drift\n• A white card: Google badge in a spinning ring, 'Signing you in', the current step, a moving bar\n• Success: black tick 'You're in · Taking you home…'\n• Slow (6s+): 'Still signing you in' + after ~9s: Try again / Use email instead\n• Failed: sky turns overcast (like the SIP failure) + X badge, Try again / Use email instead\n\nTweak 'ending' on any board: Success / Slow / Error.",
+      "w": 420,
+      "x": 1880,
+      "y": 290
+    },
+    "lfbnote2": {
+      "fill": "gray",
+      "page": "confirmed",
+      "size": 24,
+      "text": "Email: feedback while we send and check the code\n\nSend code\n• Tap → button shows a spinner 'Sending code…', the email field just locks (grey) — one spinner only, on the button\n• Success: tick 'Code sent', slides to the code screen\n• Slow (5s+): white note 'This is taking a little longer than usual…', later 'Your connection seems slow…'\n• Failed: black note 'We couldn't send the code…', button becomes 'Try again', field outlined orange\n\nVerify code\n• Verifies by itself once the 6th digit is typed\n• Digits do a soft wave (Wave option) and the button shows 'Verifying…'\n• Success: boxes fill black one by one, 'Verified', then Home\n• Wrong code: boxes turn orange and shake, message below, then clear for a retry\n• Slow: 'Still verifying…' + a reassuring line\n\nNumbers like 5s / 9s are when the slow messages appear; tune them in the app.",
+      "w": 420,
+      "x": 2820,
+      "y": 13000
+    },
+    "lfbnote3": {
+      "fill": "gray",
+      "page": "loginfb",
+      "size": 24,
+      "text": "What the 6 code boxes do while we check the code\n\n1 · Wave: boxes bob up one after another (current)\n2 · Shimmer: boxes go soft grey and a light sweep runs across them\n3 · Chase: a black outline runs from box to box, like a progress light\n4 · Breathe: all boxes gently fade in and out together (quietest)\n5 · Join: the boxes slide together into one bar with a thin moving line under it\n\nAll end the same way on success: boxes fill black one by one, 'Verified'.\n\nTweak 'boxes' switches any code board between the five.\n\nSpinner labels no longer have '…' (Sending code, Verifying, Signing you in).",
+      "w": 420,
+      "x": 2350,
+      "y": 3138
+    },
+    "lfbtitle1": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "loginfb",
+      "text": "Google sign-in · coming back from the browser (A moved to Confirmed)",
+      "w": 240,
+      "x": 0,
+      "y": 0
+    },
+    "lfbtitle3": {
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "loginfb",
+      "text": "Code boxes while verifying · 5 options",
+      "w": 240,
+      "x": 0,
+      "y": 2848
+    },
     "navmotionnote": {
       "fill": "gray",
       "page": "nav",
       "size": 24,
-      "text": "Bottom nav motion (floating black pill)\n\nIn every version the tab you tap opens up to show its name, the old one closes, and the icon gives a small bounce. The screen above fades in.\n\n1 \u00b7 Slide: the white highlight glides to the new tab with a soft spring\n2 \u00b7 Stretch: the highlight stretches toward the new tab, then its back edge catches up (a bit playful)\n3 \u00b7 Pop: no gliding; the old highlight fades and the new one pops in place\n\n+ Hide on scroll: scroll down and the bar slides away to give more room; scroll up a little and it comes back (shown with Slide)\n\nTweaks: motion (Slide / Stretch / Pop) and hideOnScroll.",
+      "text": "Bottom nav motion (floating black pill)\n\nIn every version the tab you tap opens up to show its name, the old one closes, and the icon gives a small bounce. The screen above fades in.\n\n1 · Slide: the white highlight glides to the new tab with a soft spring\n2 · Stretch: the highlight stretches toward the new tab, then its back edge catches up (a bit playful)\n3 · Pop: no gliding; the old highlight fades and the new one pops in place\n\n+ Hide on scroll: scroll down and the bar slides away to give more room; scroll up a little and it comes back (shown with Slide)\n\nTweaks: motion (Slide / Stretch / Pop) and hideOnScroll.",
       "w": 420,
       "x": 1880,
       "y": 1300
@@ -1725,7 +2049,7 @@
       "kind": "title1",
       "maxW": 1800,
       "page": "nav",
-      "text": "Nav motion \u00b7 tap the tabs",
+      "text": "Nav motion · tap the tabs",
       "w": 240,
       "x": 0,
       "y": 1010
@@ -1734,10 +2058,19 @@
       "kind": "title1",
       "maxW": 3210,
       "page": "nav",
-      "text": "Navigation ideas \u2014 Home, Explore, Trade, Funds, Portfolio",
+      "text": "Navigation ideas — Home, Explore, Trade, Funds, Portfolio",
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "oldcolstitle": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "funds",
+      "text": "Old fund groups (replaced by the 5 real groups)",
+      "w": 240,
+      "x": 0,
+      "y": 3104
     },
     "ssnote": {
       "fill": "gray",
@@ -1761,7 +2094,7 @@
       "kind": "title1",
       "maxW": 2740,
       "page": "startsip",
-      "text": "Result screens \u00b7 animated",
+      "text": "Result screens · animated",
       "w": 240,
       "x": 0,
       "y": 2218
@@ -1779,10 +2112,19 @@
       "kind": "title1",
       "maxW": 1800,
       "page": "startsip",
-      "text": "Fly-through failure \u00b7 lighter backdrops",
+      "text": "Fly-through failure · lighter backdrops",
       "w": 240,
       "x": 0,
       "y": 4726
+    },
+    "tapfbnote": {
+      "fill": "gray",
+      "page": "confirmed",
+      "size": 24,
+      "text": "Press rules (same on iOS and Android)\n\n• Black button: shrinks to 97% and lightens (#0B0B0C → #26262A)\n• Outlined button: shrinks to 97%, border turns black\n• Rows: background dims to #EFEDE8\n• Sky cards: shrink to 98%\n• Icon buttons: grey circle appears, shrink to 94%\n• Choice chips: shrink to 95%, then select\n• Keypad keys: grey flash\n\nTiming: press-in 80ms; release springs back over ~180ms (cubic-bezier(.3,1.4,.5,1)).\n\nSlow actions (over ~0.3s): button swaps to spinner + label without '…', ignores further taps, then shows the result.\n\nHaptics\n• Light tap: main/outlined buttons, nav tabs, keypad\n• Selection tick: choosing a day or option\n• Firm tick: slide-to-confirm reaches the end\n• Success: SIP started, money sent, signed in\n• Warning: wrong code, payment failed\n• None: rows, cards, links, back, scrolling\n\nNo sounds; no per-button colours; no Android ripple.",
+      "w": 460,
+      "x": 470,
+      "y": 14300
     },
     "title": {
       "kind": "title1",
@@ -1811,167 +2153,14 @@
       "x": 0,
       "y": 2310
     },
-    "lfbtitle1": {
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "loginfb",
-      "text": "Google sign-in \u00b7 coming back from the browser (A moved to Confirmed)",
-      "w": 240,
-      "x": 0,
-      "y": 0
-    },
-    "lfbnote1": {
-      "fill": "gray",
-      "page": "loginfb",
-      "size": 24,
-      "w": 420,
-      "x": 1880,
-      "y": 290,
-      "text": "Google: what the user sees after the browser hands back to the app\n\nEach board plays on a loop: welcome \u2192 tap \u2192 waiting \u2192 result.\n\nA \u00b7 Button shows progress\n\u2022 The Google button turns into a spinner: 'Signing you in\u2026' \u2192 'Getting your account ready\u2026'\n\u2022 Email button and terms fade back (can't double-tap)\n\u2022 Success: tick + 'You're in', then the sky zooms and fades into Home\n\nB \u00b7 Sky takes over (recommended)\n\u2022 The welcome text slides away, the sky fills the screen, clouds drift\n\u2022 A white card: Google badge in a spinning ring, 'Signing you in', the current step, a moving bar\n\u2022 Success: black tick 'You're in \u00b7 Taking you home\u2026'\n\u2022 Slow (6s+): 'Still signing you in' + after ~9s: Try again / Use email instead\n\u2022 Failed: sky turns overcast (like the SIP failure) + X badge, Try again / Use email instead\n\nTweak 'ending' on any board: Success / Slow / Error."
-    },
-    "lfbnote2": {
+    "holdnote": {
       "fill": "gray",
       "page": "confirmed",
       "size": 24,
-      "w": 420,
-      "x": 2820,
-      "y": 13000,
-      "text": "Email: feedback while we send and check the code\n\nSend code\n\u2022 Tap \u2192 button shows a spinner 'Sending code\u2026', the email field just locks (grey) \u2014 one spinner only, on the button\n\u2022 Success: tick 'Code sent', slides to the code screen\n\u2022 Slow (5s+): white note 'This is taking a little longer than usual\u2026', later 'Your connection seems slow\u2026'\n\u2022 Failed: black note 'We couldn't send the code\u2026', button becomes 'Try again', field outlined orange\n\nVerify code\n\u2022 Verifies by itself once the 6th digit is typed\n\u2022 Digits do a soft wave (Wave option) and the button shows 'Verifying\u2026'\n\u2022 Success: boxes fill black one by one, 'Verified', then Home\n\u2022 Wrong code: boxes turn orange and shake, message below, then clear for a retry\n\u2022 Slow: 'Still verifying\u2026' + a reassuring line\n\nNumbers like 5s / 9s are when the slow messages appear; tune them in the app."
-    },
-    "lfbtitle3": {
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "loginfb",
-      "text": "Code boxes while verifying \u00b7 5 options",
-      "w": 240,
-      "x": 0,
-      "y": 2848
-    },
-    "lfbnote3": {
-      "fill": "gray",
-      "page": "loginfb",
-      "size": 24,
-      "w": 420,
+      "w": 560,
       "x": 2350,
-      "y": 3138,
-      "text": "What the 6 code boxes do while we check the code\n\n1 \u00b7 Wave: boxes bob up one after another (current)\n2 \u00b7 Shimmer: boxes go soft grey and a light sweep runs across them\n3 \u00b7 Chase: a black outline runs from box to box, like a progress light\n4 \u00b7 Breathe: all boxes gently fade in and out together (quietest)\n5 \u00b7 Join: the boxes slide together into one bar with a thin moving line under it\n\nAll end the same way on success: boxes fill black one by one, 'Verified'.\n\nTweak 'boxes' switches any code board between the five.\n\nSpinner labels no longer have '\u2026' (Sending code, Verifying, Signing you in)."
-    },
-    "tapfbnote": {
-      "fill": "gray",
-      "page": "confirmed",
-      "size": 24,
-      "w": 460,
-      "x": 470,
-      "y": 14300,
-      "text": "Press rules (same on iOS and Android)\n\n\u2022 Black button: shrinks to 97% and lightens (#0B0B0C \u2192 #26262A)\n\u2022 Outlined button: shrinks to 97%, border turns black\n\u2022 Rows: background dims to #EFEDE8\n\u2022 Sky cards: shrink to 98%\n\u2022 Icon buttons: grey circle appears, shrink to 94%\n\u2022 Choice chips: shrink to 95%, then select\n\u2022 Keypad keys: grey flash\n\nTiming: press-in 80ms; release springs back over ~180ms (cubic-bezier(.3,1.4,.5,1)).\n\nSlow actions (over ~0.3s): button swaps to spinner + label without '\u2026', ignores further taps, then shows the result.\n\nHaptics\n\u2022 Light tap: main/outlined buttons, nav tabs, keypad\n\u2022 Selection tick: choosing a day or option\n\u2022 Firm tick: slide-to-confirm reaches the end\n\u2022 Success: SIP started, money sent, signed in\n\u2022 Warning: wrong code, payment failed\n\u2022 None: rows, cards, links, back, scrolling\n\nNo sounds; no per-button colours; no Android ripple."
-    },
-    "conftitle10": {
-      "kind": "title1",
-      "maxW": 1330,
-      "page": "confirmed",
-      "text": "Sign-in feedback \u00b7 Google",
-      "w": 240,
-      "x": 0,
-      "y": 11410
-    },
-    "conftitle11": {
-      "kind": "title1",
-      "maxW": 2740,
-      "page": "confirmed",
-      "text": "Sign-in feedback \u00b7 email",
-      "w": 240,
-      "x": 0,
-      "y": 12710
-    },
-    "conftitle12": {
-      "kind": "title1",
-      "maxW": 1330,
-      "page": "confirmed",
-      "text": "Tap feedback",
-      "w": 240,
-      "x": 0,
-      "y": 14010
-    },
-    "frtitle1": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "fundsreal",
-      "text": "The section, with your 5 real groups \u00b7 4 name options",
-      "w": 240,
-      "x": 0,
-      "y": 0
-    },
-    "frtitle2": {
-      "kind": "title1",
-      "maxW": 2270,
-      "page": "fundsreal",
-      "text": "Inside each group \u00b7 moved to Confirmed design",
-      "w": 240,
-      "x": 0,
-      "y": 1424
-    },
-    "frnote1": {
-      "fill": "gray",
-      "page": "fundsreal",
-      "size": 24,
-      "w": 440,
-      "x": 1880,
-      "y": 290,
-      "text": "Naming the section (instead of 'Funds')\n\n\u2022 Auto invest (recommended): says exactly what happens; works for people who've never heard 'SIP'. Button: 'Start auto invest'. List: 'Your plans'.\n\u2022 Plans: short and friendly, but vaguer ('plans' for what?).\n\u2022 Autopilot: memorable, a bit playful; implies 'hands-off'.\n\u2022 Grow: warm, but promises an outcome, which is risky in a money app.\n\nThe nav tab says 'Invest' (short, so the pill keeps its confirmed width; 'Auto invest' made it touch the screen edges). The page title, line under it and the second tab all change with the name (Tweak 'name').\n\nOnly the Explore side uses real data; 'Your plans' still shows the old sample SIPs."
-    },
-    "frnote2": {
-      "fill": "gray",
-      "page": "fundsreal",
-      "size": 24,
-      "w": 440,
-      "x": 2350,
-      "y": 1714,
-      "text": "Group names to confirm (your sheet \u2192 shown to users)\n\n01 Core ETFs \u2192 Core funds\n02 Stocks \u2192 Top companies\n03 RWA yield: vaults \u2192 Managed income\n04 RWA yield: solo pools \u2192 Direct lending\n05 High risk \u2192 Leveraged\n\nWhat each row shows\n\u2022 Name people know (S&P 500, NVIDIA) + ticker underneath\n\u2022 Funds/stocks: pool size and daily volume (APY isn't in the sheet, so '1Y x.x%' is a placeholder for the past-year return)\n\u2022 Vaults: APY now + 30-day average + vault size\n\u2022 Pools: APY now + how much is free to withdraw\n\u2022 Risk word + marker from your 'Risk level' column (Core funds set to Lower)\n\n'USDC' is left out of the names (e.g. 'RWA USDC (RockawayX)' \u2192 'RockawayX RWA Vault'), because users only see dollars.\n\nPRIME loop APY (43.45%) is from your screenshot and not verified; liquidity shows 'not confirmed yet'."
-    },
-    "frtitle3": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "fundsreal",
-      "text": "Risk markers \u00b7 4 options (4 levels: lower, medium, medium\u2013high, high)",
-      "w": 240,
-      "x": 0,
-      "y": 2848
-    },
-    "frnote3": {
-      "fill": "gray",
-      "page": "fundsreal",
-      "size": 24,
-      "w": 440,
-      "x": 1880,
-      "y": 3138,
-      "text": "Risk markers that fit the theme\n\nA \u00b7 Sky blues: one blue, getting deeper with risk (pale sky \u2192 night navy)\nB \u00b7 Ink fill: a black circle that fills up \u2014 empty, a third, two thirds, full\nC \u00b7 Ink bars: 1 to 4 little bars, like signal strength\nD \u00b7 Day to night (chosen): the sky colours we use (day blue, soft peach, dusk orange, night indigo)\n\nB and C use only black/white, so they work on any sky and for colour-blind users.\nThe risk word always sits next to the marker.\n\nCore funds are now 'Lower risk'. 'Medium to high' has its own level instead of sharing High's colour.\n\nTweak 'riskStyle' switches any board on this page, including the group pages \u2014 all set to D (chosen)."
-    },
-    "oldcolstitle": {
-      "kind": "title1",
-      "maxW": 1330,
-      "page": "funds",
-      "text": "Old fund groups (replaced by the 5 real groups)",
-      "w": 240,
-      "x": 0,
-      "y": 3104
-    },
-    "esttitle": {
-      "kind": "title1",
-      "maxW": 1800,
-      "page": "estchart",
-      "text": "Estimate earnings \u00b7 with a real scale (confirmed)",
-      "w": 240,
-      "x": 0,
-      "y": 0
-    },
-    "estnote": {
-      "fill": "gray",
-      "page": "estchart",
-      "size": 24,
-      "w": 460,
-      "x": 940,
-      "y": 290,
-      "text": "What changed\n\n\u2022 A dollar scale on the left ($0, middle, top) with dashed guide lines, and time labels underneath (Now \u2026 1 yr). The bars now mean something.\n\u2022 'Once' is replaced by 'Every month'. Week amounts: $10\u2013$250; month amounts: $50\u2013$1K.\n\u2022 Periods: 6M \u00b7 1Y \u00b7 3Y \u00b7 5Y (5 years shows compounding much better than 1 month did).\n\nHow it moves\n1. Change the amount, period or week/month: the bars grow or shrink against the current scale first (left to right, a little stagger). If they pass the top, a black line flashes at the top edge.\n2. About 0.4s later the scale catches up: the $ labels slide in with the new values and the bars settle to their new heights.\n3. The big projected value counts up or down to the new number at the same time.\n4. Period change: the time labels under the chart fade to the new ones.\n\nThe scale always rounds up to a friendly number (e.g. $3K, $20K, $100K), so the bars fill most of the chart."
+      "y": 3900,
+      "text": "Text rules (one rule, every case)\n\nTop card = the money. Plan row = the plan. Activity = what happened.\n\nPlan row (title = status, line below = details, › = tap to manage)\n• Active: 'Auto invest is on' · '$10 a week · next tomorrow'\n• Paused: 'Auto invest is paused' · '$10 a week · paused 1 Dec'\n• No plan (never had one, or stopped): 'Turn on Auto invest' · 'Every week or every month'\n• Changed weekly → monthly: same title, new details ('$40 a month · next 1 Jan'). Keep the detail line short enough for one line.\n\nHistory summary (since, how many, missed) moves to the Manage screen, built later. No status chip: the title says it.\n\nActivity rows (newest first, 4 + See all)\n• Weekly plan / Monthly plan / One-time: amount\n• Missed · not enough cash: orange, amount struck through\n• Plan paused / resumed / stopped / 'Changed to $40 every month': no amount\n\nChart\n• Shown only when there are 2+ days of prices. Otherwise the whole card is hidden.\n• One blue line = your value. No 'you put in' line: withdrawals would push value under it and look like a loss."
     }
   },
   "order": [
@@ -2119,7 +2308,23 @@
     "Funds-Real-Risk-Bars.dc.html",
     "Funds-Real-Risk-Dusk.dc.html",
     "Fund-Vault-Est.dc.html",
-    "Fund-Vault-Est-Demo.dc.html"
+    "Fund-Vault-Est-Demo.dc.html",
+    "Icons-Ink-Core.dc.html",
+    "Icons-Ink-Stocks.dc.html",
+    "Icons-Ink-Income.dc.html",
+    "Icons-Ink-Lending.dc.html",
+    "Icons-Ink-HighRisk.dc.html",
+    "Icons-Sky-Core.dc.html",
+    "Icons-Sky-Stocks.dc.html",
+    "Icons-Sky-Income.dc.html",
+    "Icons-Sky-Lending.dc.html",
+    "Icons-Sky-HighRisk.dc.html",
+    "Icons-Sheet.dc.html",
+    "Hold-Day1.dc.html",
+    "Hold-Once.dc.html",
+    "Hold-SIP.dc.html",
+    "Hold-Paused.dc.html",
+    "Hold-Stopped.dc.html"
   ],
   "pages": [
     {
@@ -2127,12 +2332,16 @@
       "name": "Confirmed design"
     },
     {
+      "id": "icons",
+      "name": "Strategy icons"
+    },
+    {
       "id": "estchart",
       "name": "Estimate chart"
     },
     {
       "id": "fundsreal",
-      "name": "Funds \u00b7 real strategies"
+      "name": "Funds · real strategies"
     },
     {
       "id": "loginfb",
@@ -2148,7 +2357,7 @@
     },
     {
       "id": "startsip",
-      "name": "Start a SIP \u00b7 explorations"
+      "name": "Start a SIP · explorations"
     },
     {
       "id": "funds",
@@ -2167,5 +2376,5 @@
       "name": "Navigation ideas"
     }
   ],
-  "title": "Login \u2014 sky & monochrome"
+  "title": "Login — sky & monochrome"
 }

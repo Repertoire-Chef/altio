@@ -8,19 +8,18 @@ import { FrostButton } from '@/components/FrostButton';
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
 import { STRATEGY_LOGOS } from '@/features/funds/logos';
-import { riskLabel, RiskTag } from '@/components/RiskTag';
+import { RiskTag } from '@/components/RiskTag';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EstimateCard } from '@/features/funds/EstimateCard';
 import { BottomBar, Footnote, HowItWorks, LeverageNote, StatsCard } from '@/features/funds/parts';
-import { PaymentsSection, RoomCard, ValueChart, YourSipCard } from '@/features/funds/SipSections';
+import { hasChartData, HoldActivity, InvestmentCard, RoomCard, ValueChart } from '@/features/funds/HoldSections';
 import { groups, kindRisk as kindRiskOf, sourceLine, strategyFootnote, strategySteps, strategyStats, useStrategy } from '@/features/funds/strategies';
-import { useHolding } from '@/api/holdings';
+import { useFundHistory, useHolding } from '@/api/holdings';
 import { useSip } from '@/api/plans';
-import { paymentRows } from '@/lib/sip';
 import { colors, spacing, type } from '@/theme';
 
 /**
- * Strategy page — Fund-Etf / -Vault / -Loop (before investing) and the Fund-*-SIP versions (after).
+ * Strategy page — Fund-Etf / -Vault / -Loop (before investing) and Hold-* (after, DESIGN.md §6.7).
  * Fund-Etf is the template for Core funds and Top companies (and 3× Nasdaq), Fund-Vault for Managed income
  * and Direct lending, Fund-Loop for the PRIME loop. Shows the "after" page (your SIP) when the user has a SIP
  * or holds the fund (Invest once), unless `?view=about` (the "How it works" link on that page).
@@ -30,15 +29,16 @@ export default function FundScreen() {
   const fund = useStrategy(id);
   const plan = useSip(id);
   const holding = useHolding(id);
+  const owns = !!plan || (holding?.buys.length ?? 0) > 0;
+  const { data: history } = useFundHistory(id, owns && view !== 'about');
   // Strategies come from the server; until they load (or for an unknown id) there is nothing to show.
   if (!fund) return <View style={styles.loading} />;
   const group = groups[fund.group];
   const about = view === 'about';
   const sip = about ? undefined : plan;
-  const held = !about && (!!plan || (holding?.buys.length ?? 0) > 0);
+  const held = !about && owns;
   const startSip = () => router.push({ pathname: '/sip/amount', params: { fund: fund.id } });
   const investOnce = () => router.push({ pathname: '/sip/amount', params: { fund: fund.id, once: '1' } });
-  const payments = paymentRows(holding, sip);
   const loop = fund.kind === 'loop';
   const night = group.sky === 'night';
   const fg = night ? colors.white : colors.ink;
@@ -81,7 +81,7 @@ export default function FundScreen() {
               {fund.name}
             </Text>
             <Text style={[type.slimLabel, styles.regular, { color: muted }]}>
-              {held ? `${sip ? 'Your SIP' : 'Your fund'} · ${riskLabel(fund.risk)}` : kindRisk}
+              {kindRisk}
             </Text>
           </View>
         </>
@@ -126,20 +126,10 @@ export default function FundScreen() {
       <View style={styles.content}>
         {held ? (
           <>
-            <YourSipCard sip={sip} holding={holding} onStartSip={startSip} />
-            {holding && holding.putIn > 0 ? (
-              <ValueChart
-                sip={{
-                  fundId: fund.id,
-                  value: holding.value,
-                  putIn: holding.putIn,
-                  amount: sip?.amount ?? holding.putIn / holding.buys.length,
-                  every: sip?.schedule.every ?? 'week',
-                }}
-              />
-            ) : null}
+            <InvestmentCard sip={sip} holding={holding} onStartSip={startSip} />
+            {history && hasChartData(history.series) ? <ValueChart series={history.series} /> : null}
             {loop ? <RoomCard /> : null}
-            {payments.length ? <PaymentsSection payments={payments} /> : null}
+            <HoldActivity rows={history?.rows ?? []} sip={sip} />
             <View style={styles.section}>
               <SectionHeader
                 title="About this fund"

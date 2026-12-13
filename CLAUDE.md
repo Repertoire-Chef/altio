@@ -43,7 +43,8 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 7. Later, separately: real backend (auth + embedded wallets, SIP scheduler, deposits/withdrawals)
 
 ## Running locally (Linux, Android emulator)
-- Start the emulator with `scripts/emulator.sh` (renders on the NVIDIA GPU; the AVD has 4 GB RAM —
+- Start the emulator with `scripts/emulator.sh` (AVD `Altio_API_36`, standard 4 KB page image: on the 16 KB page-size
+  image Android System WebView, which Privy uses, crashed the app every ~60 s; renders on the NVIDIA GPU; 4 GB RAM —
   at 2 GB Android's low-memory killer closed Expo Go).
 - The app uses Privy, so it runs in a **development build**, not Expo Go. Build and install it with
   `npx expo run:android` (native folders are generated and git-ignored). After that, start Metro with
@@ -66,7 +67,8 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - After changing the DB schema: `npm run db:generate` then `npm run db:migrate` (in `server/`).
 - Cash is real: `GET /balance` (server reads the chain on devnet, CoinGecko wallet balances on mainnet). Home-New
   shows while there is no money, holding or SIP; fund devnet USDC at faucet.circle.com to see Home. Total value adds
-  fund holdings (`GET /holdings`: confirmed buys × price, one total per fund). Activity is real (`GET /activity`;
+  fund holdings (`GET /holdings`: confirmed buys × price, one total per fund; `GET /holdings/:id/history` gives a fund
+  page its activity rows and value chart from CoinGecko's RWA price history). Activity is real (`GET /activity`;
   deposits are read from the chain into the `deposits` table). Only the greeting name is still sample data
   (`src/mock/account.ts`): sign-in gives no name.
 - Strategies are real: `GET /strategies`. The catalogue (names, risk, CoinGecko ids, Kamino addresses) is in

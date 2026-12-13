@@ -99,3 +99,12 @@ const num = (v: string | null | undefined) => {
   const n = Number(v);
   return v == null || !Number.isFinite(n) ? null : n;
 };
+
+/**
+ * An RWA's price history in dollars: [ms, price] pairs, oldest first. Up to 90 days come hourly, longer ranges
+ * daily (CoinGecko picks).
+ */
+export async function coingeckoRwaChart(rwaId: string, days: number | 'max'): Promise<[number, number][]> {
+  const res = await get<{ tokenized_prices?: [number, number][] }>(`/rwas/${encodeURIComponent(rwaId)}/market_chart?vs_currency=usd&days=${days}`);
+  return res.tokenized_prices ?? [];
+}

@@ -37,7 +37,7 @@ const [monthly] = await db
   .returning();
 await _internals.createDuePayments();
 const p1 = await db.select().from(planPayments).where(eq(planPayments.planId, monthly!.id));
-t('past day recorded as missed', p1.map((p) => [p.dueOn, p.status]), [[past, 'missed']]);
+t('past day recorded as missed', p1.map((p) => [p.dueOn, p.status, p.missReason]), [[past, 'missed', 'offline']]);
 const [m2] = await db.select().from(plans).where(eq(plans.id, monthly!.id));
 t('plan moved to a later day', m2!.nextRunOn > today, true);
 
@@ -59,14 +59,14 @@ if (expect === 'due') t('next attempt in about 2 hours', Math.round((after!.next
 const [late] = await db.insert(planPayments).values({ planId: weekly!.id, dueOn: addDays(today, -1) }).returning();
 await _internals.runDuePayments();
 const [lateAfter] = await db.select().from(planPayments).where(eq(planPayments.id, late!.id));
-t("yesterday's failing payment → missed", lateAfter!.status, 'missed');
+t("yesterday's failing payment → missed", [lateAfter!.status, lateAfter!.missReason], ['missed', 'wallet']);
 
 // 4. A paused plan's due payment is missed, not bought.
 await db.update(plans).set({ status: 'paused' }).where(eq(plans.id, weekly!.id));
 await db.update(planPayments).set({ status: 'due', nextAttemptAt: new Date(0) }).where(eq(planPayments.id, pay!.id));
 await _internals.runDuePayments();
 const [pausedAfter] = await db.select().from(planPayments).where(eq(planPayments.id, pay!.id));
-t('paused plan → missed', [pausedAfter!.status, pausedAfter!.error], ['missed', 'Plan paused']);
+t('paused plan → missed', [pausedAfter!.status, pausedAfter!.missReason], ['missed', 'paused']);
 
 await cleanup();
 console.log(failed ? `${failed} failed` : 'all passed');

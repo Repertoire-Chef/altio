@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type { HoldingResponse } from '../../shared/api';
+import type { FundHistoryResponse, HoldingResponse } from '../../shared/api';
 import { useApi } from '@/api/client';
 import { parseDay } from '@/api/plans';
 
@@ -29,4 +29,14 @@ export function useHoldings() {
 
 export function useHolding(fundId: string): Holding | undefined {
   return useHoldings().data?.find((h) => h.fundId === fundId);
+}
+
+/** One fund's activity list and value over time (GET /holdings/:id/history). */
+export function useFundHistory(fundId: string, enabled: boolean) {
+  const request = useApi();
+  return useQuery({
+    queryKey: ['history', fundId],
+    queryFn: () => request<FundHistoryResponse>(`/holdings/${encodeURIComponent(fundId)}/history`),
+    enabled,
+  });
 }

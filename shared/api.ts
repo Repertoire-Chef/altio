@@ -174,6 +174,8 @@ export type PlanResponse = {
   paidOn: string[];
   /** Payment days that were missed (not enough cash until midnight New York, or paused). */
   missedOn: string[];
+  /** The day the plan was last paused (New York date), while it's paused. */
+  pausedOn: string | null;
 };
 
 /**
@@ -203,6 +205,31 @@ export type ActivityEntry = {
   strategyId?: string;
   schedule?: PlanSchedule;
   toAddress?: string;
+};
+
+/**
+ * One row of a fund page's activity list (DESIGN.md §6.7). `on` is a New York date.
+ * - plan / once: a buy (SIP payment with its plan's `every`, or Invest once), `amountUsd`.
+ * - missed: a SIP payment that didn't happen, `amountUsd` and `reason`: not enough cash, the buy kept failing,
+ *   the wallet couldn't sign, or our server wasn't running that day.
+ * - paused / resumed / stopped: the plan changed.
+ */
+export type FundHistoryRow = {
+  id: string;
+  kind: 'plan' | 'once' | 'missed' | 'paused' | 'resumed' | 'stopped';
+  on: string;
+  amountUsd?: string;
+  every?: 'week' | 'month';
+  reason?: 'cash' | 'failed' | 'wallet' | 'offline';
+};
+
+/**
+ * GET /holdings/:strategyId/history: the fund page's activity list, newest first, and the value of what the user
+ * held from their first buy to now (`at` ISO time; hourly up to 90 days, daily after). Empty series: nothing held.
+ */
+export type FundHistoryResponse = {
+  rows: FundHistoryRow[];
+  series: { at: string; valueUsd: string }[];
 };
 
 export type ApiError = { error: string };

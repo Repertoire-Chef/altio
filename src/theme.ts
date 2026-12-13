@@ -55,6 +55,14 @@ export const colors = {
   noteOnDark: '#D9D8D4',
   ember: '#F08A5D',
   segBg: '#E9E7E1',
+  // After investing (Hold-*, DESIGN.md §6.7)
+  /** A loss in "You put in $X · −$Y"; and "Missed · …" in the fund page's activity. */
+  down: '#B5532A',
+  chartLine: '#3F86C8',
+  chartFill: '#7FB2E0',
+  chartHalo: 'rgba(63,134,200,0.18)',
+  /** A range in the chart's tray that the history is too short for. */
+  segOff: '#BDBBB6',
   barInvested: '#D8D6D0',
   shadow: 'rgba(11,11,12,0.35)',
   // Keypad, sheets, results

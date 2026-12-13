@@ -1,39 +1,9 @@
 import { dayMonth, dayMonthShort, dowLong, ordinal, usdShort } from '@/lib/format';
-import type { Holding } from '@/api/holdings';
 import type { Schedule, Sip } from '@/api/plans';
 
 /** "$50 every Monday" / "$200 on the 20th" */
 export function scheduleText(amount: number, s: Schedule) {
   return s.every === 'week' ? `${usdShort(amount)} every ${dowLong(s.weekday)}` : `${usdShort(amount)} on the ${ordinal(s.day)}`;
-}
-
-export type PaymentRow = { key: string; date: Date; label: string; amount: number; missed: boolean };
-
-/**
- * The fund page's payments list, newest first: every buy (SIP payments and Invest once) and the SIP's missed days.
- * "Invested once" and "Missed" are placeholder copy (the design only shows SIP payments, "Paid" / "Skipped by you").
- */
-export function paymentRows(holding: Holding | undefined, sip: Sip | undefined): PaymentRow[] {
-  const rows: PaymentRow[] = (holding?.buys ?? []).map((b) => ({
-    key: b.id,
-    date: b.date,
-    label: b.kind === 'sip' ? 'Paid' : 'Invested once',
-    amount: b.amount,
-    missed: false,
-  }));
-  for (const d of sip?.skipped ?? []) rows.push({ key: `missed-${d.toISOString()}`, date: d, label: 'Missed', amount: sip!.amount, missed: true });
-  return rows.sort((a, b) => b.date.getTime() - a.date.getTime());
-}
-
-/** "11 weeks · since 21 Sep · 10 paid, 1 missed" (only payment days that have come). */
-export function historyLine(sip: Sip) {
-  const paid = sip.paid.length;
-  const missed = sip.skipped.length;
-  const all = paid + missed;
-  const unit = sip.schedule.every === 'week' ? 'week' : 'month';
-  const parts = [`${all} ${unit}${all === 1 ? '' : 's'}`, `since ${dayMonthShort(sip.since)}`];
-  parts.push(missed ? `${paid} paid, ${missed} missed` : `${paid} paid`);
-  return parts.join(' · ');
 }
 
 /** "Next payment Fri, 11 Dec · in 4 days" */
@@ -90,45 +60,6 @@ export function estimate(mode: EstimateMode, amount: number, years: number, rate
   const { value: total, invested } = points[11];
   // With a negative rate the money put in is the tallest thing on the chart, so the scale covers it.
   return { total, invested, earnings: total - invested, points, axisMax: niceCeil(Math.max(total, invested) * 1.04) };
-}
-
-// ---- "Your value" sample chart ------------------------------------------------
-
-export type ChartRange = '1M' | '6M' | '1Y' | 'All';
-export const CHART_RANGES: ChartRange[] = ['1M', '6M', '1Y', 'All'];
-const RANGE_DAYS: Record<ChartRange, number> = { '1M': 31, '6M': 183, '1Y': 365, All: Infinity };
-
-/**
- * Deterministic sample series: one step per payment (as many as `putIn`
- * covers), wiggling in between and ending at today's value.
- */
-export type SeriesInput = { fundId: string; value: number; putIn: number; amount: number; every: 'week' | 'month' };
-
-export function sampleValueSeries(sip: SeriesInput, today: Date, range: ChartRange) {
-  let seed = sip.fundId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  const rand = () => {
-    seed = (seed * 9301 + 49297) % 233280;
-    return seed / 233280;
-  };
-  const n = Math.max(2, Math.round(sip.putIn / sip.amount));
-  const gapMs = (sip.every === 'week' ? 7 : 30.4) * 86_400_000;
-  const end = today.getTime();
-  const first = end - n * gapMs;
-  const raw: { t: number; v: number }[] = [];
-  let value = 0;
-  for (let i = 0; i < n; i++) {
-    value += sip.amount;
-    for (let s = 0; s < 5; s++) {
-      if (s > 0) value *= 1 + (rand() - 0.4) * 0.01;
-      raw.push({ t: first + (i + s / 5) * gapMs, v: value });
-    }
-  }
-  raw.push({ t: end, v: value });
-  const scale = sip.value / value;
-  const points = raw.map((p) => ({ t: p.t, v: p.v * scale }));
-  const start = end - RANGE_DAYS[range] * 86_400_000;
-  const shown = points.filter((p) => p.t >= start);
-  return shown.length > 1 ? shown : points.slice(-2);
 }
 
 // ---- Start a SIP: schedule choice ------------------------------------------------

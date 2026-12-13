@@ -6,6 +6,38 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.4 — 2026-12-13
+New after-investing fund page with a real value chart and clear Auto invest states. Also fixes from the emulator check.
+
+### Added
+- screens/Hold-Day1.dc.html — invested once today: no chart card yet
+- screens/Hold-Once.dc.html — invested once (no plan)
+- screens/Hold-SIP.dc.html — Auto invest on, one missed payment
+- screens/Hold-Paused.dc.html — Auto invest paused
+- screens/Hold-Stopped.dc.html — plan stopped, later a one-time buy
+  These are the layout + text for **every** fund page after investing (S&P 500 is just the sample).
+
+### Changed
+- After-investing pages (`Fund-*-SIP` → use `Hold-*`):
+  - Card label `YOUR FUND` → `YOUR INVESTMENT`; no Active chip
+  - Plan row: "Auto invest is on / paused" or "Turn on Auto invest" with the amount in the detail line, › only
+    (replaces "No SIP yet" and "$10 every Monday" as title, and any Manage/Resume words)
+  - Remove the history line ("12 weeks · since… / Invested once") from this page — it moves to the Manage screen later
+  - Chart: one blue line with a fitted $ scale and date labels; hidden until 2+ days of prices; range tray with equal widths
+  - Activity rows: "Weekly plan / Monthly plan / One-time"; missed = **"Missed · not enough cash"** (replaces "Skipped by you")
+  - Collapsed bar subtitle: "<group> · <risk>" e.g. "Core fund · Lower risk" (not "Your fund · …")
+- Fixes from the emulator screenshots:
+  - Remove the gear icon from the header (it covered the risk chip)
+  - One logo container for every fund: 40px white circle + 1px #E2E0DB border; own icons where there is no logo
+  - Always show the chart (when data exists) and the Activity list on every after-investing page; before the first
+    plan payment the Activity list can show "Coming up · Mon, 14 Dec · $10.00"
+- Loop funds keep the "Room before auto-close" card from Fund-Loop-SIP, under the value chart
+
+### Spec
+- DESIGN.md §4 screens table (Hold-* rows), §6.7 After investing (new)
+
+---
+
 ## v1.3 — 2026-12-12
 Estimate earnings chart on the fund pages now has a real scale, a monthly mode and animation.
 
