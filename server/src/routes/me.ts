@@ -6,6 +6,7 @@ import { requireUser, type AuthVars } from '../auth';
 import { db } from '../db';
 import { users } from '../db/schema';
 import { env } from '../env';
+import { firstNameOf, generatedName } from '../names';
 import { privy, summarizeUser } from '../privy';
 import { SIGNER_ID, signerAttached } from '../signer';
 
@@ -15,13 +16,25 @@ import { SIGNER_ID, signerAttached } from '../signer';
  */
 export const me = new Hono<AuthVars>().get('/', requireUser, async (c) => {
   const userId = c.get('userId');
-  const { email, wallet } = summarizeUser(await privy.users()._get(userId));
+  const { email, googleName, wallet } = summarizeUser(await privy.users()._get(userId));
   const row = { email, walletId: wallet?.id ?? null, walletAddress: wallet?.address ?? null };
 
   await db
     .insert(users)
     .values({ id: userId, ...row })
     .onConflictDoUpdate({ target: users.id, set: { ...row, updatedAt: new Date() } });
+
+  // The name to greet by: Google's first name when there is one, else a generated one kept for good.
+  const [saved] = await db.select({ name: users.displayName, source: users.nameSource }).from(users).where(eq(users.id, userId));
+  const fromGoogle = firstNameOf(googleName);
+  let name = saved?.name ?? null;
+  if (fromGoogle && (saved?.source !== 'google' || saved.name !== fromGoogle)) {
+    name = fromGoogle;
+    await db.update(users).set({ displayName: name, nameSource: 'google' }).where(eq(users.id, userId));
+  } else if (!name) {
+    name = generatedName(userId);
+    await db.update(users).set({ displayName: name, nameSource: 'generated' }).where(eq(users.id, userId));
+  }
 
   // The signer can only be checked once there is a policy and a server-side wallet id.
   const policyId = env.PRIVY_SIGNER_POLICY_ID;
@@ -36,5 +49,5 @@ export const me = new Hono<AuthVars>().get('/', requireUser, async (c) => {
     }
   }
 
-  return c.json<MeResponse>({ userId, email, wallet, signer });
+  return c.json<MeResponse>({ userId, email, name, wallet, signer });
 });

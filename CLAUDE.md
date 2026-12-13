@@ -69,8 +69,8 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   shows while there is no money, holding or SIP; fund devnet USDC at faucet.circle.com to see Home. Total value adds
   fund holdings (`GET /holdings`: confirmed buys × price, one total per fund; `GET /holdings/:id/history` gives a fund
   page its activity rows and value chart from CoinGecko's RWA price history). Activity is real (`GET /activity`;
-  deposits are read from the chain into the `deposits` table). Only the greeting name is still sample data
-  (`src/mock/account.ts`): sign-in gives no name.
+  deposits are read from the chain into the `deposits` table). The greeting name comes from `GET /me` (`name`): Google's
+  first name, else a generated one like "Silver Heron" (`server/src/names.ts`, picked from the user id, kept in `users`).
 - Strategies are real: `GET /strategies`. The catalogue (names, risk, CoinGecko ids, Kamino addresses) is in
   `server/src/strategies/catalog.ts` and is synced into the DB on server start; live figures (mainnet, CoinGecko +
   Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.

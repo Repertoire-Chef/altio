@@ -1,3 +1,4 @@
+import { useMe } from '@/api/queries';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
@@ -10,7 +11,6 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { TabScreen } from '@/components/TabScreen';
 import { skies } from '@/constants/skies';
-import { account } from '@/mock/account';
 import { countLabel, groups, homeGroups, inGroup, useStrategies } from '@/features/funds/strategies';
 import { colors, radii, shadows, spacing, type } from '@/theme';
 
@@ -22,6 +22,8 @@ const STEPS = [
 
 /** Home before any money is in — design/screens/Home-New.dc.html */
 export function HomeNew() {
+  // Google's first name, or a generated one ("Silver Heron") for email sign-in; blank while loading.
+  const name = useMe(true).data?.name ?? '';
   const { data: strategies } = useStrategies();
   return (
     <TabScreen>
@@ -31,7 +33,7 @@ export function HomeNew() {
           <View style={styles.heroTop}>
             <View style={styles.greet}>
               <Text style={[type.small, styles.greetLabel]}>Welcome</Text>
-              <Text style={[type.name, styles.ink]}>{account.firstName}</Text>
+              <Text style={[type.name, styles.ink]}>{name}</Text>
             </View>
             <View style={styles.heroButtons}>
               <FrostButton icon="bell" label="Alerts" />

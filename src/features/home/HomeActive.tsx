@@ -1,3 +1,4 @@
+import { useMe } from '@/api/queries';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -15,12 +16,13 @@ import type { BalanceResponse } from '../../../shared/api';
 import type { UpcomingPayment } from '@/api/activity';
 import { useHoldings } from '@/api/holdings';
 import { planToday, useSips, type Sip } from '@/api/plans';
-import { account } from '@/mock/account';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
 /** Signed-in Home — design/screens/Home.dc.html */
 export function HomeActive({ balance }: { balance: BalanceResponse }) {
+  // Google's first name, or a generated one ("Silver Heron") for email sign-in; blank while loading.
+  const name = useMe(true).data?.name ?? '';
   const total = usd(Number(balance.totalUsd));
   const cash = Number(balance.cash.usd);
   const sips = useSips();
@@ -49,7 +51,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
           <View style={styles.heroTop}>
             <View style={styles.greet}>
               <Text style={[type.small, styles.greetLabel]}>{greeting(new Date())}</Text>
-              <Text style={[type.name, styles.ink]}>{account.firstName}</Text>
+              <Text style={[type.name, styles.ink]}>{name}</Text>
             </View>
             <View style={styles.heroButtons}>
               <FrostButton icon="bell" label="Alerts" />

@@ -8,6 +8,12 @@ export const users = pgTable('users', {
   /** Privy DID, e.g. did:privy:… */
   id: text('id').primaryKey(),
   email: text('email'),
+  /**
+   * What Home greets the user by: their first name from Google, or a generated one ("Silver Heron") for email
+   * sign-in, which gives no name. `nameSource` says which, so a later Google link can replace a generated name.
+   */
+  displayName: text('display_name'),
+  nameSource: text('name_source', { enum: ['google', 'generated'] }),
   /** Embedded Solana wallet (Privy wallet id + address). */
   walletId: text('wallet_id'),
   walletAddress: text('wallet_address'),

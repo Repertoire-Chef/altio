@@ -7,6 +7,8 @@
 export type MeResponse = {
   userId: string;
   email: string | null;
+  /** What Home greets the user by: their first name from Google, or a generated name like "Silver Heron". */
+  name: string;
   /** The user's embedded Solana wallet; null until Privy has created it. */
   wallet: { id: string | null; address: string } | null;
   /**
