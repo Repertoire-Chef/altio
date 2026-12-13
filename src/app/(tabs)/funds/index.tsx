@@ -6,20 +6,22 @@ import { StyleSheet, Text, View } from 'react-native';
 import { TabScreen } from '@/components/TabScreen';
 import { ExploreList } from '@/features/funds/ExploreList';
 import { Segmented } from '@/features/funds/parts';
+import { InvestedList } from '@/features/funds/InvestedList';
 import { SipList } from '@/features/funds/SipList';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { Icon } from '@/components/icons/Icon';
-import { useSips } from '@/api/plans';
 import { colors, radii, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-type Tab = 'explore' | 'sips';
+type Tab = 'explore' | 'invested' | 'recurring';
 
-/** Auto invest — design/screens/Funds.dc.html and Funds-SIPs.dc.html. `?tab=sips` opens Your plans. */
+/**
+ * Auto invest — design/screens/Inv-Explore, Inv-Invested and Inv-Recurring.dc.html (§6.10).
+ * `?tab=invested` / `?tab=recurring` open those tabs.
+ */
 export default function FundsScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
-  const sips = useSips();
-  const tab: Tab = params.tab === 'sips' ? 'sips' : 'explore';
+  const tab: Tab = params.tab === 'invested' || params.tab === 'recurring' ? params.tab : 'explore';
   const setTab = (t: Tab) => router.setParams({ tab: t });
   const { paddingTop } = useEdgePadding(60, 0);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
@@ -50,26 +52,19 @@ export default function FundsScreen() {
             muted={colors.bodyMuted}
             options={[
               { key: 'explore', label: 'Explore' },
-              {
-                key: 'sips',
-                label: (
-                  <>
-                    <Text style={[tab === 'sips' ? type.segmentOn : type.segment, { color: tab === 'sips' ? colors.ink : colors.bodyMuted }]}>
-                      Your plans
-                    </Text>
-                    {sips.length > 0 ? (
-                      <View style={[styles.cnt, tab !== 'sips' && styles.cntOff]}>
-                        <Text style={[type.badge, { color: tab === 'sips' ? colors.white : colors.ink }]}>{sips.length}</Text>
-                      </View>
-                    ) : null}
-                  </>
-                ),
-              },
+              { key: 'invested', label: 'Invested' },
+              { key: 'recurring', label: 'Recurring' },
             ]}
           />
         </View>
 
-        {tab === 'explore' ? <ExploreList /> : <SipList onStartAnother={() => setTab('explore')} />}
+        {tab === 'explore' ? (
+          <ExploreList />
+        ) : tab === 'invested' ? (
+          <InvestedList />
+        ) : (
+          <SipList onStartAnother={() => setTab('explore')} />
+        )}
       </View>
     </TabScreen>
   );
@@ -93,14 +88,4 @@ const styles = StyleSheet.create({
   },
   iconPressed: { backgroundColor: colors.iconPressed },
   seg: { marginTop: 6 },
-  cnt: {
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 5,
-    borderRadius: radii.pill,
-    backgroundColor: colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cntOff: { backgroundColor: colors.outline },
 });

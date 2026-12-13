@@ -110,6 +110,8 @@ export const type = {
   caption: { fontFamily: fonts.inter400, fontSize: 12 },
   label: { fontFamily: fonts.mono500, fontSize: 11, letterSpacing: em(0.06, 11) },
   metric: { fontFamily: fonts.mono500, fontSize: 13 },
+  /** Value on an investment row (Invested tab, Home "Your investments"). */
+  rowValue: { fontFamily: fonts.mono500, fontSize: 14 },
   navLabel: { fontFamily: fonts.inter600, fontSize: 14 },
   hero: { fontFamily: fonts.tight500, fontSize: 44, lineHeight: 45, letterSpacing: em(-0.035, 44) },
   title: { fontFamily: fonts.tight500, fontSize: 34, lineHeight: 36, letterSpacing: em(-0.03, 34) },

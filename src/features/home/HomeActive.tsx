@@ -10,6 +10,7 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { coverageNote, coverPayments, inDays, lowCashWarning } from '@/lib/coverage';
 import { FEATURED, groups, useStrategies, useStrategy } from '@/features/funds/strategies';
+import { InvestmentRows, investments } from '@/features/funds/InvestmentRows';
 import { dowUpper, greeting, pct, usd, usdShort } from '@/lib/format';
 import { MIN_SIP } from '@/lib/sip';
 import type { BalanceResponse } from '../../../shared/api';
@@ -19,7 +20,7 @@ import { planToday, useSips, type Sip } from '@/api/plans';
 import { colors, radii, shadows, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-/** Signed-in Home — design/screens/Home.dc.html */
+/** Signed-in Home — design/screens/Home-Invest.dc.html */
 export function HomeActive({ balance }: { balance: BalanceResponse }) {
   // Google's first name, or a generated one ("Silver Heron") for email sign-in; blank while loading.
   const name = useMe(true).data?.name ?? '';
@@ -33,6 +34,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
   const hasSips = sips.length > 0;
   const putIn = holdings?.reduce((a, h) => a + h.putIn, 0) ?? 0;
   const earned = (holdings?.reduce((a, h) => a + h.value, 0) ?? 0) - putIn;
+  const top = investments(holdings, sips).slice(0, 3);
   const rows = coverPayments(cash, upcoming);
   const warning = lowCashWarning(rows);
   const goAddMoney = () => router.push('/add-money');
@@ -89,7 +91,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
         <View style={[styles.card, styles.cashCard]}>
           <View style={styles.cashRow}>
             <View style={styles.cashText}>
-              <Text style={[type.sub, styles.ink3]}>Cash for SIPs</Text>
+              <Text style={[type.sub, styles.ink3]}>Cash</Text>
               <Text style={[type.cardMoney, styles.ink]}>{usd(cash)}</Text>
             </View>
             {hasSips ? <Text style={[type.sub, styles.ink3, styles.cashNote]}>{coverageNote(rows)}</Text> : null}
@@ -97,7 +99,7 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
           <View role="navigation" aria-label="Quick actions" style={styles.actions}>
             <QuickAction icon="plus" label="Add money" dark onPress={goAddMoney} />
             <QuickAction icon="arrowUp" label="Withdraw" onPress={() => router.push('/withdraw/amount')} />
-            <QuickAction icon="repeat" label="Your SIPs" badge={hasSips ? sips.length : undefined} onPress={() => router.navigate('/funds?tab=sips')} />
+            <QuickAction icon="repeat" label="Recurring" onPress={() => router.navigate('/funds?tab=recurring')} />
             <QuickAction icon="list" label="Activity" onPress={() => router.push('/activity')} />
           </View>
         </View>
@@ -140,6 +142,13 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
             </View>
           ))}
         </View>
+        ) : null}
+
+        {top.length ? (
+          <View style={styles.section}>
+            <SectionHeader title="Your investments" link="See all" onPress={() => router.navigate('/funds?tab=invested')} />
+            <InvestmentRows items={top} />
+          </View>
         ) : null}
 
         {/* The loop room alert (Home.dc.html) returns with loops; no loop can be held yet. */}
@@ -193,26 +202,19 @@ function QuickAction({
   icon,
   label,
   dark = false,
-  badge,
   onPress,
 }: {
   icon: IconName;
   label: string;
   dark?: boolean;
-  badge?: number;
   onPress?: () => void;
 }) {
   return (
-    <Tap feedback="icon" role="link" accessibilityLabel={badge ? `${label}, ${badge}` : label} onPress={onPress} style={styles.qa}>
+    <Tap feedback="icon" role="link" accessibilityLabel={label} onPress={onPress} style={styles.qa}>
       {({ pressed }) => (
         <>
           <View style={[styles.tile, dark ? styles.tileDark : styles.tileLight, pressed && (dark ? styles.tileDarkPressed : styles.tilePressed)]}>
             <Icon name={icon} size={22} strokeWidth={1.9} color={dark ? colors.white : colors.ink} />
-            {badge ? (
-              <View style={styles.badge}>
-                <Text style={[type.badge, { color: colors.white }]}>{badge}</Text>
-              </View>
-            ) : null}
           </View>
           <Text style={[type.subStrong, styles.ink]} numberOfLines={1}>
             {label}
@@ -273,20 +275,7 @@ const styles = StyleSheet.create({
   tileLight: { backgroundColor: colors.paper },
   tilePressed: { backgroundColor: colors.iconPressed },
   tileDarkPressed: { backgroundColor: colors.pressed },
-  badge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 5,
-    borderRadius: radii.pill,
-    backgroundColor: colors.ink,
-    borderWidth: 2,
-    borderColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+
   warn: {
     borderRadius: radii.notice,
     backgroundColor: colors.ink,

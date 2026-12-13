@@ -15,7 +15,7 @@ export function coverPayments(cash: number, payments: UpcomingPayment[]): Covere
   });
 }
 
-/** Note beside "Cash for SIPs", e.g. "Covers Fri · short $25 for Mon". */
+/** Note beside "Cash", e.g. "Covers Fri · short $25 for Mon". */
 export function coverageNote(rows: CoveredPayment[]) {
   const firstShort = rows.find((r) => !r.covered);
   if (!firstShort) return 'Covers the next 2 weeks';

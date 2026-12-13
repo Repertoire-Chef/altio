@@ -14,14 +14,15 @@ import { useStrategies } from './strategies';
 import { colors, radii, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-/** Auto invest · Your plans: totals on a sky card, one card per SIP, "Start another SIP". */
+/** Auto invest · Recurring (design/screens/Inv-Recurring.dc.html): plans that are on or paused, "New recurring plan". */
 export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
   const sips = useSips();
   const { data: strategies } = useStrategies();
   const fundById = (id: string) => strategies?.find((s) => s.id === id);
   const value = sips.reduce((a, s) => a + s.value, 0);
   const putIn = sips.reduce((a, s) => a + s.putIn, 0);
-  const next = [...sips].sort((a, b) => a.next.getTime() - b.next.getTime())[0];
+  const earned = value - putIn;
+  const next = [...sips].filter((s) => s.status === 'active').sort((a, b) => a.next.getTime() - b.next.getTime())[0];
   const nextFund = next ? fundById(next.fundId) : undefined;
 
   return (
@@ -29,10 +30,10 @@ export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
       <View style={styles.summary}>
         <Image source={skies.day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '50%', top: '25%' }} />
         <View style={styles.summaryText}>
-          <Text style={[type.smallStrong, styles.ink]}>In your SIPs</Text>
+          <Text style={[type.smallStrong, styles.ink]}>Recurring</Text>
           <Text style={[type.sipsTotal, styles.ink]}>{usd(value)}</Text>
-          <Text style={[type.small, styles.ink]}>
-            You put in {usdShort(putIn)} · <Text style={styles.strong}>+{usd(value - putIn)} earned</Text>
+          <Text style={[type.small, styles.ink, styles.strong]}>
+            {earned < 0 ? `−${usd(-earned)}` : `+${usd(earned)}`} earned
           </Text>
         </View>
         {next && nextFund ? (
@@ -67,12 +68,11 @@ export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
             </View>
             <View style={styles.kvRow}>
               <KV k="Value" v={usd(sip.value)} />
-              <KV k="Earned" v={usdSigned(sip.value - sip.putIn)} up />
-              <KV k="Next payment" v={dayMonth(sip.next)} plain />
+              <KV k="Earned" v={usdSigned(sip.value - sip.putIn)} tone={sip.value < sip.putIn ? 'down' : 'up'} />
+              <KV k="Next payment" v={sip.status === 'paused' ? 'Paused' : dayMonth(sip.next)} plain muted={sip.status === 'paused'} />
             </View>
             {sip.roomLeft !== undefined ? (
               <View style={styles.room}>
-                <View style={styles.roomDot} />
                 <Text style={[type.subStrong, styles.ink]}>Room before auto-close: {sip.roomLeft}%</Text>
               </View>
             ) : null}
@@ -84,18 +84,31 @@ export function SipList({ onStartAnother }: { onStartAnother: () => void }) {
         <View style={styles.addIcon}>
           <Icon name="plus" size={18} strokeWidth={2} color={colors.white} />
         </View>
-        <Text style={[type.itemTitle, styles.ink, styles.flex]}>Start another SIP</Text>
+        <Text style={[type.itemTitle, styles.ink, styles.flex]}>New recurring plan</Text>
         <Icon name="chevronRight" size={16} strokeWidth={2} color={colors.ink4} />
       </Tap>
     </>
   );
 }
 
-function KV({ k, v, up = false, plain = false }: { k: string; v: string; up?: boolean; plain?: boolean }) {
+function KV({
+  k,
+  v,
+  tone,
+  plain = false,
+  muted = false,
+}: {
+  k: string;
+  v: string;
+  tone?: 'up' | 'down';
+  plain?: boolean;
+  muted?: boolean;
+}) {
+  const color = tone === 'up' ? colors.up : tone === 'down' ? colors.down : muted ? colors.ink3 : colors.ink;
   return (
     <View style={styles.kv}>
       <Text style={[type.slimLabel, styles.kvKey]}>{k}</Text>
-      <Text style={[plain ? type.smallStrong : type.metric, { color: up ? colors.up : colors.ink }]}>{v}</Text>
+      <Text style={[plain ? type.smallStrong : type.metric, { color }]}>{v}</Text>
     </View>
   );
 }
@@ -138,7 +151,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.dateTile,
     backgroundColor: colors.paper,
   },
-  roomDot: { width: 8, height: 8, borderRadius: radii.pill, backgroundColor: colors.alert },
   addRow: {
     flexDirection: 'row',
     alignItems: 'center',
