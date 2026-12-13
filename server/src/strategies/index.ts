@@ -1,11 +1,12 @@
 import { asc, eq, notInArray } from 'drizzle-orm';
 
 import type { Strategy } from '../../../shared/api';
-import { coingeckoMarkets, coingeckoSolanaTokens } from '../coingecko';
+import { coingeckoRwaMarkets, coingeckoSolanaTokens } from '../coingecko';
 import { db } from '../db';
 import { strategies, strategyMetrics } from '../db/schema';
 import { kaminoMarketReserves, kaminoVault } from '../kamino';
 import { CATALOG, type CatalogEntry } from './catalog';
+import { eligibleMintsByRwa } from './tokens';
 
 type MetricsPatch = Partial<Omit<typeof strategyMetrics.$inferInsert, 'strategyId' | 'asOf'>>;
 
@@ -53,7 +54,7 @@ const of = <T extends CatalogEntry['data']['type']>(type: T) =>
 /**
  * Fetches every strategy's live figures and saves them. Each source is fetched on its own, so one failing
  * keeps the others fresh; a strategy whose source failed keeps its last figures (and their `asOf`).
- * About 8 requests: 2 to CoinGecko (all tokens at once), 1 per Kamino vault and 1 per Kamino market.
+ * About 8 requests: 2 to CoinGecko (all assets at once), 1 per Kamino vault and 1 per Kamino market.
  */
 export async function refreshMetrics() {
   const failures: string[] = [];
@@ -65,45 +66,25 @@ export async function refreshMetrics() {
     }
   };
 
-  const tokens = of('coingecko');
-  const baskets = of('bullion');
-  const basketTokens = baskets.flatMap((b) => b.data.tokens);
+  // Stocks, ETFs and gold: price and 1-year change of the asset (CoinGecko RWA data, across issuers); pool
+  // size and volume added up over the tokens we buy.
+  const assets = of('rwa');
   await attempt('coingecko', async () => {
+    const mints = await eligibleMintsByRwa();
+    const all = [...mints.values()].flat();
     const [markets, onchain] = await Promise.all([
-      coingeckoMarkets([...tokens.map((t) => t.data.coingeckoId), ...basketTokens.map((t) => t.coingeckoId)]),
-      coingeckoSolanaTokens([...tokens.map((t) => t.data.mint), ...basketTokens.map((t) => t.mint)]),
+      coingeckoRwaMarkets(assets.map((a) => a.data.rwaId)),
+      all.length ? coingeckoSolanaTokens(all) : Promise.resolve(new Map<string, { poolUsd: number | null; volume24hUsd: number | null }>()),
     ]);
-    for (const t of tokens) {
-      const m = markets.get(t.data.coingeckoId);
-      const o = onchain.get(t.data.mint);
-      if (!m && !o) {
-        failures.push(`coingecko: no data for ${t.id}`);
+    for (const a of assets) {
+      const m = markets.get(a.data.rwaId);
+      if (!m) {
+        failures.push(`coingecko: no data for ${a.id}`);
         continue;
       }
-      await save(t.id, { ...m, ...o });
-    }
-    // A basket shows one price per ounce (weighted by each token's Solana pool), the first token's 1-year
-    // return, and the pools and volume added up.
-    for (const b of baskets) {
-      const parts = b.data.tokens.map((t) => ({ ...markets.get(t.coingeckoId), ...onchain.get(t.mint) }));
-      const priced = parts.filter((p) => p.priceUsd != null);
-      if (!priced.length) {
-        failures.push(`coingecko: no data for ${b.id}`);
-        continue;
-      }
-      const weight = (p: (typeof parts)[number]) => p.poolUsd ?? 0;
-      const total = priced.reduce((a, p) => a + weight(p), 0);
-      const sum = (k: 'poolUsd' | 'volume24hUsd') =>
-        parts.some((p) => p[k] != null) ? parts.reduce((a, p) => a + (p[k] ?? 0), 0) : null;
-      await save(b.id, {
-        priceUsd:
-          total > 0
-            ? priced.reduce((a, p) => a + p.priceUsd! * weight(p), 0) / total
-            : priced.reduce((a, p) => a + p.priceUsd!, 0) / priced.length,
-        change1yPct: parts.find((p) => p.change1yPct != null)?.change1yPct ?? null,
-        poolUsd: sum('poolUsd'),
-        volume24hUsd: sum('volume24hUsd'),
-      });
+      const parts = (mints.get(a.data.rwaId) ?? []).flatMap((mint) => onchain.get(mint) ?? []);
+      const sum = (k: 'poolUsd' | 'volume24hUsd') => (parts.some((p) => p[k] != null) ? parts.reduce((x, p) => x + (p[k] ?? 0), 0) : null);
+      await save(a.id, { ...m, poolUsd: sum('poolUsd'), volume24hUsd: sum('volume24hUsd') });
     }
   });
 

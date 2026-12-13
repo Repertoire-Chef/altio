@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -11,10 +12,18 @@ import { firstPaymentText, scheduleSentence } from '@/lib/sip';
 import { MOCK_TODAY } from '@/mock/account';
 import { useStrategy } from '@/features/funds/strategies';
 import { startSip } from '@/mock/sipApi';
+import { ApiRequestError, useApi } from '@/api/client';
+import { sendInvestment } from '@/api/investments';
+import { usd } from '@/lib/format';
 import { colors, spacing, type } from '@/theme';
 
-/** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). */
-export default function SipResult() {
+/** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). With `once=1`, Invest once. */
+export default function SipResultScreen() {
+  const { once } = useLocalSearchParams<SipParams>();
+  return once === '1' ? <OnceResult /> : <SipResult />;
+}
+
+function SipResult() {
   const params = useLocalSearchParams<SipParams>();
   const fund = useStrategy(params.fund);
   const fundId = params.fund;
@@ -103,6 +112,118 @@ export default function SipResult() {
             <SlideIn key="ok">
               <Button
                 label="View my SIP"
+                onPress={() => {
+                  router.dismissAll();
+                  router.push(`/fund/${fundId}`);
+                }}
+              />
+            </SlideIn>
+          ) : phase === 'fail' ? (
+            <SlideIn key="fail">
+              <Button label="Try again" onPress={() => router.back()} />
+            </SlideIn>
+          ) : null}
+          <Button label="Back to Funds" variant="outline" onPress={backToFunds} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** Invest once: buys on the server, then the same success / failure moments as a SIP. */
+function OnceResult() {
+  const params = useLocalSearchParams<SipParams>();
+  const fund = useStrategy(params.fund);
+  const fundId = params.fund;
+  const amount = Number(params.amount) || 0;
+  const request = useApi();
+  const queryClient = useQueryClient();
+  // The server's reason when it refused (e.g. not enough cash); its messages are written for people.
+  const [reason, setReason] = useState<string | null>(null);
+  const { paddingBottom } = useEdgePadding(0, spacing.bottom);
+  useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
+
+  const backToFunds = useCallback(() => {
+    router.dismissAll();
+    router.navigate('/funds');
+  }, []);
+  const { phase, elapsed } = useResultRun(async () => {
+    try {
+      const r = await sendInvestment(request, { strategyId: fundId, amount: String(amount), idempotencyKey: params.key ?? '' });
+      // 'sent' means broadcast but not seen confirmed within the wait; it nearly always lands.
+      return r.status === 'confirmed' || r.status === 'sent' ? 'ok' : 'fail';
+    } catch (e) {
+      if (e instanceof ApiRequestError && e.status < 500) setReason(e.message);
+      if (__DEV__) console.warn('[api] investment failed', e instanceof Error ? e.message : e);
+      return 'fail';
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['balance'] });
+    }
+  }, backToFunds);
+
+  const name = fund?.name ?? 'this fund';
+  const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
+
+  return (
+    <View style={styles.screen}>
+      <ResultSky phase={phase} />
+      <View style={[styles.body, { paddingBottom }]}>
+        <View key={phase} style={styles.copy}>
+          {phase === 'wait' ? (
+            <>
+              <View style={styles.heading}>
+                <Rise delay={t[0]}>
+                  <Text role="heading" style={[type.waitTitle, styles.ink]}>
+                    Investing…
+                  </Text>
+                </Rise>
+                <Rise delay={t[1]}>
+                  <Text style={[type.resultBody, styles.muted]}>
+                    {`Invest ${usd(amount)} once into ${name}.`}
+                  </Text>
+                </Rise>
+              </View>
+              <Rise delay={t[2]}>
+                <WaitSteps elapsed={elapsed} second={`Buying ${name}`} />
+              </Rise>
+              {elapsed >= 10 ? (
+                <Rise delay={0}>
+                  <Text style={[type.small, styles.slow]}>{SLOW_NOTE}</Text>
+                </Rise>
+              ) : null}
+            </>
+          ) : phase === 'ok' ? (
+            <View style={styles.heading}>
+              <Rise delay={t[0]}>
+                <Text role="heading" style={[type.resultTitle, styles.ink]}>
+                  You’re invested.
+                </Text>
+              </Rise>
+              <Rise delay={t[1]}>
+                <Text style={[type.resultBody, styles.muted]}>{`${usd(amount)} into ${name}.`}</Text>
+              </Rise>
+            </View>
+          ) : (
+            <View style={styles.heading}>
+              <Rise delay={t[0]}>
+                <Text role="heading" style={[type.waitTitle, styles.ink]}>
+                  We couldn’t complete{'\n'}your investment.
+                </Text>
+              </Rise>
+              <Rise delay={t[1]}>
+                <Text style={[type.resultBody, styles.muted]}>
+                  {reason ? `${reason}.` : 'Your money is still in your balance. Please try again.'}
+                </Text>
+              </Rise>
+            </View>
+          )}
+        </View>
+
+        <View>
+          {phase === 'ok' ? (
+            <SlideIn key="ok">
+              <Button
+                label="View fund"
                 onPress={() => {
                   router.dismissAll();
                   router.push(`/fund/${fundId}`);

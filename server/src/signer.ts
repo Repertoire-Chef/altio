@@ -8,6 +8,7 @@ import type {
 import { env } from './env';
 import { privy } from './privy';
 import { cluster, PROGRAMS, USDC_MINT, usdcUnits } from './solana';
+import { TITAN_PROGRAM } from './titan';
 
 /**
  * The server signer: our key quorum, added to each user's wallet by the app after sign-in and limited
@@ -34,7 +35,10 @@ const tokenField = (
 /**
  * What the server may sign. Privy refuses anything not allowed here, and every instruction in a
  * transaction must be allowed. Never allow CloseAccount: it lets sponsored rent be drained.
- * SIP buy programs get added when SIP buys are built.
+ * - signAndSendTransaction: withdrawals (USDC transfers, Privy pays the gas).
+ * - signTransaction: buys. The user signs a Titan swap; our fee payer co-signs and sends it. The server
+ *   also checks each swap pays out to the user's own token account before asking for a signature.
+ * After changing this, run `npm run policy:update` (updates the policy every wallet already has).
  */
 export function signerPolicy(): PolicyCreateParams {
   return {
@@ -54,6 +58,8 @@ export function signerPolicy(): PolicyCreateParams {
       },
       { name: 'Create the recipient token account', method, action: 'ALLOW', conditions: [programIs(PROGRAMS.associatedToken)] },
       { name: 'Compute budget', method, action: 'ALLOW', conditions: [programIs(PROGRAMS.computeBudget)] },
+      { name: 'Buy: Titan swap', method: 'signTransaction', action: 'ALLOW', conditions: [programIs(TITAN_PROGRAM)] },
+      { name: 'Buy: compute budget', method: 'signTransaction', action: 'ALLOW', conditions: [programIs(PROGRAMS.computeBudget)] },
     ],
   };
 }

@@ -2,22 +2,35 @@ import type { RiskLevel, StrategyGroup, StrategyKind } from '../../../shared/api
 
 /**
  * Where a strategy's live figures come from. All mainnet: CoinGecko and Kamino don't index devnet.
- * - coingecko: an xStocks token (CoinGecko coin id + Solana mint).
+ * - rwa: a real-world asset (a stock, ETF or gold) by its CoinGecko RWA id (`/rwas/{id}`). Its Solana tokens,
+ *   one per issuer, are found on CoinGecko and checked (strategies/tokens.ts); each buy goes to whichever
+ *   eligible token gives the most of the asset at that moment. The user only ever sees the total.
  * - kaminoVault: a Kamino vault address.
  * - kaminoReserve: one reserve (the USDC pool) in a Kamino lending market.
- * - bullion: interchangeable gold tokens, each 1 troy oz of vaulted gold. The user sees one "Gold"; each buy
- *   goes to whichever token costs least per ounce at that moment (Jupiter quotes). Selling sells what was bought.
  * - fixed: figures typed in by hand, not checked live.
  */
 export type StrategySource =
-  | { type: 'coingecko'; coingeckoId: string; mint: string }
+  | { type: 'rwa'; rwaId: string }
   | { type: 'kaminoVault'; vault: string }
   | { type: 'kaminoReserve'; market: string; reserve: string }
-  | { type: 'bullion'; tokens: BullionToken[] }
   | { type: 'fixed'; apyPct: number };
 
-/** One gold token in the "Gold" basket: 1 token = 1 troy oz. */
-export type BullionToken = { symbol: string; coingeckoId: string; mint: string };
+/**
+ * Token issuers we buy from, by CoinGecko issuer id (`issuer_details.id`). Adding one is a decision, not data:
+ * check that any wallet may hold its tokens, which countries it serves, how it pays dividends and when it can
+ * pause. Its tokens then still have to pass the automatic checks in strategies/tokens.ts. Issuers CoinGecko
+ * lists that aren't here are saved too, switched off.
+ */
+export const ENABLED_ISSUERS = [
+  // Stocks and ETFs. Backed (Liechtenstein SPV), sold through Kraken; not for US persons.
+  'xstocks-ecosystem',
+  // Stocks and ETFs. Shares held at Backpack's broker, redeemable 1:1; self-custodied, wallet-to-wallet.
+  'backpack-securities-ecosystem',
+  // Gold. PAXG: Paxos, 1 troy oz per token (Token-2022; Paxos holds a permanent delegate).
+  'paxos-ecosystem',
+  // Gold. XAUt0: LayerZero OFT run by Everdawn Labs (USDT0); each is 1 XAUt (1 troy oz) locked on Ethereum.
+  'tether-ecosystem',
+];
 
 export type CatalogEntry = {
   id: string;
@@ -33,15 +46,15 @@ export type CatalogEntry = {
   data: StrategySource;
 };
 
-const xstock = (
+/** A stock or ETF; `rwaId` is its CoinGecko RWA id. */
+const share = (
   id: string,
   group: StrategyGroup,
   name: string,
   source: string,
   risk: RiskLevel,
   mono: string,
-  coingeckoId: string,
-  mint: string,
+  rwaId: string,
   extra: Partial<CatalogEntry> = {},
 ): CatalogEntry => ({
   id,
@@ -52,7 +65,7 @@ const xstock = (
   backedBy: 'Real shares, 1:1',
   risk,
   mono,
-  data: { type: 'coingecko', coingeckoId, mint },
+  data: { type: 'rwa', rwaId },
   ...extra,
 });
 
@@ -65,8 +78,8 @@ const xstock = (
  */
 export const CATALOG: CatalogEntry[] = [
   // Core funds
-  xstock('sp500', 'core', 'S&P 500', '500 large US companies', 'low', 'ETF', 'sp500-xstock', 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W'),
-  xstock('nasdaq100', 'core', 'Nasdaq-100', '100 large US companies, mostly tech', 'low', 'ETF', 'nasdaq-xstock', 'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ'),
+  share('sp500', 'core', 'S&P 500', '500 large US companies', 'low', 'ETF', 'spdr-s-p-500-etf-trust'),
+  share('nasdaq100', 'core', 'Nasdaq-100', '100 large US companies, mostly tech', 'low', 'ETF', 'invesco-qqq-etf'),
   {
     id: 'gold',
     group: 'core',
@@ -76,26 +89,18 @@ export const CATALOG: CatalogEntry[] = [
     backedBy: 'Vaulted gold, 1:1',
     risk: 'low',
     mono: 'Au',
-    data: {
-      type: 'bullion',
-      // Checked on mainnet 2026-12-12. Not GLDx (an ETF tracker: US hours, 0.40% a year) or ORO GOLD (its gold is
-      // leased out for yield, and it trades little). Order matters: the first token's 1-year return is shown.
-      tokens: [
-        // Paxos-issued Token-2022 mint: transfer fee 0, no transfer hook; Paxos holds a permanent delegate.
-        { symbol: 'PAXG', coingeckoId: 'pax-gold', mint: '5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW' },
-        // LayerZero OFT run by Everdawn Labs (USDT0); each is 1 XAUt locked on Ethereum.
-        { symbol: 'XAUt0', coingeckoId: 'tether-gold-tokens', mint: 'AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P' },
-      ],
-    },
+    // Physical gold tokens, 1 troy oz each (PAXG, XAUt0; issuers above). Not GLDx: that tracks the GLD ETF
+    // (US hours, 0.40% a year), a different CoinGecko RWA.
+    data: { type: 'rwa', rwaId: 'gold' },
   },
 
   // Top companies
-  xstock('nvidia', 'stocks', 'NVIDIA', 'Chips and AI', 'midhigh', 'NV', 'nvidia-xstock', 'Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh'),
-  xstock('alphabet', 'stocks', 'Alphabet', 'Google and YouTube', 'midhigh', 'GO', 'alphabet-xstock', 'XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN'),
-  xstock('microsoft', 'stocks', 'Microsoft', 'Software and cloud', 'midhigh', 'MS', 'microsoft-xstock', 'XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX'),
-  xstock('amazon', 'stocks', 'Amazon', 'Shopping and cloud', 'midhigh', 'AM', 'amazon-xstock', 'Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg'),
-  xstock('apple', 'stocks', 'Apple', 'iPhone and Mac', 'midhigh', 'AP', 'apple-xstock', 'XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp'),
-  xstock('mcdonalds', 'stocks', 'McDonald’s', 'Steadier, defensive pick', 'mid', 'MC', 'mcdonald-s-xstock', 'XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2'),
+  share('nvidia', 'stocks', 'NVIDIA', 'Chips and AI', 'midhigh', 'NV', 'nvidia'),
+  share('alphabet', 'stocks', 'Alphabet', 'Google and YouTube', 'midhigh', 'GO', 'alphabet-class-a'),
+  share('microsoft', 'stocks', 'Microsoft', 'Software and cloud', 'midhigh', 'MS', 'microsoft'),
+  share('amazon', 'stocks', 'Amazon', 'Shopping and cloud', 'midhigh', 'AM', 'amazon'),
+  share('apple', 'stocks', 'Apple', 'iPhone and Mac', 'midhigh', 'AP', 'apple'),
+  share('mcdonalds', 'stocks', 'McDonald’s', 'Steadier, defensive pick', 'mid', 'MC', 'mcdonald-s'),
 
   // Managed income (Kamino vaults)
   {
@@ -173,7 +178,7 @@ export const CATALOG: CatalogEntry[] = [
   },
 
   // Leveraged
-  xstock('tqqq', 'leveraged', '3× Nasdaq-100', 'Aims for 3× the Nasdaq-100’s daily move', 'high', 'ETF', 'tqqq-xstock', 'XsjQP3iMAaQ3kQScQKthQpx9ALRbjKAjQtHg6TFomoc', {
+  share('tqqq', 'leveraged', '3× Nasdaq-100', 'Aims for 3× the Nasdaq-100’s daily move', 'high', 'ETF', 'proshares-ultrapro-qqq', {
     note: 'Thin market, can be hard to sell',
   }),
   {

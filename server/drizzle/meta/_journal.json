@@ -29,6 +29,27 @@
       "when": 1796995746563,
       "tag": "0003_strategies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797103616572,
+      "tag": "0004_investments",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797137411422,
+      "tag": "0005_rwa_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797137411827,
+      "tag": "0006_investment_token",
+      "breakpoints": true
     }
   ]
 }

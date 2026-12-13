@@ -44,9 +44,16 @@ export const PROGRAMS = {
   computeBudget: 'ComputeBudget111111111111111111111111111111',
   associatedToken: 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',
   token: TOKEN_PROGRAM_ADDRESS as string,
+  token2022: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
 } as const;
 
 export const rpc = createSolanaRpc(`${cluster.rpc}/?api-key=${env.HELIUS_API_KEY}`);
+
+/** Mainnet, whatever SOLANA_CLUSTER is: token checks read real mints (CoinGecko and Titan are mainnet only). */
+export const mainnet = {
+  rpc: createSolanaRpc(`${CLUSTERS['mainnet-beta'].rpc}/?api-key=${env.HELIUS_API_KEY}`),
+  usdcMint: address(CLUSTERS['mainnet-beta'].usdcMint),
+};
 
 /** Dollars (USDC) to base units, without floating-point drift. */
 export function usdcUnits(amount: string | number): bigint {

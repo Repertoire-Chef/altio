@@ -8,6 +8,7 @@ import { Icon } from '@/components/icons/Icon';
 import { Keypad, useAmountInput } from '@/components/Keypad';
 import { FlowHeader } from '@/components/FlowHeader';
 import { ScheduleSheet } from '@/features/sip/ScheduleSheet';
+import { MAX_ONCE, onceProjection } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
@@ -17,21 +18,35 @@ import type { Schedule } from '@/mock/sips';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-/** Start a SIP, step 1 — design/screens/SIP-Amount.dc.html (+ -WeeklySheet, -Monthly). */
+/**
+ * Start a SIP, step 1 — design/screens/SIP-Amount.dc.html (+ -WeeklySheet, -Monthly).
+ * With `once=1` it is Invest once: the same screen without the schedule.
+ */
 export default function SipAmount() {
   const cash = useCash();
-  const { fund: fundId } = useLocalSearchParams<{ fund: string }>();
+  const { fund: fundId, once: onceParam } = useLocalSearchParams<{ fund: string; once?: string }>();
+  const once = onceParam === '1';
   const fund = useStrategy(fundId);
-  const amount = useAmountInput('50');
+  const amount = useAmountInput();
   const [schedule, setSchedule] = useState<Schedule>({ every: 'week', weekday: 1 });
   const [sheet, setSheet] = useState(false);
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
   useFocusEffect(useCallback(() => setStatusBarStyle('dark'), []));
 
-  const ok = amount.value >= MIN_SIP;
-  const hint = ok
-    ? `≈ ${usdWhole(yearProjection(amount.value, schedule, (fund && rateOf(fund)) ?? 0))} in 1 year at today’s rate`
-    : `SIPs start at $${MIN_SIP}`;
+  const rate = (fund && rateOf(fund)) ?? 0;
+  const overCash = once && cash != null && amount.value > cash;
+  const overMax = once && amount.value > MAX_ONCE;
+  const ok = amount.value >= MIN_SIP && !overCash && !overMax;
+  const projection = once ? onceProjection(amount.value, rate) : yearProjection(amount.value, schedule, rate);
+  const hint = overCash
+    ? `You have ${usd(cash ?? 0)} available`
+    : overMax
+      ? `Invest up to ${usdWhole(MAX_ONCE)} at a time`
+      : ok
+        ? `≈ ${usdWhole(projection)} in 1 year at today’s rate`
+        : once
+          ? `Invest at least $${MIN_SIP}`
+          : `SIPs start at $${MIN_SIP}`;
 
   const next = () =>
     fund &&
@@ -40,6 +55,7 @@ export default function SipAmount() {
       params: {
         fund: fund.id,
         amount: String(amount.value),
+        ...(once ? { once: '1' } : {}),
         every: schedule.every,
         day: String(schedule.every === 'week' ? schedule.weekday : schedule.day),
       },
@@ -59,7 +75,7 @@ export default function SipAmount() {
           </Text>
           <Text style={[type.small, styles.ink3]}>{hint}</Text>
         </View>
-        <View style={styles.pillRow}>
+        {once ? null : <View style={styles.pillRow}>
           <Tap feedback="button" haptic="light"
             role="button"
             aria-haspopup="dialog"
@@ -69,7 +85,7 @@ export default function SipAmount() {
             <Text style={[type.bodyStrong, styles.ink]}>{scheduleChoice(schedule)}</Text>
             <Icon name="chevronDown" size={16} strokeWidth={2} />
           </Tap>
-        </View>
+        </View>}
         <View style={styles.flex} />
         <View style={styles.balance}>
           <View style={styles.walletIcon}>

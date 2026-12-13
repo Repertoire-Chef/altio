@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { canInvestOnce } from '@/api/investments';
 import { Button } from '@/components/Button';
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
 import { FrostButton } from '@/components/FrostButton';
@@ -96,7 +97,13 @@ export default function FundScreen() {
             </>
           ) : (
             <>
-              <Button label="Invest once" variant="outline" style={styles.barBtn} />
+              <Button
+                label="Invest once"
+                variant="outline"
+                style={styles.barBtn}
+                disabled={!canInvestOnce(fund)}
+                onPress={() => router.push({ pathname: '/sip/amount', params: { fund: fund.id, once: '1' } })}
+              />
               <Button
                 label="Start a SIP"
                 style={styles.barBtn}

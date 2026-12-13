@@ -12,6 +12,13 @@ const schema = z.object({
   /** CoinGecko Pro key. Needed on mainnet (wallet balances) and later for fund prices. */
   COINGECKO_API_KEY: z.string().min(1).optional(),
   HELIUS_API_KEY: z.string().min(1),
+  /** Titan swap API (portal.api.titan.exchange). Needed for buys. */
+  TITAN_API_KEY: z.string().min(1).optional(),
+  /**
+   * Our fee-payer wallet for buys, base58 (64-byte secret). It pays fees and the rent of new token accounts,
+   * and co-signs. Created by `npm run feepayer:create`; fund it with a little SOL.
+   */
+  FEE_PAYER_SECRET: z.string().min(80).optional(),
   SOLANA_CLUSTER: z.enum(['devnet', 'mainnet-beta']),
   DATABASE_URL: z.string().url(),
 });

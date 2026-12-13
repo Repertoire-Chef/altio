@@ -1,0 +1,1 @@
+ALTER TABLE "investments" DROP COLUMN "output_symbol";

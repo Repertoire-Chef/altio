@@ -71,3 +71,10 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   `server/src/strategies/catalog.ts` and is synced into the DB on server start; live figures (mainnet, CoinGecko +
   Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.
   The user has no plans yet (`src/mock/sips.ts` starts empty; a SIP started in the app lives in memory only).
+- Invest once is real, **mainnet only** (`POST /investments`, `server/src/investments.ts`): swaps through Titan
+  (`TITAN_API_KEY`); the user's wallet signs via our signer, our fee-payer wallet (`FEE_PAYER_SECRET`, made by
+  `npm run feepayer:create`, needs a little SOL) co-signs and pays fees and rent. Stocks, ETFs and Gold buy the best of
+  several issuers (CoinGecko RWA ids; allowed issuers in `ENABLED_ISSUERS` in `catalog.ts`); tokens and their
+  eligibility checks live in the `rwa_tokens` table (`server/src/strategies/tokens.ts`, `npm run tokens:sync`). Users only
+  see totals, never which issuer. `npm run buy:dry-run -- apple,gold 50` tests a buy without money. After changing the
+  signer policy or `SOLANA_CLUSTER`: `npm run policy:update`.

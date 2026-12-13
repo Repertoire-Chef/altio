@@ -10,7 +10,6 @@ import { MAX_TRANSFER_USD, sendFromUser } from './signer';
 import { buildUsdcTransfer, PROGRAMS, rpc, USDC_DECIMALS, usdcUnits } from './solana';
 
 export const MIN_WITHDRAW_USD = 1;
-const TOKEN_2022 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PS1hHRjBm3ac5V5Dt';
 
 /** A problem with the request itself; the route answers 400 with this message. */
 export class WithdrawalError extends Error {}
@@ -46,7 +45,7 @@ async function checkDestination(to: string, from: string) {
   const { value } = await rpc.getAccountInfo(address(to), { encoding: 'base64' }).send();
   if (!value) return; // A brand-new wallet: fine.
   if (value.executable) throw new WithdrawalError('That address is a program, not a wallet');
-  if (value.owner === PROGRAMS.token || value.owner === TOKEN_2022)
+  if (value.owner === PROGRAMS.token || value.owner === PROGRAMS.token2022)
     throw new WithdrawalError('That address belongs to a token, not a wallet. Use the wallet address instead');
 }
 

@@ -6,7 +6,8 @@ import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { RiskDot, riskLabel } from '@/components/RiskTag';
 import { SlideToConfirm } from '@/components/SlideToConfirm';
 import { FlowHeader } from '@/components/FlowHeader';
-import { scheduleFromParams, type SipParams } from '@/features/sip/params';
+import { onceProjection, scheduleFromParams, type SipParams } from '@/features/sip/params';
+import { newIdempotencyKey } from '@/api/withdrawals';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { firstPaymentText, scheduleShort, yearProjection } from '@/lib/sip';
@@ -15,13 +16,14 @@ import { MOCK_TODAY } from '@/mock/account';
 import { rateOf, useStrategy } from '@/features/funds/strategies';
 import { colors, radii, spacing, type } from '@/theme';
 
-/** Start a SIP, step 2 — design/screens/SIP-Review.dc.html (+ -Monthly). */
+/** Start a SIP, step 2 — design/screens/SIP-Review.dc.html (+ -Monthly). With `once=1`, Invest once. */
 export default function SipReview() {
   const cash = useCash();
   const params = useLocalSearchParams<SipParams>();
   const fund = useStrategy(params.fund);
   const amount = Number(params.amount) || 0;
   const schedule = scheduleFromParams(params);
+  const once = params.once === '1';
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
 
   if (!fund) return <View style={styles.screen} />;
@@ -31,7 +33,7 @@ export default function SipReview() {
       <ScrollView contentContainerStyle={[styles.content, { paddingTop }]} showsVerticalScrollIndicator={false}>
         <FlowHeader fund={fund} step={2} />
         <Text role="heading" style={[type.reviewTitle, styles.ink, styles.title]}>
-          Review your SIP
+          {once ? 'Review your investment' : 'Review your SIP'}
         </Text>
         <View style={styles.card}>
           <View style={[styles.row, styles.fundRow]}>
@@ -42,23 +44,31 @@ export default function SipReview() {
             </View>
           </View>
           <Row k="Amount" v={usd(amount)} />
-          <Row k="Schedule" v={scheduleShort(schedule)} />
-          <Row k="First payment" v={firstPaymentText(schedule, MOCK_TODAY)} />
+          {once ? null : (
+            <>
+              <Row k="Schedule" v={scheduleShort(schedule)} />
+              <Row k="First payment" v={firstPaymentText(schedule, MOCK_TODAY)} />
+            </>
+          )}
           <Row k="Paid from" v="[Brand] balance" sub={`${usd(cash ?? 0)} available`} />
-          <Row k="Fees" v="$[fee]" />
+          {/* Invest once: we pay the network fee and add no fee of our own. SIP fees are still to be decided. */}
+          <Row k="Fees" v={once ? usd(0) : '$[fee]'} />
           <Row
             k="In 1 year"
-            v={`≈ ${usdWhole(yearProjection(amount, schedule, rateOf(fund) ?? 0))}`}
+            v={`≈ ${usdWhole(once ? onceProjection(amount, rateOf(fund) ?? 0) : yearProjection(amount, schedule, rateOf(fund) ?? 0))}`}
             sub="at today’s rate, not guaranteed"
             last
           />
         </View>
-        <Text style={[type.footnote, styles.terms]}>Pause or stop anytime. By continuing you agree to the SIP terms.</Text>
+        <Text style={[type.footnote, styles.terms]}>
+          {once ? 'By continuing you agree to the terms.' : 'Pause or stop anytime. By continuing you agree to the SIP terms.'}
+        </Text>
       </ScrollView>
       <View style={[styles.bottom, { paddingBottom }]}>
         <SlideToConfirm
-          label="Slide to start SIP"
-          onConfirm={() => router.push({ pathname: '/sip/result', params })}
+          label={once ? `Slide to invest ${usd(amount)}` : 'Slide to start SIP'}
+          // A new key per confirmed slide, so a retried request never buys twice.
+          onConfirm={() => router.push({ pathname: '/sip/result', params: { ...params, key: newIdempotencyKey() } })}
         />
       </View>
     </View>

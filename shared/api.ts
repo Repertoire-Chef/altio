@@ -117,4 +117,28 @@ export type WithdrawalResponse = {
   createdAt: string;
 };
 
+/**
+ * POST /investments: a one-off buy ("Invest once"). Stocks, ETFs and Gold for now; vaults and pools later.
+ * Which issuer's token was bought is never part of the response: the user sees one total per strategy.
+ */
+export type CreateInvestmentRequest = {
+  strategyId: string;
+  /** Dollars as a decimal string, e.g. "50". */
+  amount: string;
+  /** Made by the app once per confirm; sending the same key again returns the same investment. */
+  idempotencyKey: string;
+};
+
+/** POST /investments and GET /investments/:id */
+export type InvestmentResponse = {
+  id: string;
+  strategyId: string;
+  /** 'sent' = broadcast, usually confirmed within seconds; 'confirmed' = on chain. */
+  status: 'pending' | 'sent' | 'confirmed' | 'failed';
+  amountUsd: string;
+  txHash: string | null;
+  cluster: 'devnet' | 'mainnet-beta';
+  createdAt: string;
+};
+
 export type ApiError = { error: string };

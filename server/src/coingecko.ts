@@ -50,12 +50,34 @@ export async function coingeckoWalletBalances(walletAddress: string) {
   return { balances, asOf };
 }
 
-/** Price and 1-year change for up to 250 coins in one call. */
-export async function coingeckoMarkets(ids: string[]) {
-  const rows = await get<{ id: string; current_price: number | null; price_change_percentage_1y_in_currency?: number | null }[]>(
-    `/coins/markets?vs_currency=usd&ids=${ids.map(encodeURIComponent).join(',')}&price_change_percentage=1y&per_page=250`,
+/** CoinGecko RWA (real-world asset) market data: price and 1-year change of each asset's tokenized market. */
+export async function coingeckoRwaMarkets(ids: string[]) {
+  const rows = await get<
+    { id: string; tokenized_market_data?: { current_price?: number | null; price_change_percentage_1y_in_currency?: number | null } }[]
+  >(`/rwas/markets?ids=${ids.map(encodeURIComponent).join(',')}&price_change_percentage=1y&per_page=250`);
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      {
+        priceUsd: r.tokenized_market_data?.current_price ?? null,
+        change1yPct: r.tokenized_market_data?.price_change_percentage_1y_in_currency ?? null,
+      },
+    ]),
   );
-  return new Map(rows.map((r) => [r.id, { priceUsd: r.current_price, change1yPct: r.price_change_percentage_1y_in_currency ?? null }]));
+}
+
+export type RwaToken = {
+  id: string;
+  symbol: string;
+  name: string;
+  platforms: Record<string, string>;
+  issuer_details: { id: string; name: string };
+};
+
+/** One RWA (e.g. "apple") with its tokens on every chain and their issuers. */
+export async function coingeckoRwaTokens(rwaId: string) {
+  const r = await get<{ id: string; tokens?: RwaToken[] }>(`/rwas/${encodeURIComponent(rwaId)}?tokens=true`);
+  return r.tokens ?? [];
 }
 
 type OnchainToken = {
