@@ -59,7 +59,11 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   `adb shell pm clear com.altio.app`.
 - Backend (`server/`, its own package: Hono + Drizzle + Postgres, `@privy-io/node`): `cd server`, then
   `npm run db:start` (first time: `npm run db:up`, Postgres in podman), `npm run db:migrate`, `npm run dev`
-  (port 8787). On a device/emulator also `adb reverse tcp:8787 tcp:8787`. `npm run smoke` checks the API with a
+  (port 8787). On a device/emulator also `adb reverse tcp:8787 tcp:8787`.
+  Production runs on Railway (root `server/`, exactly 1 replica: the scheduler is in-process) with Postgres on Supabase
+  (Session pooler, port 5432, `?sslmode=require`). Railway runs `npm start` (no `.env`; settings come from Railway
+  Variables); `npm run start:local` / `npm run dev` read `server/.env`. Migrations: `npm run db:migrate:prod` with the
+  production `DATABASE_URL` set. `npm run smoke` checks the API with a
   Privy test account. Types shared by app and server live in `shared/api.ts` (types only).
 - Server signer: the app adds our key quorum to each user's wallet after sign-in (`src/api/signer.ts`), limited by
   the policy in `server/src/signer.ts`. After changing that policy, run `npm run policy:create` and put the new id in

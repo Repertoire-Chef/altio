@@ -26,7 +26,7 @@ const schema = z.object({
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   const missing = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
-  console.error(`Missing or invalid settings in server/.env: ${missing}`);
+  console.error(`Missing or invalid settings (server/.env locally, Railway Variables in production): ${missing}`);
   process.exit(1);
 }
 

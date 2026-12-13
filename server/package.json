@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
-    "start": "tsx --env-file=.env src/index.ts",
+    "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "db:up": "podman run -d --name altio-pg -e POSTGRES_USER=altio -e POSTGRES_PASSWORD=altio -e POSTGRES_DB=altio -p 5432:5432 -v altio-pg:/var/lib/postgresql/data docker.io/library/postgres:17",
     "db:start": "podman start altio-pg",
@@ -18,7 +18,9 @@
     "feepayer:send-usdc": "tsx --env-file=.env scripts/fee-payer-send-usdc.ts",
     "buy:dry-run": "SOLANA_CLUSTER=mainnet-beta tsx --env-file=.env scripts/buy-dry-run.ts",
     "sell:dry-run": "SOLANA_CLUSTER=mainnet-beta tsx --env-file=.env scripts/sell-dry-run.ts",
-    "push:test": "tsx --env-file=.env scripts/push-test.ts"
+    "push:test": "tsx --env-file=.env scripts/push-test.ts",
+    "start:local": "tsx --env-file=.env src/index.ts",
+    "db:migrate:prod": "tsx src/db/migrate.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -31,12 +33,15 @@
     "expo-server-sdk": "^8.0.0",
     "hono": "^5.0.1",
     "postgres": "^4.3.0",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "drizzle-kit": "^0.31.11",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
