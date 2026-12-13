@@ -6,6 +6,22 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.6 — 2026-12-13
+Manage Auto invest screen.
+
+### Added
+- screens/Manage-B.dc.html — on · Manage-B-Paused · Manage-B-Missed · Manage-B-Lowcash
+
+### Changed
+- screens/Hold-*.dc.html — plan row now opens Manage (Manage-B / Manage-B-Paused)
+- Activity rows on the fund page: title = event ("Weekly plan", "One-time", "Missed", "Plan paused", "Plan stopped"),
+  sub = date; missed adds " · Not enough cash"
+
+### Spec
+- DESIGN.md §4 screens table (Manage-B*), §6.9 Manage Auto invest (new), Activity rows rule (new)
+
+---
+
 ## v1.5 — 2026-12-13
 Sell flow on fund pages.
 

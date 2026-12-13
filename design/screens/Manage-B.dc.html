@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manage Auto invest · B · On</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.btn-dark{height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.chip{flex:1;height:40px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.day{flex:1;height:40px;min-width:40px;border-radius:12px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:13px;font-weight:600;color:#0B0B0C;cursor:pointer}
+.day.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.seg{height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#3A3A3D;cursor:pointer}
+.seg.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.key{height:52px;border:0;border-radius:14px;background:none;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.key:hover{background:#ECEAE5}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid #E2E0DB;background:#FFFFFF;text-align:left;color:#0B0B0C;cursor:pointer}
+.opt.active{border:2px solid #0B0B0C;padding:15px}
+.radio{width:22px;height:22px;border-radius:999px;border:2px solid #B9B8B4;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.active .radio{border-color:#0B0B0C}
+.opt.active .radio::after{content:'';width:10px;height:10px;border-radius:999px;background:#0B0B0C}
+.ic{width:40px;height:40px;border-radius:999px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;background:#D4D2CC;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#0B0B0C}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#FFFFFF;transition:left .15s}
+.switch.on::after{left:23px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:#5E5E62}
+.row .v{font-weight:600;text-align:right}
+.slide{position:relative;height:64px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:16px;font-weight:500;text-decoration:none}
+.slide.off{background:#D4D2CC;color:#6B6A66;cursor:not-allowed}
+.knob{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.slide:hover .knob{left:12px}
+.tick{width:24px;height:24px;border-radius:7px;border:2px solid #8A8985;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tick.on{background:#F08A5D;border-color:#F08A5D}
+
+.card{background:#FFFFFF;border-radius:22px}
+.srow{width:100%;display:flex;align-items:center;gap:12px;padding:16px;border:0;background:none;text-align:left;color:#0B0B0C;font-size:15px;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.srow + .srow{border-top:1px solid #EFEDE8}
+.srow .k{flex:1;font-weight:500}
+.srow .v{color:#5E5E62}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .k{font-size:12px;color:#5E5E62}
+.stat .v{font-size:16px;font-weight:600}
+.stop{border:0;background:none;color:#B5532A;font-size:15px;font-weight:500;height:48px;cursor:pointer;align-self:center}
+.scrim{position:absolute;inset:0;background:rgba(11,11,12,.32);z-index:20;animation:fdIn .2s ease both}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#F4F3F0;border-radius:28px 28px 0 0;padding:12px 24px 34px;display:flex;flex-direction:column;gap:18px;animation:upIn .28s cubic-bezier(.2,.8,.2,1) both}
+.grab{width:40px;height:5px;border-radius:999px;background:#CFCDC7;align-self:center}
+@keyframes fdIn{from{opacity:0}to{opacity:1}}
+@keyframes upIn{from{transform:translateY(100%)}to{transform:none}}
+.bigbtn{flex:1;height:56px;border-radius:999px;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.bigbtn.dark{background:#0B0B0C;color:#FFFFFF;border:0}
+.bigbtn.line{background:#FFFFFF;color:#0B0B0C;border:1px solid #CFCDC7}
+.pdots{position:relative;display:flex;gap:8px;height:24px;align-items:center}
+.pd{width:20px;height:20px;border-radius:999px;border:0;padding:0;flex-shrink:0;box-sizing:border-box;position:relative;display:inline-block}
+.pd.paid{background:#7FB2E0}
+.pd.missed{background:#FFFFFF;border:2.5px solid #D98A6A}
+.pd.next{background:none;border:1.5px dashed #B9B8B4}
+.pd.paused{background:none;cursor:default}
+.pd.paused::after{content:'';position:absolute;left:4px;right:4px;top:9px;height:2px;border-radius:2px;background:#CFCDC7}
+.pd.sel{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #0B0B0C}
+.pmon{position:relative;height:14px;font-size:11px;color:#5E5E62}
+.pmon span{position:absolute;top:0}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.alert{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#FBEDE5;color:#0B0B0C;text-decoration:none}
+@media (prefers-reduced-motion: reduce){.scrim,.sheet{animation:none}}
+/* strategy icons (ink) */
+.mono.ic{font-size:0!important;color:transparent}
+.ic-sp500{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M6.5 17v-4M10.5 17V9M14.5 17v-6M18.5 17V6'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-nasdaq{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17l5-5 3.5 3.5L20 8'/%3E%3Cpath d='M15 8h5v5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-gold{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8C29A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 19h17l-2.2-5H5.7z'/%3E%3Cpath d='M8.2 14h7.6l-1.8-4.5h-4z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-nvda{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='7' width='10' height='10' rx='1.5'/%3E%3Crect x='10' y='10' width='4' height='4'/%3E%3Cpath d='M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-googl{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='5.5'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-msft{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-amzn{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4z'/%3E%3Cpath d='M4 8l8 4 8-4M12 12v8'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-aapl{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='10' height='18' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-mcd{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11a7 5 0 0 1 14 0z'/%3E%3Cpath d='M4.5 14h15'/%3E%3Cpath d='M5.5 17h13a1 1 0 0 1-1 2.5h-11a1 1 0 0 1-1-2.5z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-rwa{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l8-5 8 5z'/%3E%3Cpath d='M6 9v8M10 9v8M14 9v8M18 9v8M4 20h16'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-credit{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M10 12h5M10 16h5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-safe{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='3.5'/%3E%3Cpath d='M12 8.5V7M15.5 12H17'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-waves{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-2 6 2 9 0s6-2 9 0'/%3E%3Cpath d='M3 14c3-2 6 2 9 0s6-2 9 0'/%3E%3Cpath d='M3 19c3-2 6 2 9 0s6-2 9 0'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-coins{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='6.5' rx='6.5' ry='2.5'/%3E%3Cpath d='M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5'/%3E%3Cpath d='M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-flow{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13l-3-3M20 16H7l3 3'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-bolt{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3L5 14h6l-1 7 8-11h-6z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-loop{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12a7 7 0 0 1-12 5'/%3E%3Cpath d='M5 12a7 7 0 0 1 12-5'/%3E%3Cpath d='M17 3v4h-4M7 21v-4h4'/%3E%3C/svg%3E") center/56% no-repeat!important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div class="scroll" style="height: 844px; overflow-y: auto; box-sizing: border-box; padding: 56px 24px 120px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Hold-SIP.dc.html" class="icon-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E0DB"><span class="mono ic ic-sp500" aria-hidden="true" style="width: 28px; height: 28px"></span><span style="font-size: 13px; font-weight: 600">S&amp;P 500</span></span>
+      <span style="width: 44px"></span>
+    </div>
+    <div style="{{ heroStyle }}">
+      <span style="font-size: 14px; font-weight: 600">{{ heroTitle }}</span>
+      <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 48px; letter-spacing: -0.04em; line-height: 1">$10<span style="font-size: 22px; color: #4A4A4E; letter-spacing: -0.02em"> / week</span></span>
+      <span style="font-size: 14px; color: #3A3A3D">{{ nextLine }}</span>
+      <div style="display: flex; gap: 10px; padding-top: 10px">
+        <button class="{{ pauseBtnCls }}" onClick="{{ pauseTap }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ pauseIconD }}"></path></svg>{{ pauseWord }}</button>
+        <a class="bigbtn line" href="SIP-Amount.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Change</a>
+      </div>
+    </div>
+    <sc-if value="{{ hasAlert }}">
+      <a class="alert" href="Add-Money.dc.html">
+        <span style="flex: 1; font-size: 14px; font-weight: 500">{{ alertText }}</span>
+        <span style="font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 2px">Add money<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+      </a>
+    </sc-if>
+    <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 15px; font-weight: 600">Payments</span><span style="font-size: 13px; color: #5E5E62">Last 10</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div class="pdots" role="list" aria-label="Last 10 payments"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="11"><span class="{{ d.cls }}" role="listitem" aria-label="{{ d.label }}"></span></sc-for></div>
+        <div class="pmon" aria-hidden="true"><sc-for list="{{ months }}" as="m" hint-placeholder-count="3"><span style="{{ m.pos }}">{{ m.name }}</span></sc-for></div>
+      </div>
+      <div style="display: flex; gap: 14px; font-size: 12px; color: #3A3A3D">
+        <span class="lg"><span class="pd paid" style="width: 10px; height: 10px"></span>{{ paidN }} paid</span>
+        <span class="lg"><span class="pd missed" style="width: 10px; height: 10px; border-width: 2px"></span>{{ missN }} missed</span>
+        <span class="lg"><span class="pd next" style="width: 10px; height: 10px"></span>Next</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 21px; letter-spacing: -0.02em">Recent activity</span><a href="Activity.dc.html" style="font-size: 13px; font-weight: 500">See all</a></div>
+      <div class="card" style="padding: 4px 16px">
+        <sc-for list="{{ acts }}" as="h" hint-placeholder-count="3">
+        <div style="{{ h.rowStyle }}">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{ h.date }}</span><span style="{{ h.subStyle }}">{{ h.sub }}</span></span>
+          <span style="{{ h.amtStyle }}">{{ h.amt }}</span>
+        </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; padding: 28px 24px 26px; display: flex; justify-content: center; background: linear-gradient(180deg, rgba(244,243,240,0) 0%, #F4F3F0 40%)">
+    <button class="stop" onClick="{{ askStop }}" style="width: 100%; height: 52px; border-radius: 999px; border: 1px solid #E8C9B8; background: #FFFFFF">Stop Auto invest</button>
+  </div>
+  <sc-if value="{{ sheetPause }}">
+    <div class="scrim" onClick="{{ close }}"></div>
+    <div class="sheet" role="dialog" aria-label="Pause Auto invest">
+      <span class="grab"></span>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em">Pause Auto invest?</span><span style="font-size: 15px; color: #4A4A4E">Resume anytime.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><button class="btn-dark" onClick="{{ doPause }}">Pause</button><button class="btn-line" onClick="{{ close }}" style="cursor: pointer">Cancel</button></div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ sheetStop }}">
+    <div class="scrim" onClick="{{ close }}"></div>
+    <div class="sheet" role="dialog" aria-label="Stop Auto invest">
+      <span class="grab"></span>
+      <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: -0.03em">Stop Auto invest?</span><span style="font-size: 15px; color: #4A4A4E">Your $115.43 stays invested.</span></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><a class="btn-dark" href="Hold-Stopped.dc.html" style="background: #B5532A">Stop</a><button class="btn-line" onClick="{{ close }}" style="cursor: pointer">Keep it</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["On","Paused","Missed","Low cash"],"default":"On"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { paused: (props.state ?? 'On') === 'Paused', sheet: '' };
+  }
+  renderVals() {
+    const s = this.state;
+    const mode = this.props.state ?? 'On';
+    const p = s.paused;
+    const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const start = new Date(2026, 8, 21);
+    const weeks = [];
+    for (let i = 0; i < 14; i++) { const t = new Date(start); t.setDate(t.getDate() + 7 * i); weeks.push(t); }
+    const pausedAt = (mode === 'Paused' || p) ? 11 : 99;
+    const missIdx = mode === 'Missed' ? 11 : 9;
+    const kind = (i) => i >= pausedAt ? (i < 12 ? 'paused' : 'none') : (i >= 12 ? 'next' : (i === missIdx ? 'missed' : 'paid'));
+    const kinds = weeks.map((_, i) => kind(i));
+    const word = { paid: 'Paid', missed: 'Missed · not enough cash', next: 'Coming up', paused: 'Paused' };
+    const dd = (t) => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getDay()] + ', ' + t.getDate() + ' ' + M[t.getMonth()];
+    const pastIdx = kinds.map((k, i) => (k === 'paid' || k === 'missed') ? i : -1).filter((i) => i >= 0);
+    const shownPast = pastIdx.slice(-10);
+    const extra = kinds.map((k, i) => (k === 'next' || k === 'paused') ? i : -1).filter((i) => i >= 0).slice(0, 1);
+    const shown = shownPast.concat(extra);
+    const dots = []; const months = []; let lastM = -1;
+    shown.forEach((i, n) => { const t = weeks[i], k = kinds[i];
+      dots.push({ cls: 'pd ' + k, label: dd(t) + ' · ' + word[k] });
+      if (t.getMonth() !== lastM) { months.push({ name: M[t.getMonth()], pos: 'left: ' + (n * 28) + 'px' }); lastM = t.getMonth(); } });
+    const acts = shownPast.slice(-3).reverse().map((i, n) => { const k = kinds[i];
+      return { date: k === 'paid' ? 'Paid' : 'Missed', sub: dd(weeks[i]) + (k === 'missed' ? ' · Not enough cash' : ''), amt: '$10.00',
+        rowStyle: 'display: flex; align-items: center; justify-content: space-between; padding: 14px 0' + (n ? '; border-top: 1px solid #EFEDE8' : ''),
+        subStyle: 'font-size: 12px; color: ' + (k === 'missed' ? '#B5532A' : '#5E5E62'),
+        amtStyle: "font-family: 'JetBrains Mono', monospace; font-size: 13px; " + (k === 'missed' ? 'color: #8A8985; text-decoration: line-through' : 'color: #0B0B0C') }; });
+    const paidN = shownPast.filter((i) => kinds[i] === 'paid').length, missN = shownPast.filter((i) => kinds[i] === 'missed').length;
+    const missed = mode === 'Missed' && !p;
+    return {
+      hasAlert: !p && (mode === 'Missed' || mode === 'Low cash'),
+      alertText: mode === 'Low cash' ? 'Low cash for Monday' : 'Last payment missed',
+      dots, months, paidN, missN, acts,
+      statusWord: p ? 'Paused' : 'On',
+      dotStyle: 'width: 8px; height: 8px; border-radius: 999px; background: ' + (p ? '#8A8985' : '#2E7D4F'),
+      nextLine: p ? 'Paused since 1 Dec' : 'Next: Mon, 14 Dec',
+      heroTitle: p ? 'Auto invest is paused' : 'Auto invest is on',
+      heroStyle: 'border-radius: 26px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 8px; background: ' + (p ? '#E9E7E1' : 'linear-gradient(160deg, #D6E6F5 0%, #EEF3F7 60%, #FFFFFF 100%)'),
+      pauseWord: p ? 'Resume' : 'Pause',
+      pauseIconD: p ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12',
+      pauseBtnCls: p ? 'bigbtn dark' : 'bigbtn line',
+      pauseTap: () => p ? this.setState({ paused: false }) : this.setState({ sheet: 'pause' }),
+      doPause: () => this.setState({ paused: true, sheet: '' }),
+      askStop: () => this.setState({ sheet: 'stop' }),
+      close: () => this.setState({ sheet: '' }),
+      sheetPause: s.sheet === 'pause', sheetStop: s.sheet === 'stop'
+    };
+  }
+}
+</script>
+</body>
+</html>

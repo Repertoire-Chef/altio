@@ -112,6 +112,7 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 | `SIP-Review` (+`-Monthly`) | Step 2: review + **Slide to start SIP** |
 | `SIP-Result-Success` / `-Failure` (+`-Monthly`) | Fly-through result (see §7.3) |
 | `Add-Money` (+`-Copied`) | Fixed screen: QR + address, Copy address, Share address, "Send only USDC on Solana" |
+| `Manage-B` (+`-Paused`, `-Missed`, `-Lowcash`) | Manage Auto invest — opened from the plan row on the fund page (§6.9) |
 | `Sell-Amount` | Sell step 1: keypad, 25% · 50% · All, hint "~0.0732 shares" |
 | `Sell-Review` | Sell step 2: review (~ values) + **Slide to sell** |
 | `Sell-Result`, `Sell-Result-Failure` | Sky fly-through result: Sold + View transaction / Couldn't sell + reason |
@@ -248,6 +249,24 @@ Sell turns a fund back into **cash inside the app**. Withdraw (Home) is the only
 | not enough liquidity | Not enough buyers now. Try a smaller amount. |
 | network / RPC busy | Network busy. Try again in a minute. |
 | anything else | Something went wrong. Try again. |
+
+### 6.9 Manage Auto invest — `Manage-B*`
+Opened by tapping the plan row ("Auto invest is on / paused") on the fund page.
+- **Status card:** sky gradient (grey when paused). "Auto invest is on/paused" · **$10 / week** · "Next: Mon, 14 Dec" /
+  "Paused since 1 Dec". Two buttons: **Pause** (white) / **Resume** (black) + **Change** (opens the SIP amount flow).
+  Pause asks once (sheet: "Pause Auto invest?" · "Resume anytime." · Pause / Cancel). Resume is instant.
+- **Alert (only when needed, no dot):** "Last payment missed · Add money ›" or "Low cash for Monday · Add money ›"
+  (low cash = cash < next payment, shown before the payment date).
+- **Payments card:** "Payments · Last 10". One 20px dot per payment, last 10 + the next one, month labels under them.
+  Paid = #7FB2E0 fill · Missed = white with 2.5px #D98A6A ring · Next = 1.5px dashed #B9B8B4 ring · Paused = short grey dash.
+  Legend: "9 paid · 1 missed · Next". Dots are not tappable.
+- **Recent activity:** 3 rows + See all (→ Activity). Title = event ("Paid", "Missed"), sub = date;
+  missed sub adds " · Not enough cash" in #B5532A and the amount is struck through.
+- **Stop Auto invest:** pinned to the bottom (always visible, content scrolls under a fade). White pill, 1px #E8C9B8 border,
+  #B5532A text. Asks once (sheet: "Stop Auto invest?" · "Your $115.43 stays invested." · Stop / Keep it).
+
+### Activity rows (everywhere)
+Title = what happened, sub-line = date (and reason if any). Same as the Activity page.
 
 ### Copy rule (whole app)
 Short labels, one line max, no explaining sentences. Use `~` for estimates. If a line needs a second sentence, cut it.
