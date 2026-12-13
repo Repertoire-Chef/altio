@@ -1,4 +1,5 @@
-import { dayMonth, dayMonthShort, dowLong, ordinal, sameDay, usdShort } from '@/lib/format';
+import { dayMonth, dayMonthShort, dowLong, ordinal, usdShort } from '@/lib/format';
+import type { Holding } from '@/api/holdings';
 import type { Schedule, Sip } from '@/api/plans';
 
 /** "$50 every Monday" / "$200 on the 20th" */
@@ -6,32 +7,32 @@ export function scheduleText(amount: number, s: Schedule) {
   return s.every === 'week' ? `${usdShort(amount)} every ${dowLong(s.weekday)}` : `${usdShort(amount)} on the ${ordinal(s.day)}`;
 }
 
-/** Every payment date from the first one up to and including today, newest first. */
-function paymentDates(sip: Sip, today: Date) {
-  const out: Date[] = [];
-  const d = new Date(sip.since);
-  while (d <= today) {
-    out.push(new Date(d));
-    if (sip.schedule.every === 'week') d.setDate(d.getDate() + 7);
-    else d.setMonth(d.getMonth() + 1);
-  }
-  return out.reverse();
+export type PaymentRow = { key: string; date: Date; label: string; amount: number; missed: boolean };
+
+/**
+ * The fund page's payments list, newest first: every buy (SIP payments and Invest once) and the SIP's missed days.
+ * "Invested once" and "Missed" are placeholder copy (the design only shows SIP payments, "Paid" / "Skipped by you").
+ */
+export function paymentRows(holding: Holding | undefined, sip: Sip | undefined): PaymentRow[] {
+  const rows: PaymentRow[] = (holding?.buys ?? []).map((b) => ({
+    key: b.id,
+    date: b.date,
+    label: b.kind === 'sip' ? 'Paid' : 'Invested once',
+    amount: b.amount,
+    missed: false,
+  }));
+  for (const d of sip?.skipped ?? []) rows.push({ key: `missed-${d.toISOString()}`, date: d, label: 'Missed', amount: sip!.amount, missed: true });
+  return rows.sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
-export type Payment = { date: Date; paid: boolean };
-
-export function sipPayments(sip: Sip, today: Date): Payment[] {
-  return paymentDates(sip, today).map((date) => ({ date, paid: !sip.skipped.some((s) => sameDay(s, date)) }));
-}
-
-/** "11 weeks · since 21 Sep · 10 paid, 1 skipped" */
-export function historyLine(sip: Sip, today: Date) {
-  const all = sipPayments(sip, today);
-  const paid = all.filter((p) => p.paid).length;
-  const skipped = all.length - paid;
+/** "11 weeks · since 21 Sep · 10 paid, 1 missed" (only payment days that have come). */
+export function historyLine(sip: Sip) {
+  const paid = sip.paid.length;
+  const missed = sip.skipped.length;
+  const all = paid + missed;
   const unit = sip.schedule.every === 'week' ? 'week' : 'month';
-  const parts = [`${all.length} ${unit}${all.length === 1 ? '' : 's'}`, `since ${dayMonthShort(sip.since)}`];
-  parts.push(skipped ? `${paid} paid, ${skipped} skipped` : `${paid} paid`);
+  const parts = [`${all} ${unit}${all === 1 ? '' : 's'}`, `since ${dayMonthShort(sip.since)}`];
+  parts.push(missed ? `${paid} paid, ${missed} missed` : `${paid} paid`);
   return parts.join(' · ');
 }
 
@@ -101,14 +102,16 @@ const RANGE_DAYS: Record<ChartRange, number> = { '1M': 31, '6M': 183, '1Y': 365,
  * Deterministic sample series: one step per payment (as many as `putIn`
  * covers), wiggling in between and ending at today's value.
  */
-export function sampleValueSeries(sip: Sip, today: Date, range: ChartRange) {
+export type SeriesInput = { fundId: string; value: number; putIn: number; amount: number; every: 'week' | 'month' };
+
+export function sampleValueSeries(sip: SeriesInput, today: Date, range: ChartRange) {
   let seed = sip.fundId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
   const rand = () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
   const n = Math.max(2, Math.round(sip.putIn / sip.amount));
-  const gapMs = (sip.schedule.every === 'week' ? 7 : 30.4) * 86_400_000;
+  const gapMs = (sip.every === 'week' ? 7 : 30.4) * 86_400_000;
   const end = today.getTime();
   const first = end - n * gapMs;
   const raw: { t: number; v: number }[] = [];

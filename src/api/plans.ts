@@ -22,7 +22,8 @@ export type Sip = {
   putIn: number;
   /** First payment day. */
   since: Date;
-  /** Payment days that were missed. */
+  /** Payment days that were paid, and those that were missed. */
+  paid: Date[];
   skipped: Date[];
   /** Next payment day (the first one, until it has run). While paused, the last known one. */
   next: Date;
@@ -50,6 +51,7 @@ function toSip(p: PlanResponse): Sip {
     value: Number(p.valueUsd),
     putIn: Number(p.putInUsd),
     since,
+    paid: p.paidOn.map(parseDay),
     skipped: p.missedOn.map(parseDay),
     next: p.nextPaymentOn ? parseDay(p.nextPaymentOn) : since,
   };

@@ -176,4 +176,16 @@ export type PlanResponse = {
   missedOn: string[];
 };
 
+/**
+ * GET /holdings: one entry per fund the user holds, SIP payments and Invest once together. Only confirmed buys.
+ * One total per fund: never which issuer's token was bought.
+ */
+export type HoldingResponse = {
+  strategyId: string;
+  putInUsd: string;
+  valueUsd: string;
+  /** Newest first. `on` is a New York date, "YYYY-MM-DD". */
+  buys: { id: string; on: string; amountUsd: string; kind: 'sip' | 'once' }[];
+};
+
 export type ApiError = { error: string };

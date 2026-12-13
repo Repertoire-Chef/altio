@@ -5,46 +5,71 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Icon } from '@/components/icons/Icon';
 import { dayMonth, usd, usdShort } from '@/lib/format';
-import { CHART_RANGES, historyLine, nextLine, sampleValueSeries, scheduleText, sipPayments, type ChartRange } from '@/lib/sip';
+import { CHART_RANGES, historyLine, nextLine, sampleValueSeries, scheduleText, type ChartRange, type PaymentRow, type SeriesInput } from '@/lib/sip';
+import type { Holding } from '@/api/holdings';
 import { planToday, type Sip } from '@/api/plans';
 import { colors, radii, sizes, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
-/** "YOUR SIP" card: status, value, schedule, history. */
-export function YourSipCard({ sip }: { sip: Sip }) {
-  const earned = sip.value - sip.putIn;
-  const pct = (sip.putIn ? (earned / sip.putIn) * 100 : 0).toFixed(1);
-  const started = sip.putIn > 0;
+/**
+ * "YOUR SIP" card: status, value, schedule, history. Also shown for a fund held without a SIP (bought with Invest
+ * once): then it's "YOUR FUND" and the schedule row offers to start one. That state isn't designed yet; its copy
+ * ("YOUR FUND", "No SIP yet", "Invest a set amount every week or month") is a placeholder.
+ */
+export function YourSipCard({ sip, holding, onStartSip }: { sip?: Sip; holding?: Holding; onStartSip: () => void }) {
+  const value = holding?.value ?? 0;
+  const putIn = holding?.putIn ?? 0;
+  const earned = value - putIn;
+  const pct = (putIn ? (earned / putIn) * 100 : 0).toFixed(1);
+  const paused = sip?.status === 'paused';
   return (
     <View style={[styles.card, styles.sipCard]}>
       <View style={styles.between}>
-        <Text style={[type.label, { color: colors.ink2 }]}>YOUR SIP</Text>
-        <View style={styles.status}>
-          <View style={[styles.dot, { backgroundColor: colors.up }]} />
-          <Text style={[type.badge, styles.ink, { fontSize: 12 }]}>Active</Text>
-        </View>
+        <Text style={[type.label, { color: colors.ink2 }]}>{sip ? 'YOUR SIP' : 'YOUR FUND'}</Text>
+        {sip ? (
+          <View style={styles.status}>
+            <View style={[styles.dot, { backgroundColor: paused ? colors.ink4 : colors.up }]} />
+            <Text style={[type.badge, styles.ink, { fontSize: 12 }]}>{paused ? 'Paused' : 'Active'}</Text>
+          </View>
+        ) : null}
       </View>
       <View style={styles.valueBlock}>
         <Text style={[type.small, styles.ink3]}>Current value</Text>
-        <Text style={[type.sipValue, styles.ink]}>{usd(sip.value)}</Text>
+        <Text style={[type.sipValue, styles.ink]}>{usd(value)}</Text>
         <Text style={[type.body, { color: colors.ink2 }]}>
-          You put in <Text style={styles.strong}>{usdShort(sip.putIn)}</Text> ·{' '}
+          You put in <Text style={styles.strong}>{usdShort(putIn)}</Text> ·{' '}
           <Text style={styles.strong}>
-            +{usd(earned)} ({pct}%)
+            {earned < 0 ? '−' : '+'}
+            {usd(Math.abs(earned))} ({pct.replace('-', '')}%)
           </Text>
         </Text>
       </View>
-      <View style={styles.schedule}>
-        <View style={styles.calIcon}>
-          <Icon name="calendar" />
-        </View>
-        <View style={styles.flex2}>
-          <Text style={[type.itemTitle, styles.ink]}>{scheduleText(sip.amount, sip.schedule)}</Text>
-          <Text style={[type.sub, { color: colors.bodyMuted }]}>{nextLine(sip, planToday())}</Text>
-        </View>
-      </View>
-      {/* A SIP that was just started has no history yet. */}
-      {started ? <Text style={[type.sub, styles.ink3]}>{historyLine(sip, planToday())}</Text> : null}
+      {sip ? (
+        <>
+          <View style={styles.schedule}>
+            <View style={styles.calIcon}>
+              <Icon name="calendar" />
+            </View>
+            <View style={styles.flex2}>
+              <Text style={[type.itemTitle, styles.ink]}>{scheduleText(sip.amount, sip.schedule)}</Text>
+              <Text style={[type.sub, { color: colors.bodyMuted }]}>{paused ? 'Paused' : nextLine(sip, planToday())}</Text>
+            </View>
+          </View>
+          {/* A SIP that was just started has no history yet. */}
+          {sip.paid.length + sip.skipped.length > 0 ? <Text style={[type.sub, styles.ink3]}>{historyLine(sip)}</Text> : null}
+        </>
+      ) : (
+        <Tap feedback="row" role="button" accessibilityLabel="Start a SIP" onPress={onStartSip} style={styles.schedule}>
+          <View style={styles.calIcon}>
+            <Icon name="calendar" />
+          </View>
+          <View style={styles.flex2}>
+            <Text style={[type.itemTitle, styles.ink]}>No SIP yet</Text>
+            <Text style={[type.sub, { color: colors.bodyMuted }]}>Invest a set amount every week or month</Text>
+          </View>
+          <Icon name="chevronRight" size={18} />
+        </Tap>
+      )}
     </View>
   );
 }
@@ -52,7 +77,7 @@ export function YourSipCard({ sip }: { sip: Sip }) {
 const CHART_H = 140;
 
 /** "Your value" line chart (sample data) with range chips. */
-export function ValueChart({ sip }: { sip: Sip }) {
+export function ValueChart({ sip }: { sip: SeriesInput }) {
   const [range, setRange] = useState<ChartRange>('All');
   const [width, setWidth] = useState(0);
   const pts = sampleValueSeries(sip, planToday(), range);
@@ -76,7 +101,7 @@ export function ValueChart({ sip }: { sip: Sip }) {
         style={{ height: CHART_H }}
         onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
         accessibilityRole="image"
-        accessibilityLabel="Sample chart: your SIP value over time">
+        accessibilityLabel="Sample chart: your value over time">
         {width ? (
           <Svg width={width} height={CHART_H}>
             <Path d={d} fill="none" stroke={colors.ink} strokeWidth={2} strokeLinejoin="round" />
@@ -125,9 +150,9 @@ export function RoomCard() {
   );
 }
 
-/** Last four payments; "See all" opens Activity. */
-export function PaymentsSection({ sip }: { sip: Sip }) {
-  const rows = sipPayments(sip, planToday()).slice(0, 4);
+/** Last four payments (SIP and Invest once); "See all" opens Activity. */
+export function PaymentsSection({ payments }: { payments: PaymentRow[] }) {
+  const rows = payments.slice(0, 4);
   return (
     <View style={styles.section}>
       <View style={styles.between}>
@@ -140,12 +165,12 @@ export function PaymentsSection({ sip }: { sip: Sip }) {
       </View>
       <View style={[styles.card, styles.listCard]}>
         {rows.map((p, i) => (
-          <View key={p.date.toISOString()} style={[styles.hrow, i < rows.length - 1 && styles.line]}>
+          <View key={p.key} style={[styles.hrow, i < rows.length - 1 && styles.line]}>
             <View style={styles.flex2}>
               <Text style={[type.rowTitle14, styles.ink]}>{dayMonth(p.date)}</Text>
-              <Text style={[type.sub, styles.ink3]}>{p.paid ? 'Paid' : 'Skipped by you'}</Text>
+              <Text style={[type.sub, styles.ink3]}>{p.label}</Text>
             </View>
-            <Text style={[type.metric, p.paid ? styles.ink : styles.skipped]}>{usd(sip.amount)}</Text>
+            <Text style={[type.metric, p.missed ? styles.skipped : styles.ink]}>{usd(p.amount)}</Text>
           </View>
         ))}
       </View>

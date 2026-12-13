@@ -14,23 +14,31 @@ import { EstimateCard } from '@/features/funds/EstimateCard';
 import { BottomBar, Footnote, HowItWorks, LeverageNote, StatsCard } from '@/features/funds/parts';
 import { PaymentsSection, RoomCard, ValueChart, YourSipCard } from '@/features/funds/SipSections';
 import { groups, kindRisk as kindRiskOf, sourceLine, strategyFootnote, strategySteps, strategyStats, useStrategy } from '@/features/funds/strategies';
+import { useHolding } from '@/api/holdings';
 import { useSip } from '@/api/plans';
+import { paymentRows } from '@/lib/sip';
 import { colors, spacing, type } from '@/theme';
 
 /**
  * Strategy page — Fund-Etf / -Vault / -Loop (before investing) and the Fund-*-SIP versions (after).
  * Fund-Etf is the template for Core funds and Top companies (and 3× Nasdaq), Fund-Vault for Managed income
- * and Direct lending, Fund-Loop for the PRIME loop. Shows "your SIP" when the user has one, unless
- * `?view=about` (the "How it works" link on the SIP page).
+ * and Direct lending, Fund-Loop for the PRIME loop. Shows the "after" page (your SIP) when the user has a SIP
+ * or holds the fund (Invest once), unless `?view=about` (the "How it works" link on that page).
  */
 export default function FundScreen() {
   const { id, view } = useLocalSearchParams<{ id: string; view?: string }>();
   const fund = useStrategy(id);
-  const held = useSip(id);
+  const plan = useSip(id);
+  const holding = useHolding(id);
   // Strategies come from the server; until they load (or for an unknown id) there is nothing to show.
   if (!fund) return <View style={styles.loading} />;
   const group = groups[fund.group];
-  const sip = view === 'about' ? undefined : held;
+  const about = view === 'about';
+  const sip = about ? undefined : plan;
+  const held = !about && (!!plan || (holding?.buys.length ?? 0) > 0);
+  const startSip = () => router.push({ pathname: '/sip/amount', params: { fund: fund.id } });
+  const investOnce = () => router.push({ pathname: '/sip/amount', params: { fund: fund.id, once: '1' } });
+  const payments = paymentRows(holding, sip);
   const loop = fund.kind === 'loop';
   const night = group.sky === 'night';
   const fg = night ? colors.white : colors.ink;
@@ -40,7 +48,7 @@ export default function FundScreen() {
 
   return (
     <CollapsingSkyScreen
-      key={`${fund.id}-${sip ? 'sip' : 'about'}`}
+      key={`${fund.id}-${held ? 'held' : 'about'}`}
       heroHeight={230}
       sky={group.sky}
       skyFocusY={group.key === 'income' ? '25%' : group.focusY}
@@ -73,14 +81,14 @@ export default function FundScreen() {
               {fund.name}
             </Text>
             <Text style={[type.slimLabel, styles.regular, { color: muted }]}>
-              {sip ? `Your SIP · ${riskLabel(fund.risk)}` : kindRisk}
+              {held ? `${sip ? 'Your SIP' : 'Your fund'} · ${riskLabel(fund.risk)}` : kindRisk}
             </Text>
           </View>
         </>
       }
       overlay={
         <BottomBar>
-          {sip ? (
+          {held ? (
             <>
               {/* The designed Withdraw flow sends cash out; there is no design for leaving a fund. */}
               <Button
@@ -92,6 +100,8 @@ export default function FundScreen() {
               <Button
                 label="Invest extra"
                 style={styles.barBtn}
+                disabled={!canInvestOnce(fund)}
+                onPress={investOnce}
                 leading={<Icon name="plus" size={18} strokeWidth={2} color={colors.white} />}
               />
             </>
@@ -102,24 +112,34 @@ export default function FundScreen() {
                 variant="outline"
                 style={styles.barBtn}
                 disabled={!canInvestOnce(fund)}
-                onPress={() => router.push({ pathname: '/sip/amount', params: { fund: fund.id, once: '1' } })}
+                onPress={investOnce}
               />
               <Button
                 label="Start a SIP"
                 style={styles.barBtn}
-                onPress={() => router.push({ pathname: '/sip/amount', params: { fund: fund.id } })}
+                onPress={startSip}
               />
             </>
           )}
         </BottomBar>
       }>
       <View style={styles.content}>
-        {sip ? (
+        {held ? (
           <>
-            <YourSipCard sip={sip} />
-            {sip.putIn > 0 ? <ValueChart sip={sip} /> : null}
+            <YourSipCard sip={sip} holding={holding} onStartSip={startSip} />
+            {holding && holding.putIn > 0 ? (
+              <ValueChart
+                sip={{
+                  fundId: fund.id,
+                  value: holding.value,
+                  putIn: holding.putIn,
+                  amount: sip?.amount ?? holding.putIn / holding.buys.length,
+                  every: sip?.schedule.every ?? 'week',
+                }}
+              />
+            ) : null}
             {loop ? <RoomCard /> : null}
-            {sip.putIn > 0 ? <PaymentsSection sip={sip} /> : null}
+            {payments.length ? <PaymentsSection payments={payments} /> : null}
             <View style={styles.section}>
               <SectionHeader
                 title="About this fund"
