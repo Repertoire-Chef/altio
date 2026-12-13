@@ -106,12 +106,15 @@ Respect `prefers-reduced-motion` / the OS "Reduce motion" setting everywhere: sk
 | `Funds` / `Funds-SIPs` | **Auto invest** with **Explore \| Your plans** switch (one screen, two states). Explore lists the 5 groups |
 | `Group-Core`, `Group-Stocks`, `Group-Income`, `Group-Lending`, `Group-HighRisk` | The 5 group pages ("after tap"): Core funds, Top companies, Managed income, Direct lending, Leveraged. Each row: name + ticker/source, a data line (pool size and daily volume, or vault size and 30-day APY, or free-to-withdraw amount), APY or 1-year return, risk marker + word |
 | `Fund-Etf`, `Fund-Vault`, `Fund-Loop` | Strategy page **before investing** (templates for: Core fund / Top company, Managed income / Direct lending, Leveraged): Estimate earnings card, details, Start a SIP |
-| `Hold-*` | Fund page **after investing** — the layout for every fund once the user owns some (see §6.7). Five states: `Hold-Day1`, `Hold-Once`, `Hold-SIP`, `Hold-Paused`, `Hold-Stopped`. Withdraw + Invest extra at the bottom |
+| `Hold-*` | Fund page **after investing** — the layout for every fund once the user owns some (see §6.7). Five states: `Hold-Day1`, `Hold-Once`, `Hold-SIP`, `Hold-Paused`, `Hold-Stopped`. **Sell** + Invest extra at the bottom |
 | `Fund-*-SIP` | Older after-investing pages. Use `Hold-*` for layout and text; keep only the Loop's "Room before auto-close" card from `Fund-Loop-SIP` (place it under the value chart) |
 | `SIP-Amount` (+`-WeeklySheet`, `-Monthly`) | Start a SIP step 1: amount keypad + schedule pill → schedule sheet (Weekly Mon–Fri / Monthly calendar 1–28) |
 | `SIP-Review` (+`-Monthly`) | Step 2: review + **Slide to start SIP** |
 | `SIP-Result-Success` / `-Failure` (+`-Monthly`) | Fly-through result (see §7.3) |
 | `Add-Money` (+`-Copied`) | Fixed screen: QR + address, Copy address, Share address, "Send only USDC on Solana" |
+| `Sell-Amount` | Sell step 1: keypad, 25% · 50% · All, hint "~0.0732 shares" |
+| `Sell-Review` | Sell step 2: review (~ values) + **Slide to sell** |
+| `Sell-Result`, `Sell-Result-Failure` | Sky fly-through result: Sold + View transaction / Couldn't sell + reason |
 | `Withdraw-Amount` (+`-Pasted`) | Withdraw step 1: keypad, Use max, Send to (Paste / Change) |
 | `Withdraw-Review` | Step 2: review + **Slide to withdraw** |
 | `Withdraw-Result-Success` / `-Failure` | Fly-through result; success has **View transaction** (Orb explorer) |
@@ -229,6 +232,25 @@ Range change: the line redraws left→right (0.7s) and labels fade in (0.6s).
 | one-time buy | One-time | $50.00 |
 | missed | **Missed · not enough cash** (orange) | struck through, grey |
 | paused / resumed / stopped / changed | Plan paused · Plan resumed · Plan stopped · Changed to $40 a month | none |
+
+### 6.8 Sell (fund page → cash) — `Sell-*`
+Sell turns a fund back into **cash inside the app**. Withdraw (Home) is the only way money leaves the app.
+- **Amount:** keypad + quick buttons **25% · 50% · All**. All = exact holding (no dust left). Hint under the amount:
+  `~0.0732 shares`. Errors: `Max $115.43`, `Min $1`. Nothing else on this screen (Auto invest changes live in Manage).
+- **Review:** "You're selling $50.00 of S&P 500"; rows You get `~$49.95` · Shares `~0.0732` · Price `$683.12` · Fee ·
+  Left in S&P 500. One note: "Final amount may differ slightly." **Slide to sell.**
+- **Result (same fly-through as Withdraw):** Selling… → **Sold.** "$49.95 added to your cash." + View transaction (Orb)
+  + Back to <fund>. Failure: **Couldn't sell.** + one reason line + Try again:
+
+| Error | Line |
+|---|---|
+| price moved past slippage | Price moved too fast. Try again. |
+| not enough liquidity | Not enough buyers now. Try a smaller amount. |
+| network / RPC busy | Network busy. Try again in a minute. |
+| anything else | Something went wrong. Try again. |
+
+### Copy rule (whole app)
+Short labels, one line max, no explaining sentences. Use `~` for estimates. If a line needs a second sentence, cut it.
 
 ---
 

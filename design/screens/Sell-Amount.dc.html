@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sell — amount</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.btn-dark{height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.chip{flex:1;height:40px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.day{flex:1;height:40px;min-width:40px;border-radius:12px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:13px;font-weight:600;color:#0B0B0C;cursor:pointer}
+.day.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.seg{height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#3A3A3D;cursor:pointer}
+.seg.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.key{height:52px;border:0;border-radius:14px;background:none;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.key:hover{background:#ECEAE5}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid #E2E0DB;background:#FFFFFF;text-align:left;color:#0B0B0C;cursor:pointer}
+.opt.active{border:2px solid #0B0B0C;padding:15px}
+.radio{width:22px;height:22px;border-radius:999px;border:2px solid #B9B8B4;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.active .radio{border-color:#0B0B0C}
+.opt.active .radio::after{content:'';width:10px;height:10px;border-radius:999px;background:#0B0B0C}
+.ic{width:40px;height:40px;border-radius:999px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;background:#D4D2CC;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#0B0B0C}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#FFFFFF;transition:left .15s}
+.switch.on::after{left:23px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:#5E5E62}
+.row .v{font-weight:600;text-align:right}
+.slide{position:relative;height:64px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:16px;font-weight:500;text-decoration:none}
+.slide.off{background:#D4D2CC;color:#6B6A66;cursor:not-allowed}
+.knob{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.slide:hover .knob{left:12px}
+.tick{width:24px;height:24px;border-radius:7px;border:2px solid #8A8985;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tick.on{background:#F08A5D;border-color:#F08A5D}
+.pill-btn{height:44px;padding:0 16px;border-radius:999px;border:1px solid #D4D2CC;background:#FFFFFF;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#0B0B0C;cursor:pointer}
+.pill-btn:hover{border-color:#0B0B0C}
+.key{height:60px;font-size:26px}
+.optrow{width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;border:0;background:none;font-size:16px;font-weight:500;color:#0B0B0C;cursor:pointer;text-align:left}
+.rad{width:22px;height:22px;border-radius:999px;border:2px solid #B9B8B4;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rad.on{border-color:#0B0B0C}
+.rad.on::after{content:'';width:10px;height:10px;border-radius:999px;background:#0B0B0C}
+.wd{flex:1;height:44px;border-radius:999px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.wd.on{border:2px solid #0B0B0C;font-weight:600}
+.cd{height:38px;border-radius:12px;border:0;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer;font-variant-numeric:tabular-nums}
+.cd:hover{background:#F4F3F0}
+.cd.on{background:#0B0B0C;color:#FFFFFF;font-weight:600}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:14px 24px 30px;background:#F4F3F0}
+
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;display:flex;flex-shrink:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;background:#D4D2CC;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#0B0B0C}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#FFFFFF;transition:left .15s}
+.switch.on::after{left:23px}
+.qrow{display:flex;justify-content:center;gap:8px;padding-top:22px}
+.qrow .pill-btn.active{background:#0B0B0C;color:#FFFFFF;border-color:#0B0B0C}
+/* strategy icons (ink) */
+.mono.ic{font-size:0!important;color:transparent}
+.ic-sp500{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M6.5 17v-4M10.5 17V9M14.5 17v-6M18.5 17V6'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-nasdaq{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17l5-5 3.5 3.5L20 8'/%3E%3Cpath d='M15 8h5v5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-gold{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8C29A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 19h17l-2.2-5H5.7z'/%3E%3Cpath d='M8.2 14h7.6l-1.8-4.5h-4z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-nvda{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='7' width='10' height='10' rx='1.5'/%3E%3Crect x='10' y='10' width='4' height='4'/%3E%3Cpath d='M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-googl{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='5.5'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-msft{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-amzn{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4z'/%3E%3Cpath d='M4 8l8 4 8-4M12 12v8'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-aapl{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='10' height='18' rx='2.5'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-mcd{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11a7 5 0 0 1 14 0z'/%3E%3Cpath d='M4.5 14h15'/%3E%3Cpath d='M5.5 17h13a1 1 0 0 1-1 2.5h-11a1 1 0 0 1-1-2.5z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-rwa{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l8-5 8 5z'/%3E%3Cpath d='M6 9v8M10 9v8M14 9v8M18 9v8M4 20h16'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-credit{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M10 12h5M10 16h5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-safe{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='3.5'/%3E%3Cpath d='M12 8.5V7M15.5 12H17'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-waves{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-2 6 2 9 0s6-2 9 0'/%3E%3Cpath d='M3 14c3-2 6 2 9 0s6-2 9 0'/%3E%3Cpath d='M3 19c3-2 6 2 9 0s6-2 9 0'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-coins{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='6.5' rx='6.5' ry='2.5'/%3E%3Cpath d='M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5'/%3E%3Cpath d='M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-flow{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13l-3-3M20 16H7l3 3'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-bolt{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3L5 14h6l-1 7 8-11h-6z'/%3E%3C/svg%3E") center/56% no-repeat!important}
+.ic-loop{background:#0B0B0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4F3F0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12a7 7 0 0 1-12 5'/%3E%3Cpath d='M5 12a7 7 0 0 1 12-5'/%3E%3Cpath d='M17 3v4h-4M7 21v-4h4'/%3E%3C/svg%3E") center/56% no-repeat!important}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div style="height: 844px; box-sizing: border-box; padding: 56px 24px 100px; display: flex; flex-direction: column">
+    <div style="display: flex; flex-direction: column; gap: 14px; flex-shrink: 0">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Hold-SIP.dc.html" class="icon-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+      <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E0DB"><span class="mono ic ic-sp500" aria-hidden="true" style="width: 28px; height: 28px"></span><span style="font-size: 13px; font-weight: 600">Sell S&amp;P 500</span></span>
+      <span style="width: 44px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5E5E62">1/2</span>
+    </div>
+    <div aria-label="Step 1 of 2" style="display: flex; gap: 6px"><span style="flex: 1; height: 4px; border-radius: 999px; background: #0B0B0C"></span><span style="flex: 1; height: 4px; border-radius: 999px; background: #DAD8D2"></span></div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 56px">
+      <span style="font-size: 14px; color: #5E5E62">Amount to sell</span>
+      <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 64px; letter-spacing: -0.04em; line-height: 1.05">${{ amtText }}</span>
+      <span style="font-size: 13px; color: #5E5E62">{{ hint }}</span>
+    </div>
+    <div class="qrow">
+      <sc-for list="{{ quick }}" as="q" hint-placeholder-count="3"><button class="{{ q.cls }}" onClick="{{ q.pick }}">{{ q.label }}</button></sc-for>
+    </div>
+    <div style="flex-grow: 1"></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-top: 6px">
+        <button class="key" onClick="{{ k1 }}">1</button>
+        <button class="key" onClick="{{ k2 }}">2</button>
+        <button class="key" onClick="{{ k3 }}">3</button>
+        <button class="key" onClick="{{ k4 }}">4</button>
+        <button class="key" onClick="{{ k5 }}">5</button>
+        <button class="key" onClick="{{ k6 }}">6</button>
+        <button class="key" onClick="{{ k7 }}">7</button>
+        <button class="key" onClick="{{ k8 }}">8</button>
+        <button class="key" onClick="{{ k9 }}">9</button>
+        <button class="key" onClick="{{ kdot }}">.</button>
+        <button class="key" onClick="{{ k0 }}">0</button>
+        <button class="key" aria-label="Delete" onClick="{{ kdel }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"></path><path d="M12 9l6 6M18 9l-6 6"></path></svg></button>
+    </div>
+  </div>
+  <div class="bottom">
+    <sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><a href="{{ nextHref }}" class="btn-dark">Continue</a></sc-if>
+    <sc-if value="{{ notOk }}" hint-placeholder-val="{{ false }}"><button class="btn-dark" disabled="" style="width: 100%; background: #DEDCD6; color: #6B6A66">Continue</button></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["Some","All"],"default":"Some"},"plan":{"editor":"enum","options":["On","Off"],"default":"On"},"$preview":{"width":390,"height":844}}' >
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { amt: (props.start ?? 'Some') === 'All' ? '115.43' : '50', all: (props.start ?? 'Some') === 'All', off: true };
+  }
+  renderVals() {
+    const s = this.state;
+    const HOLD = 115.43, PRICE = 683.12, MIN = 1;
+    const planOn = (this.props.plan ?? 'On') === 'On';
+    const n = parseFloat(s.amt || '0') || 0;
+    const press = (ch) => () => {
+      let a = s.amt === '0' || s.all ? '' : s.amt;
+      if (ch === '.' && a.includes('.')) return;
+      if (a.includes('.') && a.split('.')[1].length >= 2) return;
+      if (a.replace('.', '').length >= 6) return;
+      this.setState({ amt: (a + ch) || '0', all: false });
+    };
+    const over = n > HOLD + 0.001;
+    const all = s.all || Math.abs(n - HOLD) < 0.005;
+    const ok = n >= MIN && !over;
+    const pick = (f) => () => f === 1 ? this.setState({ amt: HOLD.toFixed(2), all: true }) : this.setState({ amt: (Math.floor(HOLD * f * 100) / 100).toFixed(2), all: false });
+    const vals = {
+      amtText: s.amt || '0',
+      hint: over ? 'Max $115.43' : (n < MIN ? 'Min $1' : '~' + ((all ? HOLD : n) / PRICE).toFixed(4) + ' shares'),
+      ok: ok, notOk: !ok,
+      quick: [['25%', 0.25], ['50%', 0.5], ['All', 1]].map(([l, f]) => ({ label: l, cls: (f === 1 ? all : (!all && Math.abs(n - Math.floor(HOLD * f * 100) / 100) < 0.005)) ? 'pill-btn active' : 'pill-btn', pick: pick(f) })),
+      showOff: all && planOn, showCash: !(all && planOn),
+      offSub: s.off ? 'It stops after this sale' : 'It buys $10 again on Mon, 14 Dec',
+      swCls: s.off ? 'switch on' : 'switch', swOn: s.off ? 'true' : 'false',
+      toggle: () => this.setState({ off: !s.off }),
+      nextHref: 'Sell-Review.dc.html',
+      kdot: press('.'), k0: press('0'),
+      kdel: () => this.setState({ amt: s.all ? '0' : (s.amt.length > 1 ? s.amt.slice(0, -1) : '0'), all: false })
+    };
+    for (let d = 1; d <= 9; d++) vals['k' + d] = press(String(d));
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

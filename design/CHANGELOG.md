@@ -6,6 +6,24 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.5 — 2026-12-13
+Sell flow on fund pages.
+
+### Added
+- screens/Sell-Amount.dc.html — keypad, 25% · 50% · All, "~shares" hint
+- screens/Sell-Review.dc.html — ~ values, Slide to sell
+- screens/Sell-Result.dc.html — Selling… → Sold. + View transaction (Orb) + Back to fund
+- screens/Sell-Result-Failure.dc.html — Couldn't sell. + reason line (4 reasons, see DESIGN.md §6.8)
+
+### Changed
+- screens/Hold-*.dc.html — bottom button **Withdraw → Sell** (opens Sell-Amount). Withdraw stays on Home only.
+- Money from a sale goes to the user's cash in the app.
+
+### Spec
+- DESIGN.md §4 screens table (Sell-*), §6.8 Sell (new), Copy rule (new)
+
+---
+
 ## v1.4 — 2026-12-13
 New after-investing fund page with a real value chart and clear Auto invest states. Also fixes from the emulator check.
 
