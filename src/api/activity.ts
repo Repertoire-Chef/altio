@@ -42,6 +42,8 @@ export function useActivity() {
         return { id: e.id, kind: e.kind, title: `SIP paid · ${name(e.strategyId)}`, date, amount: -amount };
       case 'invested':
         return { id: e.id, kind: e.kind, title: `Invested once · ${name(e.strategyId)}`, date, amount: -amount };
+      case 'sold':
+        return { id: e.id, kind: e.kind, title: `Sold · ${name(e.strategyId)}`, date, amount };
       case 'sip-started': {
         const s = e.schedule;
         const detail = s ? scheduleText(amount, s.every === 'week' ? { every: 'week', weekday: s.day } : { every: 'month', day: s.day }) : undefined;

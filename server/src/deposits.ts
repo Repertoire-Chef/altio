@@ -1,9 +1,9 @@
 import { address, type Signature } from '@solana/kit';
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import { db } from './db';
-import { deposits, depositSync } from './db/schema';
+import { deposits, depositSync, saleLegs } from './db/schema';
 import { rpc, USDC_MINT } from './solana';
 
 /** Look at the chain at most this often per user. */
@@ -24,8 +24,14 @@ export async function syncDeposits(userId: string, walletAddress: string) {
   const until = sameWallet && state.lastSignature ? (state.lastSignature as Signature) : undefined;
   const sigs = await rpc.getSignaturesForAddress(ata, { limit: PAGE, until, commitment: 'confirmed' }).send();
 
+  // Our own sales also bring USDC in: those are "Sold" in Activity, not money added.
+  const ours = sigs.length
+    ? new Set(
+        (await db.select({ h: saleLegs.txHash }).from(saleLegs).where(inArray(saleLegs.txHash, sigs.map((s) => s.signature)))).map((r) => r.h),
+      )
+    : new Set<string | null>();
   for (const s of [...sigs].reverse()) {
-    if (s.err) continue;
+    if (s.err || ours.has(s.signature)) continue;
     const tx = await rpc.getTransaction(s.signature, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }).send();
     const meta = tx?.meta;
     if (!meta || meta.err) continue;

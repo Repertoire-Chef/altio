@@ -4,7 +4,9 @@ import type { PlanResponse, PlanSchedule } from '../../shared/api';
 import { unitsToUsd } from './balance';
 import { db } from './db';
 import { investments, planEvents, planPayments, plans, rwaTokens, strategyMetrics, users } from './db/schema';
-import { createInvestment, findByKey, getInvestment, InvestmentError, MAX_INVEST_USD, MIN_INVEST_USD } from './investments';
+import { createInvestment, findByKey, getInvestment, InvestmentError, MAX_INVEST_USD, MIN_INVEST_USD, settleSentInvestments } from './investments';
+import { settleSentSales } from './sales';
+import { env } from './env';
 import { USDC_DECIMALS, usdcUnits } from './solana';
 import { CATALOG } from './strategies/catalog';
 
@@ -385,6 +387,11 @@ export async function startPlanScheduler() {
     try {
       await createDuePayments();
       await runDuePayments();
+      // Buys and sales the network dropped: re-send them, or mark them failed once they can't land.
+      if (env.SOLANA_CLUSTER === 'mainnet-beta') {
+        await settleSentInvestments();
+        await settleSentSales();
+      }
     } catch (err) {
       console.error('[plans] scheduler tick failed', err);
     } finally {

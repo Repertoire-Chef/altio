@@ -4,7 +4,7 @@ import type { FundHistoryResponse, FundHistoryRow } from '../../shared/api';
 import { unitsToUsd } from './balance';
 import { coingeckoRwaChart } from './coingecko';
 import { db } from './db';
-import { investments, planEvents, planPayments, plans, rwaTokens, strategyMetrics } from './db/schema';
+import { investments, planEvents, planPayments, plans, rwaTokens, saleLegs, sales, strategyMetrics } from './db/schema';
 import { nyToday } from './plans';
 import { USDC_DECIMALS } from './solana';
 import { CATALOG } from './strategies/catalog';
@@ -39,6 +39,21 @@ export async function fundHistory(userId: string, strategyId: string): Promise<F
     .from(plans)
     .where(and(eq(plans.userId, userId), eq(plans.strategyId, strategyId)));
   const planIds = myPlans.map((p) => p.id);
+
+  // Sales that landed: their swaps, for the list (one row per sale) and the value line.
+  const sold = await db
+    .select({
+      saleId: sales.id,
+      at: sales.createdAt,
+      received: sales.receivedUnits,
+      inUnits: saleLegs.inUnits,
+      decimals: rwaTokens.decimals,
+      multiplier: rwaTokens.multiplier,
+    })
+    .from(saleLegs)
+    .innerJoin(sales, eq(sales.id, saleLegs.saleId))
+    .leftJoin(rwaTokens, eq(rwaTokens.id, saleLegs.tokenId))
+    .where(and(eq(sales.userId, userId), eq(sales.strategyId, strategyId), eq(saleLegs.status, 'confirmed')));
 
   const [buys, missed, events, [metrics]] = await Promise.all([
     db
@@ -78,6 +93,13 @@ export async function fundHistory(userId: string, strategyId: string): Promise<F
       every: b.every ?? undefined,
       sort: b.at.toISOString(),
     })),
+    ...[...new Map(sold.map((s) => [s.saleId, s])).values()].map((s) => ({
+      id: s.saleId,
+      kind: 'sold' as const,
+      on: nyToday(s.at),
+      amountUsd: usd(s.received ?? 0n),
+      sort: s.at.toISOString(),
+    })),
     // A payment that fell while the plan was paused or stopped wasn't due: it's not shown as missed.
     ...missed
       .filter((m) => m.reason !== 'paused' && m.reason !== 'stopped')
@@ -102,7 +124,8 @@ export async function fundHistory(userId: string, strategyId: string): Promise<F
     const first = held[0]!.at.getTime();
     const days = Math.ceil((Date.now() - first) / 86_400_000) + 1;
     const units = (t: number) =>
-      held.reduce((a, b) => (b.at.getTime() <= t ? a + (Number(b.received) / 10 ** b.decimals!) * (b.multiplier ?? 1) : a), 0);
+      held.reduce((a, b) => (b.at.getTime() <= t ? a + (Number(b.received) / 10 ** b.decimals!) * (b.multiplier ?? 1) : a), 0) -
+      sold.reduce((a, s) => (s.at.getTime() <= t && s.decimals != null ? a + (Number(s.inUnits) / 10 ** s.decimals) * (s.multiplier ?? 1) : a), 0);
     try {
       const pts = (await prices(entry.data.rwaId, days)).filter(([t]) => t >= first);
       if (metrics?.price != null) pts.push([Date.now(), metrics.price]);

@@ -19,6 +19,7 @@ const ICON: Record<ActivityKind, { name: IconName; strokeWidth?: number }> = {
   invested: { name: 'plus', strokeWidth: 2 },
   added: { name: 'arrowDown' },
   withdrawn: { name: 'arrowUp', strokeWidth: 2 },
+  sold: { name: 'arrowDown', strokeWidth: 2 },
 };
 
 /** History — design/screens/Activity.dc.html */

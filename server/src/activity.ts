@@ -3,7 +3,7 @@ import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { ActivityEntry } from '../../shared/api';
 import { unitsToUsd } from './balance';
 import { db } from './db';
-import { deposits, investments, plans, withdrawals } from './db/schema';
+import { deposits, investments, plans, sales, withdrawals } from './db/schema';
 import { syncDeposits } from './deposits';
 import { USDC_DECIMALS } from './solana';
 
@@ -17,7 +17,7 @@ export async function listActivity(userId: string, walletAddress: string | null)
   // A chain hiccup shouldn't hide the rest of the history.
   if (walletAddress) await syncDeposits(userId, walletAddress).catch((e) => console.error('[activity] deposit sync failed', e));
 
-  const [ins, outs, buys, started] = await Promise.all([
+  const [ins, outs, buys, started, sold] = await Promise.all([
     db.select().from(deposits).where(eq(deposits.userId, userId)).orderBy(desc(deposits.at)).limit(LIMIT),
     db
       .select()
@@ -32,6 +32,7 @@ export async function listActivity(userId: string, walletAddress: string | null)
       .orderBy(desc(investments.createdAt))
       .limit(LIMIT),
     db.select().from(plans).where(eq(plans.userId, userId)).orderBy(desc(plans.createdAt)).limit(LIMIT),
+    db.select().from(sales).where(and(eq(sales.userId, userId), eq(sales.status, 'confirmed'))).orderBy(desc(sales.createdAt)).limit(LIMIT),
   ]);
 
   const usd = (u: bigint) => unitsToUsd(u, USDC_DECIMALS);
@@ -44,6 +45,13 @@ export async function listActivity(userId: string, walletAddress: string | null)
       at: b.createdAt.toISOString(),
       amountUsd: usd(b.amountUnits),
       strategyId: b.strategyId,
+    })),
+    ...sold.map((s) => ({
+      id: s.id,
+      kind: 'sold' as const,
+      at: s.createdAt.toISOString(),
+      amountUsd: usd(s.receivedUnits ?? 0n),
+      strategyId: s.strategyId,
     })),
     ...started.map((p) => ({
       id: p.id,

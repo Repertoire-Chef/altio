@@ -11,9 +11,9 @@ import { Tap } from '@/components/Tap';
 
 /**
  * Back · chip · "1/2", then the two-part progress bar.
- * The chip names the strategy (Start a SIP) or, without one, reads "Withdraw".
+ * The chip names the strategy (Start a SIP), or `title` ("Sell S&P 500"); without a strategy it reads "Withdraw".
  */
-export function FlowHeader({ fund, step }: { fund?: Strategy; step: 1 | 2 }) {
+export function FlowHeader({ fund, title, step }: { fund?: Strategy; title?: string; step: 1 | 2 }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
@@ -31,7 +31,7 @@ export function FlowHeader({ fund, step }: { fund?: Strategy; step: 1 | 2 }) {
           {fund ? (
             <>
               <Monogram text={fund.mono} logo={STRATEGY_LOGOS[fund.id]} size={28} />
-              <Text style={[type.fieldLabel, styles.chipName]}>{fund.name}</Text>
+              <Text style={[type.fieldLabel, styles.chipName]}>{title ?? fund.name}</Text>
               <View style={[styles.dot, { backgroundColor: RISK_DOT[fund.risk] }]} />
             </>
           ) : (

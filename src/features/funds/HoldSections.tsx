@@ -240,6 +240,8 @@ function toRow(r: FundHistoryRow): Row {
       return { key: r.id, date, sub: r.every === 'month' ? 'Monthly plan' : 'Weekly plan', amount };
     case 'once':
       return { key: r.id, date, sub: 'One-time', amount };
+    case 'sold':
+      return { key: r.id, date, sub: 'Sold', amount };
     case 'missed':
       return { key: r.id, date, sub: MISSED[r.reason ?? 'failed'], amount, missed: true };
     case 'paused':

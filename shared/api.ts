@@ -199,7 +199,7 @@ export type HoldingResponse = {
  */
 export type ActivityEntry = {
   id: string;
-  kind: 'added' | 'withdrawn' | 'sip-paid' | 'invested' | 'sip-started';
+  kind: 'added' | 'withdrawn' | 'sip-paid' | 'invested' | 'sold' | 'sip-started';
   at: string;
   amountUsd: string;
   strategyId?: string;
@@ -216,7 +216,7 @@ export type ActivityEntry = {
  */
 export type FundHistoryRow = {
   id: string;
-  kind: 'plan' | 'once' | 'missed' | 'paused' | 'resumed' | 'stopped';
+  kind: 'plan' | 'once' | 'sold' | 'missed' | 'paused' | 'resumed' | 'stopped';
   on: string;
   amountUsd?: string;
   every?: 'week' | 'month';
@@ -230,6 +230,43 @@ export type FundHistoryRow = {
 export type FundHistoryResponse = {
   rows: FundHistoryRow[];
   series: { at: string; valueUsd: string }[];
+};
+
+/** POST /sales/quote and POST /sales: sell `amount` dollars of a fund, or everything (`all`). */
+export type SaleQuoteRequest = { strategyId: string; amount?: string; all?: boolean };
+export type CreateSaleRequest = SaleQuoteRequest & {
+  /** Made by the app once per slide; sending the same key again returns the same sale. */
+  idempotencyKey: string;
+};
+
+/** POST /sales/quote: an estimate for the review screen ("~" values). */
+export type SaleQuoteResponse = {
+  /** Dollars being sold (the whole value for `all`). */
+  amountUsd: string;
+  /** USDC the user would get now. */
+  getUsd: string;
+  /** Shares (or ounces) being sold, as a decimal string. */
+  shares: string;
+  priceUsd: string | null;
+  /** Value left in the fund after the sale. */
+  leftUsd: string;
+  all: boolean;
+};
+
+/**
+ * POST /sales, GET /sales/:id. `receivedUsd`: cash that arrived (once confirmed). `reason` when failed:
+ * price moved past slippage, not enough buyers, network busy, or anything else.
+ */
+export type SaleResponse = {
+  id: string;
+  strategyId: string;
+  status: 'pending' | 'sent' | 'confirmed' | 'failed';
+  amountUsd: string;
+  receivedUsd: string | null;
+  txHash: string | null;
+  reason: 'price' | 'liquidity' | 'network' | 'other' | null;
+  cluster: 'devnet' | 'mainnet-beta';
+  createdAt: string;
 };
 
 export type ApiError = { error: string };

@@ -1,25 +1,16 @@
 import { address } from '@solana/kit';
 
 import type { BalanceResponse } from '../../shared/api';
-import { coingeckoWalletBalances } from './coingecko';
-import { env } from './env';
 import { rpc, USDC_DECIMALS, USDC_MINT } from './solana';
 
 /**
- * A wallet's money in dollars. Balances are never stored: the chain is the source of truth.
- *
- * - devnet: amounts read from the chain (Helius RPC). USDC counts as $1.
- * - mainnet: CoinGecko's wallet balances, one call for every token with its dollar value.
- *
- * Only USDC (cash) and our own fund tokens count; anything else in the wallet is ignored.
- * The withdrawal limit never uses this: it reads the chain right before sending.
+ * A wallet's cash in dollars: the USDC in it, read from the chain (Helius RPC), at $1. Never stored: the chain is the
+ * source of truth, and reading it directly means a sale or deposit shows at once (CoinGecko's wallet balances lagged
+ * about a minute). Fund holdings come from our own records (GET /balance adds them).
  */
 export async function getBalance(walletAddress: string): Promise<BalanceResponse> {
-  return env.SOLANA_CLUSTER === 'mainnet-beta' ? fromCoingecko(walletAddress) : fromChain(walletAddress);
+  return fromChain(walletAddress);
 }
-
-/** Our fund tokens by mint, for this cluster. Filled in with SIPs. */
-const FUND_TOKENS: Record<string, { assetId: string; name: string }> = {};
 
 /** Live USDC in the wallet, in base units (6 decimals). Used for the withdrawal limit. */
 export async function usdcBalanceUnits(walletAddress: string): Promise<bigint> {
@@ -31,21 +22,7 @@ export async function usdcBalanceUnits(walletAddress: string): Promise<bigint> {
 
 async function fromChain(walletAddress: string): Promise<BalanceResponse> {
   const cash = unitsToUsd(await usdcBalanceUnits(walletAddress), USDC_DECIMALS);
-  // Fund tokens get read and priced here once SIPs exist.
   return { totalUsd: cash, cash: { usd: cash }, holdings: [], source: 'chain', asOf: new Date().toISOString() };
-}
-
-async function fromCoingecko(walletAddress: string): Promise<BalanceResponse> {
-  const { balances, asOf } = await coingeckoWalletBalances(walletAddress);
-  // Cash is USDC at $1 (not its market price), so $18.75 deposited shows as $18.75.
-  const usdc = balances.find((b) => b.address === USDC_MINT);
-  const cash = usdc ? unitsToUsd(BigInt(usdc.balance_raw), usdc.decimals) : '0';
-  const holdings = balances.flatMap((b) => {
-    const fund = FUND_TOKENS[b.address];
-    return fund ? [{ ...fund, usd: b.value_usd ?? '0' }] : [];
-  });
-  const total = holdings.reduce((sum, h) => sum + Number(h.usd), Number(cash));
-  return { totalUsd: total.toFixed(2), cash: { usd: cash }, holdings, source: 'coingecko', asOf };
 }
 
 /** Base units to a dollar string, exact: 18750000 with 6 decimals → "18.75". */

@@ -39,7 +39,7 @@ import { TITAN_PROGRAM, titanQuote, TitanError, type TitanQuote } from './titan'
 export const MIN_INVEST_USD = 10;
 export const MAX_INVEST_USD = 1000;
 /** 1%: tokens here trade in thin pools, and a failed buy costs the user a retry, not money. */
-const SLIPPAGE_BPS = 100;
+export const SLIPPAGE_BPS = 100;
 /** Priority fee, micro-lamports per compute unit. ~270k units → ~0.00003 SOL; paid by our fee payer. */
 const PRIORITY_MICRO_LAMPORTS = 100_000n;
 
@@ -82,7 +82,7 @@ async function candidates(strategyId: string): Promise<Candidate[]> {
 }
 
 let feePayer: Promise<KeyPairSigner> | undefined;
-function getFeePayer() {
+export function getFeePayer() {
   if (!env.FEE_PAYER_SECRET) throw new InvestmentError('Buying isn’t set up on this server yet', 409);
   feePayer ??= createKeyPairSignerFromBytes(getBase58Encoder().encode(env.FEE_PAYER_SECRET));
   return feePayer;
@@ -173,7 +173,7 @@ export async function createInvestment(input: {
       quotedUnits: BigInt(best.quote.route.outAmount),
     });
 
-    const unsigned = await buildBuy(best.quote, payer.address);
+    const { transaction: unsigned, lastValidBlockHeight } = await buildSwap(best.quote, payer.address);
     await checkBuy(best.quote, input.walletAddress, best.candidate.mint);
     await simulate(unsigned);
 
@@ -183,11 +183,10 @@ export async function createInvestment(input: {
     });
     const decoded = getTransactionDecoder().decode(getBase64Encoder().encode(signedByUser.signed_transaction));
     const signed = await partiallySignTransaction([payer.keyPair], decoded);
-    const hash = await rpc
-      .sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: true, maxRetries: 3n })
-      .send();
+    const wire = getBase64EncodedWireTransaction(signed);
+    const hash = await rpc.sendTransaction(wire, { encoding: 'base64', skipPreflight: true, maxRetries: 0n }).send();
 
-    const sent = await update(row.id, { status: 'sent', txHash: hash });
+    const sent = await update(row.id, { status: 'sent', txHash: hash, signedTx: wire, lastValidHeight: lastValidBlockHeight });
     return await waitForConfirmation(sent);
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
@@ -232,7 +231,12 @@ async function bestQuote(options: Candidate[], amount: bigint, user: string, pay
 }
 
 /** Titan's instructions plus a compute budget, with our fee payer, compressed with the route's lookup tables. */
-async function buildBuy(quote: TitanQuote, payer: Address): Promise<Base64EncodedWireTransaction> {
+export async function buildBuy(quote: TitanQuote, payer: Address) {
+  return (await buildSwap(quote, payer)).transaction;
+}
+
+/** The swap transaction, unsigned, and the block height after which it can no longer land. */
+export async function buildSwap(quote: TitanQuote, payer: Address) {
   const toRole = (a: { s: boolean; w: boolean }) =>
     a.s ? (a.w ? AccountRole.WRITABLE_SIGNER : AccountRole.READONLY_SIGNER) : a.w ? AccountRole.WRITABLE : AccountRole.READONLY;
   const titan: Instruction[] = quote.route.instructions.map((ix) => ({
@@ -259,7 +263,7 @@ async function buildBuy(quote: TitanQuote, payer: Address): Promise<Base64Encode
     (m) => appendTransactionMessageInstructions([...budget, ...titan], m),
     (m) => compressTransactionMessageUsingAddressLookupTables(m, tables),
   );
-  return getBase64EncodedWireTransaction(compileTransaction(message));
+  return { transaction: getBase64EncodedWireTransaction(compileTransaction(message)), lastValidBlockHeight: blockhash.lastValidBlockHeight };
 }
 
 /**
@@ -267,7 +271,7 @@ async function buildBuy(quote: TitanQuote, payer: Address): Promise<Base64Encode
  * user and our fee payer, and the user's own token account for what they buy receives the output.
  * (The signer policy enforces the program list too; this also catches a route paying out elsewhere.)
  */
-async function checkBuy(quote: TitanQuote, user: string, mint: string) {
+export async function checkBuy(quote: TitanQuote, user: string, mint: string) {
   const programs = new Set(quote.route.instructions.map((ix) => ix.p));
   for (const p of programs) if (p !== TITAN_PROGRAM && p !== PROGRAMS.computeBudget) throw new Error(`Unexpected program ${p}`);
 
@@ -282,7 +286,7 @@ async function checkBuy(quote: TitanQuote, user: string, mint: string) {
   if (!accounts.some((a) => a.p === userAccount && a.w)) throw new Error('Route does not pay the user’s token account');
 }
 
-async function simulate(transaction: Base64EncodedWireTransaction) {
+export async function simulate(transaction: Base64EncodedWireTransaction) {
   const { value } = await rpc
     .simulateTransaction(transaction, { encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true })
     .send();
@@ -293,27 +297,58 @@ async function simulate(transaction: Base64EncodedWireTransaction) {
 }
 
 /** The user's investment; refreshes its status from the chain if it's still on its way. */
+/** Settles every buy left 'sent' (the app closed, or the request ended before it landed). Run by the scheduler. */
+export async function settleSentInvestments() {
+  for (const row of await db.select().from(investments).where(eq(investments.status, 'sent'))) {
+    await checkStatus(row).catch((e) => console.error('[investments] settle failed', row.id, e instanceof Error ? e.message : e));
+  }
+}
+
 export async function getInvestment(userId: string, id: string): Promise<Row | null> {
   const row = await db.query.investments.findFirst({ where: and(eq(investments.id, id), eq(investments.userId, userId)) });
   if (!row) return null;
   return row.status === 'sent' ? checkStatus(row) : row;
 }
 
-/** Polls the chain for up to ~30s; leaves it 'sent' if it hasn't landed by then. */
+/**
+ * Re-sends and polls every 2 s until it lands, fails, or its blockhash expires (~60-90 s); leaves it 'sent' if
+ * still undecided (GET /investments/:id and the scheduler's sweep carry on).
+ */
 async function waitForConfirmation(row: Row): Promise<Row> {
-  for (let i = 0; i < 30; i++) {
-    await new Promise((r) => setTimeout(r, 1000));
+  for (let i = 0; i < 45; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
     const next = await checkStatus(row);
     if (next.status !== 'sent') return next;
   }
   return row;
 }
 
+/**
+ * Looks a sent buy up on the chain. Not seen yet: re-sends it while its blockhash is valid; once that has expired
+ * (it never landed, and now never can) marks it failed, so no money moved and it doesn't show as invested.
+ */
 async function checkStatus(row: Row): Promise<Row> {
   if (!row.txHash) return row;
-  const { value } = await rpc.getSignatureStatuses([row.txHash as Signature]).send();
+  const { value } = await rpc.getSignatureStatuses([row.txHash as Signature], { searchTransactionHistory: true }).send();
   const s = value[0];
-  if (!s) return row;
+  if (!s) {
+    const height = await rpc.getBlockHeight({ commitment: 'confirmed' }).send();
+    // Older rows kept no height: give them 3 minutes, far past any blockhash's life.
+    const expired = row.lastValidHeight != null ? height > row.lastValidHeight : Date.now() - row.updatedAt.getTime() > 180_000;
+    if (!expired) {
+      if (row.signedTx) {
+        await rpc
+          .sendTransaction(row.signedTx as Base64EncodedWireTransaction, { encoding: 'base64', skipPreflight: true, maxRetries: 0n })
+          .send()
+          .catch(() => undefined);
+      }
+      return row;
+    }
+    // One last look: it may have landed in the final blocks.
+    const { value: last } = await rpc.getSignatureStatuses([row.txHash as Signature], { searchTransactionHistory: true }).send();
+    if (!last[0]) return update(row.id, { status: 'failed', error: 'network: the transaction expired before it landed' });
+    return checkStatus(row);
+  }
   if (s.err) return update(row.id, { status: 'failed', error: JSON.stringify(s.err, (_, v) => (typeof v === 'bigint' ? String(v) : v)) });
   if (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized') {
     return update(row.id, { status: 'confirmed', receivedUnits: await received(row) });
@@ -343,7 +378,20 @@ export async function findByKey(userId: string, key: string) {
 async function update(
   id: string,
   set: Partial<
-    Pick<Row, 'status' | 'txHash' | 'error' | 'tokenId' | 'issuerId' | 'outputMint' | 'outputDecimals' | 'quotedUnits' | 'receivedUnits'>
+    Pick<
+      Row,
+      | 'status'
+      | 'txHash'
+      | 'error'
+      | 'tokenId'
+      | 'issuerId'
+      | 'outputMint'
+      | 'outputDecimals'
+      | 'quotedUnits'
+      | 'receivedUnits'
+      | 'signedTx'
+      | 'lastValidHeight'
+    >
   >,
 ): Promise<Row> {
   const [row] = await db

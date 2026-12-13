@@ -14,6 +14,7 @@ import { parseDay, startPlan, toPlanSchedule } from '@/api/plans';
 import { ApiRequestError, useApi } from '@/api/client';
 import { sendInvestment } from '@/api/investments';
 import { usd } from '@/lib/format';
+import type { InvestmentResponse } from '../../../shared/api';
 import { colors, spacing, type } from '@/theme';
 
 /** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). With `once=1`, Invest once. */
@@ -172,9 +173,15 @@ function OnceResult() {
   }, []);
   const { phase, elapsed } = useResultRun(async () => {
     try {
-      const r = await sendInvestment(request, { strategyId: fundId, amount: String(amount), idempotencyKey: params.key ?? '' });
-      // 'sent' means broadcast but not seen confirmed within the wait; it nearly always lands.
-      return r.status === 'confirmed' || r.status === 'sent' ? 'ok' : 'fail';
+      let r = await sendInvestment(request, { strategyId: fundId, amount: String(amount), idempotencyKey: params.key ?? '' });
+      // Still on its way: ask again until it lands or fails (the server re-sends it until its blockhash expires,
+      // about a minute). Solana drops some transactions, so "sent" is not "invested".
+      for (let i = 0; r.status === 'sent' || r.status === 'pending'; i++) {
+        if (i >= 60) return 'fail';
+        await new Promise((res) => setTimeout(res, 3000));
+        r = await request<InvestmentResponse>(`/investments/${r.id}`).catch(() => r);
+      }
+      return r.status === 'confirmed' ? 'ok' : 'fail';
     } catch (e) {
       if (e instanceof ApiRequestError && e.status < 500) setReason(e.message);
       if (__DEV__) console.warn('[api] investment failed', e instanceof Error ? e.message : e);

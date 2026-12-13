@@ -75,6 +75,9 @@ export const investments = pgTable(
     receivedUnits: bigint('received_units', { mode: 'bigint' }),
     status: text('status', { enum: ['pending', 'sent', 'confirmed', 'failed'] }).notNull().default('pending'),
     txHash: text('tx_hash'),
+    /** The signed transaction, re-sent until it lands or its blockhash expires (Solana drops some). */
+    signedTx: text('signed_tx'),
+    lastValidHeight: bigint('last_valid_height', { mode: 'bigint' }),
     /** Why it failed, for us (never shown to the user as is). */
     error: text('error'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -281,4 +284,66 @@ export const planEvents = pgTable(
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('plan_events_plan').on(t.planId, t.at)],
+);
+
+/**
+ * A sale (DESIGN.md §6.8): part or all of a fund sold back to cash (USDC in the user's wallet). A fund bought from
+ * several issuers is sold from each in proportion, one swap per token: those are sale_legs.
+ */
+export const sales = pgTable(
+  'sales',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    idempotencyKey: text('idempotency_key').notNull(),
+    strategyId: text('strategy_id')
+      .notNull()
+      .references(() => strategies.id),
+    walletAddress: text('wallet_address').notNull(),
+    /** What the user asked to sell, in USDC base units (the holding's value when `all`). */
+    amountUnits: bigint('amount_units', { mode: 'bigint' }).notNull(),
+    all: boolean('all').notNull().default(false),
+    /** USDC that arrived, summed over the legs that landed. */
+    receivedUnits: bigint('received_units', { mode: 'bigint' }),
+    status: text('status', { enum: ['pending', 'sent', 'confirmed', 'failed'] }).notNull().default('pending'),
+    /** Why it failed, for the user: price moved, not enough buyers, network busy, or anything else. */
+    reason: text('reason', { enum: ['price', 'liquidity', 'network', 'other'] }),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('sales_user_key').on(t.userId, t.idempotencyKey), index('sales_user_created').on(t.userId, t.createdAt)],
+);
+
+/** One swap of a sale: `inUnits` of one token sold for USDC. */
+export const saleLegs = pgTable(
+  'sale_legs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    saleId: uuid('sale_id')
+      .notNull()
+      .references(() => sales.id),
+    tokenId: text('token_id').notNull(),
+    mint: text('mint').notNull(),
+    /** Tokens sold, in the token's base units. */
+    inUnits: bigint('in_units', { mode: 'bigint' }).notNull(),
+    /**
+     * The share of "You put in" this leg takes away (USDC units): the user's cost of what was sold, in proportion,
+     * so selling half halves what they put in and the gain stays true. Counted once the leg confirms.
+     */
+    costUnits: bigint('cost_units', { mode: 'bigint' }).notNull(),
+    quotedUnits: bigint('quoted_units', { mode: 'bigint' }),
+    receivedUnits: bigint('received_units', { mode: 'bigint' }),
+    status: text('status', { enum: ['pending', 'sent', 'confirmed', 'failed'] }).notNull().default('pending'),
+    txHash: text('tx_hash'),
+    /** The signed transaction, re-sent until it lands or its blockhash expires (Solana drops some). */
+    signedTx: text('signed_tx'),
+    lastValidHeight: bigint('last_valid_height', { mode: 'bigint' }),
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('sale_legs_sale').on(t.saleId)],
 );

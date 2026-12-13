@@ -318,12 +318,12 @@ export function useResultRun<T extends 'ok' | 'fail'>(request: () => Promise<T>,
 }
 
 /** "Checking your balance" (done after 2s) + the second step, with spinners. */
-export function WaitSteps({ elapsed, second }: { elapsed: number; second: string }) {
+export function WaitSteps({ elapsed, first = 'Checking your balance', second }: { elapsed: number; first?: string; second: string }) {
   return (
     <View style={styles.steps}>
       <View style={styles.step}>
         {elapsed >= 2 ? <DoneDot /> : <Spinner />}
-        <Text style={[type.body, styles.ink]}>Checking your balance</Text>
+        <Text style={[type.body, styles.ink]}>{first}</Text>
       </View>
       <View style={[styles.step, styles.stepLine]}>
         <Spinner />

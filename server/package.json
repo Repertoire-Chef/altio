@@ -16,7 +16,8 @@
     "policy:update": "tsx --env-file=.env scripts/update-policy.ts",
     "feepayer:create": "tsx scripts/create-fee-payer.ts",
     "feepayer:send-usdc": "tsx --env-file=.env scripts/fee-payer-send-usdc.ts",
-    "buy:dry-run": "SOLANA_CLUSTER=mainnet-beta tsx --env-file=.env scripts/buy-dry-run.ts"
+    "buy:dry-run": "SOLANA_CLUSTER=mainnet-beta tsx --env-file=.env scripts/buy-dry-run.ts",
+    "sell:dry-run": "SOLANA_CLUSTER=mainnet-beta tsx --env-file=.env scripts/sell-dry-run.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

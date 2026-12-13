@@ -90,12 +90,12 @@ export default function FundScreen() {
         <BottomBar>
           {held ? (
             <>
-              {/* The designed Withdraw flow sends cash out; there is no design for leaving a fund. */}
               <Button
-                label="Withdraw"
+                label="Sell"
                 variant="outline"
                 style={styles.barBtn}
-                onPress={() => router.push('/withdraw/amount')}
+                disabled={!holding}
+                onPress={() => router.push({ pathname: '/sell/amount', params: { fund: fund.id } })}
               />
               <Button
                 label="Invest extra"

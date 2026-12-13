@@ -65,7 +65,7 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   the policy in `server/src/signer.ts`. After changing that policy, run `npm run policy:create` and put the new id in
   `server/.env` as `PRIVY_SIGNER_POLICY_ID`.
 - After changing the DB schema: `npm run db:generate` then `npm run db:migrate` (in `server/`).
-- Cash is real: `GET /balance` (server reads the chain on devnet, CoinGecko wallet balances on mainnet). Home-New
+- Cash is real: `GET /balance` (server reads USDC from the chain; CoinGecko wallet balances lagged ~1 min). Home-New
   shows while there is no money, holding or SIP; fund devnet USDC at faucet.circle.com to see Home. Total value adds
   fund holdings (`GET /holdings`: confirmed buys × price, one total per fund; `GET /holdings/:id/history` gives a fund
   page its activity rows and value chart from CoinGecko's RWA price history). Activity is real (`GET /activity`;
@@ -86,3 +86,7 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   eligibility checks live in the `rwa_tokens` table (`server/src/strategies/tokens.ts`, `npm run tokens:sync`). Users only
   see totals, never which issuer. `npm run buy:dry-run -- apple,gold 50` tests a buy without money. After changing the
   signer policy or `SOLANA_CLUSTER`: `npm run policy:update`.
+- Sell is real, **mainnet only** (`POST /sales`, `POST /sales/quote`, `server/src/sales.ts`, app `src/app/sell/`): Titan
+  swaps each issuer token the user holds in a fund back to USDC, in proportion ("All" sells everything we bought);
+  "You put in" drops by the sold share of cost. Holdings, fund history and Activity subtract confirmed sales, and the
+  deposit sync skips our sale transactions. `npm run sell:dry-run -- <email> sp500 5` tests a sale without money.
