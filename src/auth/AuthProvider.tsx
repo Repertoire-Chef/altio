@@ -5,6 +5,7 @@ import {
   useLoginWithOAuth,
   usePrivy,
 } from '@privy-io/expo';
+import { forgetPushToken } from '@/notifications/push';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 /**
@@ -116,7 +117,10 @@ function AuthBridge({ children }: { children: ReactNode }) {
         }
       },
       finishSignIn: () => setHolding(false),
-      signOut: logout,
+      signOut: async () => {
+        await forgetPushToken(await getAccessToken().catch(() => null));
+        await logout();
+      },
       getAccessToken,
     }),
     [isReady, user, holding, session, oauth, email, logout, getAccessToken],

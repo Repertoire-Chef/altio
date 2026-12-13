@@ -80,6 +80,12 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   (`PATCH /plans/:id`: from the next payment; each payment keeps the amount it came due with). The scheduler runs inside `npm run dev`,
   so payments only happen while the server runs. Tests: `scripts/test-plan-dates.ts`, `scripts/test-scheduler.ts`
   (no money), `scripts/plans-check.ts` (API, no money).
+- Push notifications (Android, via Expo push → Firebase): app side `src/notifications/push.ts` (asks after the first SIP
+  starts, saves the token with `POST /push-tokens`, opens a tapped notification's `url`); server side
+  `server/src/notifications.ts` (each scheduler tick: payment paid / missed, and low cash for tomorrow's payments from
+  18:00 New York; every push is logged in `notifications` by a unique key, so it is sent once). All notification text is
+  in `COPY` there and is **placeholder** until the designer's copy arrives. `google-services.json` (Firebase project
+  `altio-75f1e`) is git-ignored; the FCM key is stored with Expo (`eas credentials`). Test: `npm run push:test -- <email>`.
 - Invest once is real, **mainnet only** (`POST /investments`, `server/src/investments.ts`): swaps through Titan
   (`TITAN_API_KEY`); the user's wallet signs via our signer, our fee-payer wallet (`FEE_PAYER_SECRET`, made by
   `npm run feepayer:create`, needs a little SOL) co-signs and pays fees and rent. Stocks, ETFs and Gold buy the best of

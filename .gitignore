@@ -44,3 +44,6 @@ example
 
 # server secrets
 server/.env
+
+# Firebase config for Android push (from the Firebase console).
+google-services.json

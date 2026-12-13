@@ -355,3 +355,36 @@ export const saleLegs = pgTable(
   },
   (t) => [index('sale_legs_sale').on(t.saleId)],
 );
+
+/** Expo push tokens, one row per device the user signed in on. A token that Expo says is gone is deleted. */
+export const pushTokens = pgTable('push_tokens', {
+  token: text('token').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id),
+  platform: text('platform', { enum: ['android', 'ios'] }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Every push we decided to send. `key` names the event (e.g. "missed:<payment id>"), so a scheduler tick that runs
+ * twice never notifies twice: the row is written first, then sent. status: pending → sent | failed (no devices, or
+ * Expo refused it; `error` says why).
+ */
+export const notifications = pgTable('notifications', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id),
+  key: text('key').notNull().unique(),
+  kind: text('kind', { enum: ['paid', 'missed', 'lowcash', 'test'] }).notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  /** App route to open when tapped, e.g. "/sip/manage?fund=sp500". */
+  url: text('url'),
+  status: text('status', { enum: ['pending', 'sent', 'failed'] }).notNull().default('pending'),
+  error: text('error'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+});

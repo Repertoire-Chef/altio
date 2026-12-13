@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -15,6 +15,7 @@ import { ApiRequestError, useApi } from '@/api/client';
 import { sendInvestment } from '@/api/investments';
 import { dayMonth, usd } from '@/lib/format';
 import type { InvestmentResponse } from '../../../shared/api';
+import { askForPush } from '@/notifications/push';
 import { colors, spacing, type } from '@/theme';
 
 /** Start a SIP result — design/screens/SIP-Result-Success / -Failure (+ -Monthly). With `once=1`, Invest once. */
@@ -159,6 +160,17 @@ function SipResult() {
       queryClient.invalidateQueries({ queryKey: ['history'] });
     }
   }, backToFunds);
+
+  // Ask for notifications once a SIP is running (Android asks only once), after the success animation.
+  useEffect(() => {
+    if (phase !== 'ok') return;
+    const t = setTimeout(() => {
+      askForPush(request).catch((e: unknown) => {
+        if (__DEV__) console.warn('[push] asking failed', e instanceof Error ? e.message : e);
+      });
+    }, 2200);
+    return () => clearTimeout(t);
+  }, [phase, request]);
 
   const sentence = `${scheduleSentence(amount, schedule)} into ${fund?.name ?? 'your plan'}.`;
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
