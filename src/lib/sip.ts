@@ -1,5 +1,5 @@
 import { dayMonth, dayMonthShort, dowLong, ordinal, sameDay, usdShort } from '@/lib/format';
-import type { Schedule, Sip } from '@/mock/sips';
+import type { Schedule, Sip } from '@/api/plans';
 
 /** "$50 every Monday" / "$200 on the 20th" */
 export function scheduleText(amount: number, s: Schedule) {

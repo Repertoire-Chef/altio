@@ -9,7 +9,7 @@ import { Segmented } from '@/features/funds/parts';
 import { SipList } from '@/features/funds/SipList';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { Icon } from '@/components/icons/Icon';
-import { useSips } from '@/mock/sips';
+import { useSips } from '@/api/plans';
 import { colors, radii, sizes, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 

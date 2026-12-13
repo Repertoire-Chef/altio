@@ -53,7 +53,7 @@ export class InvestmentError extends Error {
   }
 }
 
-type Row = typeof investments.$inferSelect;
+export type Row = typeof investments.$inferSelect;
 
 export const toResponse = (r: Row): InvestmentResponse => ({
   id: r.id,
@@ -109,6 +109,8 @@ export async function createInvestment(input: {
   strategyId: string;
   amount: string;
   idempotencyKey: string;
+  /** For a SIP payment: the plan_payments row this buy pays. */
+  planPaymentId?: string;
 }): Promise<Row> {
   if (env.SOLANA_CLUSTER !== 'mainnet-beta') throw new InvestmentError('Investing works on mainnet only', 409);
   const amountUnits = parseAmount(input.amount);
@@ -150,6 +152,7 @@ export async function createInvestment(input: {
         strategyId: input.strategyId,
         amountUnits,
         walletAddress: input.walletAddress,
+        planPaymentId: input.planPaymentId ?? null,
       })
       .returning();
     return created!;
@@ -329,7 +332,7 @@ async function received(row: Row): Promise<bigint | null> {
   return BigInt(post.uiTokenAmount.amount) - BigInt(pre?.uiTokenAmount.amount ?? '0');
 }
 
-async function findByKey(userId: string, key: string) {
+export async function findByKey(userId: string, key: string) {
   return db.query.investments.findFirst({ where: and(eq(investments.userId, userId), eq(investments.idempotencyKey, key)) });
 }
 

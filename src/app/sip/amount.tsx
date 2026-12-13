@@ -14,7 +14,7 @@ import { usd, usdWhole } from '@/lib/format';
 import { MIN_SIP, scheduleChoice, yearProjection } from '@/lib/sip';
 import { useCash } from '@/api/queries';
 import { rateOf, useStrategy } from '@/features/funds/strategies';
-import type { Schedule } from '@/mock/sips';
+import type { Schedule } from '@/api/plans';
 import { colors, radii, spacing, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 

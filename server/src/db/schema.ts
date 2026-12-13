@@ -1,4 +1,5 @@
-import { bigint, boolean, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { bigint, boolean, date, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 import type { StrategySource } from '../strategies/catalog';
 
@@ -65,6 +66,8 @@ export const investments = pgTable(
      */
     tokenId: text('token_id'),
     issuerId: text('issuer_id'),
+    /** Set when this buy is a SIP payment (one attempt at a plan_payments row); null for Invest once. */
+    planPaymentId: uuid('plan_payment_id'),
     outputMint: text('output_mint'),
     outputDecimals: integer('output_decimals'),
     /** Titan's quoted amount, and what actually arrived (read from the confirmed transaction). */
@@ -169,4 +172,64 @@ export const rwaTokens = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('rwa_tokens_rwa').on(t.rwaId), uniqueIndex('rwa_tokens_mint').on(t.mint)],
+);
+
+/**
+ * A recurring plan (SIP): a fixed amount into one strategy every week (Mon–Fri) or month (day 1–28), paid from
+ * cash at 10:00 New York time. One open plan per user and strategy. Payment days live in plan_payments.
+ */
+export const plans = pgTable(
+  'plans',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    strategyId: text('strategy_id')
+      .notNull()
+      .references(() => strategies.id),
+    /** Chosen by the app per slide, so a retried request never starts two plans. */
+    idempotencyKey: text('idempotency_key').notNull(),
+    /** USDC base units per payment. */
+    amountUnits: bigint('amount_units', { mode: 'bigint' }).notNull(),
+    every: text('every', { enum: ['week', 'month'] }).notNull(),
+    /** Weekly: weekday, 1 = Monday … 5 = Friday. Monthly: day of the month, 1–28. */
+    day: integer('day').notNull(),
+    status: text('status', { enum: ['active', 'paused', 'stopped'] }).notNull().default('active'),
+    /** The next payment day not yet turned into a plan_payments row (a New York date). */
+    nextRunOn: date('next_run_on', { mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('plans_user_key').on(t.userId, t.idempotencyKey),
+    uniqueIndex('plans_user_strategy_open').on(t.userId, t.strategyId).where(sql`${t.status} <> 'stopped'`),
+    index('plans_due').on(t.status, t.nextRunOn),
+  ],
+);
+
+/**
+ * One payment day of a plan. 'due' waits for its next attempt; 'running' is being bought now; 'paid' bought;
+ * 'missed' gave up (cash short until midnight New York, or the plan was paused). `investmentId` is the buy
+ * that paid it (or the latest attempt).
+ */
+export const planPayments = pgTable(
+  'plan_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    planId: uuid('plan_id')
+      .notNull()
+      .references(() => plans.id),
+    /** The payment day (a New York date). */
+    dueOn: date('due_on', { mode: 'string' }).notNull(),
+    status: text('status', { enum: ['due', 'running', 'paid', 'missed'] }).notNull().default('due'),
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    investmentId: uuid('investment_id').references(() => investments.id),
+    /** Why the last attempt failed or why it was missed, for us. */
+    error: text('error'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('plan_payments_day').on(t.planId, t.dueOn), index('plan_payments_next').on(t.status, t.nextAttemptAt)],
 );

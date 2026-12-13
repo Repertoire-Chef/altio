@@ -4,8 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { firstPaymentText, WEEKDAYS, weekdayShort } from '@/lib/sip';
-import { MOCK_TODAY } from '@/mock/account';
-import type { Schedule } from '@/mock/sips';
+import { planToday, type Schedule } from '@/api/plans';
 import { colors, radii, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -80,7 +79,7 @@ export function ScheduleSheet({
       ) : null}
 
       <Text style={[type.body, styles.next]}>
-        Next SIP payment on <Text style={styles.strong}>{firstPaymentText(draft, MOCK_TODAY)}</Text>
+        Next SIP payment on <Text style={styles.strong}>{firstPaymentText(draft, planToday())}</Text>
       </Text>
       <Button label="Update" onPress={() => onApply(draft)} />
     </BottomSheet>

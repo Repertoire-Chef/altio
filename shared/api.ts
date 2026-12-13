@@ -141,4 +141,39 @@ export type InvestmentResponse = {
   createdAt: string;
 };
 
+/** A plan's schedule. Weekly: day = weekday, 1 = Monday … 5 = Friday. Monthly: day of the month, 1–28. */
+export type PlanSchedule = { every: 'week' | 'month'; day: number };
+
+/** POST /plans: start a SIP. If its first payment day is today, it is paid before this returns. */
+export type CreatePlanRequest = {
+  strategyId: string;
+  /** Dollars per payment as a decimal string, e.g. "50". */
+  amount: string;
+  schedule: PlanSchedule;
+  /** Made by the app once per confirm; sending the same key again returns the same plan. */
+  idempotencyKey: string;
+};
+
+/**
+ * POST /plans, GET /plans (a list), POST /plans/:id/pause|resume|stop. Payments run at 10:00 New York time.
+ * Dates are New York dates, "YYYY-MM-DD". One total per plan: never which issuer's token was bought.
+ */
+export type PlanResponse = {
+  id: string;
+  strategyId: string;
+  amountUsd: string;
+  schedule: PlanSchedule;
+  status: 'active' | 'paused';
+  /** The first payment day. */
+  startedOn: string;
+  /** The next payment still to come (or being retried); null while paused. */
+  nextPaymentOn: string | null;
+  /** Dollars put in by paid payments, and what they are worth now. */
+  putInUsd: string;
+  valueUsd: string;
+  paidOn: string[];
+  /** Payment days that were missed (not enough cash until midnight New York, or paused). */
+  missedOn: string[];
+};
+
 export type ApiError = { error: string };

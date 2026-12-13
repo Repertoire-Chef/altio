@@ -70,7 +70,11 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - Strategies are real: `GET /strategies`. The catalogue (names, risk, CoinGecko ids, Kamino addresses) is in
   `server/src/strategies/catalog.ts` and is synced into the DB on server start; live figures (mainnet, CoinGecko +
   Kamino) refresh every 5 minutes. The app's group copy and helpers are in `src/features/funds/strategies.ts`.
-  The user has no plans yet (`src/mock/sips.ts` starts empty; a SIP started in the app lives in memory only).
+- SIPs are real plans on the server (`/plans`, `server/src/plans.ts`, app side `src/api/plans.ts`): payments run at
+  10:00 New York time (weekends too), short cash retries every 2 hours until midnight New York then is missed, a plan
+  starting on its payment day pays at once; pause/resume/stop are API only. The scheduler runs inside `npm run dev`,
+  so payments only happen while the server runs. Tests: `scripts/test-plan-dates.ts`, `scripts/test-scheduler.ts`
+  (no money), `scripts/plans-check.ts` (API, no money). Home and Activity still show sample data (step 4).
 - Invest once is real, **mainnet only** (`POST /investments`, `server/src/investments.ts`): swaps through Titan
   (`TITAN_API_KEY`); the user's wallet signs via our signer, our fee-payer wallet (`FEE_PAYER_SECRET`, made by
   `npm run feepayer:create`, needs a little SOL) co-signs and pays fees and rent. Stocks, ETFs and Gold buy the best of

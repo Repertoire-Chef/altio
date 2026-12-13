@@ -14,7 +14,7 @@ import { EstimateCard } from '@/features/funds/EstimateCard';
 import { BottomBar, Footnote, HowItWorks, LeverageNote, StatsCard } from '@/features/funds/parts';
 import { PaymentsSection, RoomCard, ValueChart, YourSipCard } from '@/features/funds/SipSections';
 import { groups, kindRisk as kindRiskOf, sourceLine, strategyFootnote, strategySteps, strategyStats, useStrategy } from '@/features/funds/strategies';
-import { useSip } from '@/mock/sips';
+import { useSip } from '@/api/plans';
 import { colors, spacing, type } from '@/theme';
 
 /**

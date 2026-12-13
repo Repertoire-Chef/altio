@@ -9,9 +9,8 @@ import { NoteCard, ResultSky, Rise, SLOW_NOTE, SlideIn, useResultRun, WaitSteps 
 import { scheduleFromParams, type SipParams } from '@/features/sip/params';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { firstPaymentText, scheduleSentence } from '@/lib/sip';
-import { MOCK_TODAY } from '@/mock/account';
 import { useStrategy } from '@/features/funds/strategies';
-import { startSip } from '@/mock/sipApi';
+import { parseDay, startPlan, toPlanSchedule } from '@/api/plans';
 import { ApiRequestError, useApi } from '@/api/client';
 import { sendInvestment } from '@/api/investments';
 import { usd } from '@/lib/format';
@@ -25,6 +24,10 @@ export default function SipResultScreen() {
 
 function SipResult() {
   const params = useLocalSearchParams<SipParams>();
+  const request = useApi();
+  const queryClient = useQueryClient();
+  // The first payment day the server set (today if it was paid straight away).
+  const [first, setFirst] = useState<Date | null>(null);
   const fund = useStrategy(params.fund);
   const fundId = params.fund;
   const amount = Number(params.amount) || 0;
@@ -37,7 +40,24 @@ function SipResult() {
     router.navigate('/funds');
   }, []);
   // Hardware back: nothing while waiting, then the same as "Back to Funds".
-  const { phase, elapsed } = useResultRun(() => startSip(fundId, amount, schedule), backToFunds);
+  const { phase, elapsed } = useResultRun(async () => {
+    try {
+      const plan = await startPlan(request, {
+        strategyId: fundId,
+        amount: String(amount),
+        schedule: toPlanSchedule(schedule),
+        idempotencyKey: params.key ?? '',
+      });
+      setFirst(parseDay(plan.startedOn));
+      return 'ok';
+    } catch (e) {
+      if (__DEV__) console.warn('[api] starting the SIP failed', e instanceof Error ? e.message : e);
+      return 'fail';
+    } finally {
+      queryClient.invalidateQueries({ queryKey: ['plans'] });
+      queryClient.invalidateQueries({ queryKey: ['balance'] });
+    }
+  }, backToFunds);
 
   const sentence = `${scheduleSentence(amount, schedule)} into ${fund?.name ?? 'your plan'}.`;
   const t = phase === 'wait' ? [200, 350, 500] : [1500, 1650, 1800];
@@ -81,7 +101,7 @@ function SipResult() {
                 </Rise>
                 <Rise delay={t[1]}>
                   <Text style={[type.resultBody, styles.muted]}>
-                    {sentence} First payment {firstPaymentText(schedule, MOCK_TODAY)}.
+                    {sentence} First payment {firstPaymentText(schedule, first ?? new Date())}.
                   </Text>
                 </Rise>
               </View>

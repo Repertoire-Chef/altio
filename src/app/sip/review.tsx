@@ -12,7 +12,7 @@ import { useEdgePadding } from '@/hooks/useEdgePadding';
 import { usd, usdWhole } from '@/lib/format';
 import { firstPaymentText, scheduleShort, yearProjection } from '@/lib/sip';
 import { useCash } from '@/api/queries';
-import { MOCK_TODAY } from '@/mock/account';
+import { planToday } from '@/api/plans';
 import { rateOf, useStrategy } from '@/features/funds/strategies';
 import { colors, radii, spacing, type } from '@/theme';
 
@@ -47,12 +47,12 @@ export default function SipReview() {
           {once ? null : (
             <>
               <Row k="Schedule" v={scheduleShort(schedule)} />
-              <Row k="First payment" v={firstPaymentText(schedule, MOCK_TODAY)} />
+              <Row k="First payment" v={firstPaymentText(schedule, planToday())} />
             </>
           )}
           <Row k="Paid from" v="[Brand] balance" sub={`${usd(cash ?? 0)} available`} />
-          {/* Invest once: we pay the network fee and add no fee of our own. SIP fees are still to be decided. */}
-          <Row k="Fees" v={once ? usd(0) : '$[fee]'} />
+          {/* Every buy (once or a SIP payment): we pay the network fee and add no fee of our own. */}
+          <Row k="Fees" v={usd(0)} />
           <Row
             k="In 1 year"
             v={`≈ ${usdWhole(once ? onceProjection(amount, rateOf(fund) ?? 0) : yearProjection(amount, schedule, rateOf(fund) ?? 0))}`}

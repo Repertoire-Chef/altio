@@ -1,4 +1,4 @@
-import type { Schedule } from '@/mock/sips';
+import type { Schedule } from '@/api/plans';
 
 /**
  * Route params shared by the amount, review and result screens. `once` = "1" for Invest once (no schedule);

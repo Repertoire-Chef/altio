@@ -6,8 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Icon } from '@/components/icons/Icon';
 import { dayMonth, usd, usdShort } from '@/lib/format';
 import { CHART_RANGES, historyLine, nextLine, sampleValueSeries, scheduleText, sipPayments, type ChartRange } from '@/lib/sip';
-import { MOCK_TODAY } from '@/mock/account';
-import type { Sip } from '@/mock/sips';
+import { planToday, type Sip } from '@/api/plans';
 import { colors, radii, sizes, type } from '@/theme';
 import { Tap } from '@/components/Tap';
 
@@ -41,11 +40,11 @@ export function YourSipCard({ sip }: { sip: Sip }) {
         </View>
         <View style={styles.flex2}>
           <Text style={[type.itemTitle, styles.ink]}>{scheduleText(sip.amount, sip.schedule)}</Text>
-          <Text style={[type.sub, { color: colors.bodyMuted }]}>{nextLine(sip, MOCK_TODAY)}</Text>
+          <Text style={[type.sub, { color: colors.bodyMuted }]}>{nextLine(sip, planToday())}</Text>
         </View>
       </View>
       {/* A SIP that was just started has no history yet. */}
-      {started ? <Text style={[type.sub, styles.ink3]}>{historyLine(sip, MOCK_TODAY)}</Text> : null}
+      {started ? <Text style={[type.sub, styles.ink3]}>{historyLine(sip, planToday())}</Text> : null}
     </View>
   );
 }
@@ -56,7 +55,7 @@ const CHART_H = 140;
 export function ValueChart({ sip }: { sip: Sip }) {
   const [range, setRange] = useState<ChartRange>('All');
   const [width, setWidth] = useState(0);
-  const pts = sampleValueSeries(sip, MOCK_TODAY, range);
+  const pts = sampleValueSeries(sip, planToday(), range);
   const t0 = pts[0].t;
   const t1 = pts[pts.length - 1].t;
   const vs = pts.map((p) => p.v);
@@ -128,7 +127,7 @@ export function RoomCard() {
 
 /** Last four payments; "See all" opens Activity. */
 export function PaymentsSection({ sip }: { sip: Sip }) {
-  const rows = sipPayments(sip, MOCK_TODAY).slice(0, 4);
+  const rows = sipPayments(sip, planToday()).slice(0, 4);
   return (
     <View style={styles.section}>
       <View style={styles.between}>

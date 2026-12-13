@@ -8,7 +8,7 @@ import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { skies } from '@/constants/skies';
 import { dayMonth, usd, usdShort, usdSigned } from '@/lib/format';
 import { scheduleText } from '@/lib/sip';
-import { useSips } from '@/mock/sips';
+import { useSips } from '@/api/plans';
 
 import { useStrategies } from './strategies';
 import { colors, radii, type } from '@/theme';
