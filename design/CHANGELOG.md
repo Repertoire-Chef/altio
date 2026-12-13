@@ -6,6 +6,25 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.7 — 2026-12-13
+Show every position, and keep plans in their own tab.
+
+### Added
+- screens/Inv-Explore.dc.html, Inv-Invested.dc.html, Inv-Recurring.dc.html — Auto invest with 3 tabs
+- screens/Home-Invest.dc.html — Home with "Your investments"
+
+### Changed
+- Auto invest tabs: Explore | Your plans → **Explore · Invested · Recurring**
+  - Invested: all positions incl. one-time buys and stopped plans
+  - Recurring: the old Your plans cards (on + paused)
+- Home: new "Your investments" section (top 3 + See all); quick action "Your SIPs" → "Recurring"; "Cash for SIPs" → "Cash"
+- "Room before auto-close" chip has no dot
+
+### Spec
+- DESIGN.md §4 screens table, §6.10 Where positions live (new)
+
+---
+
 ## v1.6 — 2026-12-13
 Manage Auto invest screen.
 

@@ -453,12 +453,12 @@
     "Funds-SIPs.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "page": "confirmed",
+      "page": "funds",
       "radius": 44,
-      "title": "Auto invest · Your plans",
+      "title": "Old · Your plans tab",
       "w": 390,
       "x": 470,
-      "y": 1300
+      "y": 4538
     },
     "Funds-Shelves.dc.html": {
       "h": 844,
@@ -493,12 +493,12 @@
     "Funds.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "page": "confirmed",
+      "page": "funds",
       "radius": 44,
-      "title": "Auto invest · Explore",
+      "title": "Old · Auto invest (Explore | Your plans)",
       "w": 390,
       "x": 0,
-      "y": 1300
+      "y": 4538
     },
     "Group-Core.dc.html": {
       "h": 844,
@@ -507,7 +507,7 @@
       "radius": 44,
       "title": "Core funds",
       "w": 390,
-      "x": 940,
+      "x": 1410,
       "y": 1300
     },
     "Group-HighRisk.dc.html": {
@@ -517,7 +517,7 @@
       "radius": 44,
       "title": "Leveraged",
       "w": 390,
-      "x": 2820,
+      "x": 3290,
       "y": 1300
     },
     "Group-Income.dc.html": {
@@ -527,7 +527,7 @@
       "radius": 44,
       "title": "Managed income",
       "w": 390,
-      "x": 1880,
+      "x": 2350,
       "y": 1300
     },
     "Group-Lending.dc.html": {
@@ -537,7 +537,7 @@
       "radius": 44,
       "title": "Direct lending",
       "w": 390,
-      "x": 2350,
+      "x": 2820,
       "y": 1300
     },
     "Group-Stocks.dc.html": {
@@ -547,7 +547,7 @@
       "radius": 44,
       "title": "Top companies",
       "w": 390,
-      "x": 1410,
+      "x": 1880,
       "y": 1300
     },
     "Home-A-Actions-Full.dc.html": {
@@ -733,12 +733,12 @@
     "Home.dc.html": {
       "h": 844,
       "is_interactive": true,
-      "page": "confirmed",
+      "page": "home",
       "radius": 44,
-      "title": "Home · A + quick actions",
+      "title": "Old · Home before Your investments",
       "w": 390,
-      "x": 1410,
-      "y": 0
+      "x": 0,
+      "y": 7149
     },
     "Icons-Ink-Core.dc.html": {
       "h": 844,
@@ -1678,6 +1678,46 @@
       "y": 16900,
       "title": "Manage · low cash before Monday",
       "page": "confirmed"
+    },
+    "Inv-Explore.dc.html": {
+      "w": 390,
+      "h": 844,
+      "radius": 44,
+      "is_interactive": true,
+      "x": 0,
+      "y": 1300,
+      "title": "Auto invest · Explore",
+      "page": "confirmed"
+    },
+    "Inv-Invested.dc.html": {
+      "w": 390,
+      "h": 844,
+      "radius": 44,
+      "is_interactive": true,
+      "x": 470,
+      "y": 1300,
+      "title": "Auto invest · Invested",
+      "page": "confirmed"
+    },
+    "Home-Invest.dc.html": {
+      "w": 390,
+      "h": 844,
+      "radius": 44,
+      "is_interactive": true,
+      "x": 1410,
+      "y": 0,
+      "title": "Home",
+      "page": "confirmed"
+    },
+    "Inv-Recurring.dc.html": {
+      "w": 390,
+      "h": 844,
+      "radius": 44,
+      "is_interactive": true,
+      "x": 940,
+      "y": 1300,
+      "title": "Auto invest · Recurring",
+      "page": "confirmed"
     }
   },
   "createdOnFiles": {
@@ -1746,7 +1786,8 @@
     "icnote",
     "holdnote",
     "sellnote",
-    "mgnote"
+    "mgnote",
+    "invnote"
   ],
   "notes": {
     "collapsenote": {
@@ -1861,9 +1902,9 @@
       "fill": "gray",
       "page": "confirmed",
       "size": 24,
-      "text": "Confirmed so far\n\n• Look: dull white (#F4F3F0) and near-black (#0B0B0C), with soft, grainy sky images\n• Type: Inter Tight for headlines, Inter for text\n• Buttons: pill-shaped; black for the main action, outlined for the second\n• Sign-in: Google, or email + 6-digit code\n• Sections: Home, Explore, Trade, Funds, Portfolio\n• Navigation: floating black pill (idea 3)\n• Backup navigation: sky dock (idea 4), if 3 stops feeling right\n• Funds: real-world assets only; SIP only for RWA funds\n• Funds layout: collections (idea C). Backup: one tab bar (C5)\n• Money is shown only in dollars; stablecoins are handled by the platform\n• Fund page: one page, two states (before investing / your SIP)\n• Before: Estimate earnings card, ink bars (grey = your money, black = earnings)\n• After: simple 'Your value' line only; no SIP controls, Withdraw + Invest extra\n• Start a SIP: 2 steps (amount + schedule → review), paid from the in-app balance only\n• Schedule: one pill opens a sheet; Weekly (Mon–Fri) or Monthly (calendar 1–28)\n• Confirm with 'Slide to start SIP'\n• Result: fly-through clouds while waiting; success clears to blue sky, failure clears to plain overcast with an X\n• Add money: one fixed screen (no scrolling). QR + address, Copy address (row 1) and Share (row 2, the phone's own share menu); 'Send only USDC on Solana' warning; Copied turns pale sky\n• Withdraw: 2 steps like Start a SIP. 1 amount + 'Use max' + Send to (Paste a Solana address) → 2 review + 'Slide to withdraw' → fly-through result. Success shows 'View transaction' on Orb; 'Back to Home' always there\n• Funds: Explore | Your SIPs switch. Your SIPs = sky summary (total, earned, next payment) + one card per SIP + 'Start another SIP'\n• Home: sky header with total, white card with cash + 4 shortcuts (Add money, Withdraw, Your SIPs → Funds · Your SIPs, Activity), then low-cash warning, Coming up, loop alert, Worth a look\n• New-user Home: sky header 'Start small. Let it grow.', 3 steps (Add money → Pick a fund → Start your SIP) with Add money button, then the 3 fund groups\n• Collapsing header on Home, fund groups and fund pages: the sky scrolls up and pins as a slim strip; title fades out, a slim row (back / name / risk; Home: total + Add money) fades in\n• Nav motion: Stretch (highlight's front edge leads, back edge catches up; label opens, icon bounces) + hide on scroll (pill slides away scrolling down, returns scrolling up)\n• Sign-in feedback: Google — the Google button turns into a spinner ('Signing you in' → 'Getting your account ready'), slow note after ~6s, error note + 'Try Google again'. Email — one spinner on the button only, field locks; code checks itself after the 6th digit with the Wave boxes; wrong code = orange + shake. No '…' next to spinners\n• Tap feedback: press-shrink everywhere (97% buttons, 98% sky cards), rows dim, icon buttons get a grey circle; spinner + ignore taps for slow actions; haptics only for main actions and results\n• Section renamed 'Auto invest' (nav tab label 'Invest' so the pill keeps its width); second tab 'Your plans'. SIP wording elsewhere stays until all screens are built\n• 5 real groups from the strategy sheet: Core funds (lower), Top companies (medium–high), Managed income (medium), Direct lending (medium–high), Leveraged (high)\n• Risk markers D · day to night: lower #7FB2E0, medium #E8C29A, medium–high #D98A6A, high #3B2F6B, used everywhere\n• Estimate chart on fund pages: $ scale with guide lines + time labels; Every week | Every month (no 'Once'); periods 6M/1Y/3Y/5Y; bars move first, then the scale catches up while the value counts to the new number\n• After investing page: one blue value line with a fitted $ scale (hidden until there are 2+ days of prices); range tray like the estimate chart; plan row = 'Auto invest is on / paused' or 'Turn on Auto invest' with › only; history moves to the Manage screen; 'Missed · not enough cash'\n• Copy rule (whole app): short labels, one line max, no explaining sentences; use ~ for estimates\n• Sell flow: fund page button Withdraw → Sell; amount (25% · 50% · All) → review (~ values, slide to sell) → Sold + View transaction / Couldn’t sell + reason. Cash from a sale stays in the app\n• Manage Auto invest: status card with Pause/Resume + Change; alert only when missed or low cash; last 10 payment dots (sky = paid, terracotta ring = missed); Recent activity (event title, date below); Stop pinned at bottom with confirm\n\nStill placeholder: [Brand] name and logo",
+      "text": "Confirmed so far\n\n• Look: dull white (#F4F3F0) and near-black (#0B0B0C), with soft, grainy sky images\n• Type: Inter Tight for headlines, Inter for text\n• Buttons: pill-shaped; black for the main action, outlined for the second\n• Sign-in: Google, or email + 6-digit code\n• Sections: Home, Explore, Trade, Funds, Portfolio\n• Navigation: floating black pill (idea 3)\n• Backup navigation: sky dock (idea 4), if 3 stops feeling right\n• Funds: real-world assets only; SIP only for RWA funds\n• Funds layout: collections (idea C). Backup: one tab bar (C5)\n• Money is shown only in dollars; stablecoins are handled by the platform\n• Fund page: one page, two states (before investing / your SIP)\n• Before: Estimate earnings card, ink bars (grey = your money, black = earnings)\n• After: simple 'Your value' line only; no SIP controls, Withdraw + Invest extra\n• Start a SIP: 2 steps (amount + schedule → review), paid from the in-app balance only\n• Schedule: one pill opens a sheet; Weekly (Mon–Fri) or Monthly (calendar 1–28)\n• Confirm with 'Slide to start SIP'\n• Result: fly-through clouds while waiting; success clears to blue sky, failure clears to plain overcast with an X\n• Add money: one fixed screen (no scrolling). QR + address, Copy address (row 1) and Share (row 2, the phone's own share menu); 'Send only USDC on Solana' warning; Copied turns pale sky\n• Withdraw: 2 steps like Start a SIP. 1 amount + 'Use max' + Send to (Paste a Solana address) → 2 review + 'Slide to withdraw' → fly-through result. Success shows 'View transaction' on Orb; 'Back to Home' always there\n• Funds: Explore | Your SIPs switch. Your SIPs = sky summary (total, earned, next payment) + one card per SIP + 'Start another SIP'\n• Home: sky header with total, white card with cash + 4 shortcuts (Add money, Withdraw, Your SIPs → Funds · Your SIPs, Activity), then low-cash warning, Coming up, loop alert, Worth a look\n• New-user Home: sky header 'Start small. Let it grow.', 3 steps (Add money → Pick a fund → Start your SIP) with Add money button, then the 3 fund groups\n• Collapsing header on Home, fund groups and fund pages: the sky scrolls up and pins as a slim strip; title fades out, a slim row (back / name / risk; Home: total + Add money) fades in\n• Nav motion: Stretch (highlight's front edge leads, back edge catches up; label opens, icon bounces) + hide on scroll (pill slides away scrolling down, returns scrolling up)\n• Sign-in feedback: Google — the Google button turns into a spinner ('Signing you in' → 'Getting your account ready'), slow note after ~6s, error note + 'Try Google again'. Email — one spinner on the button only, field locks; code checks itself after the 6th digit with the Wave boxes; wrong code = orange + shake. No '…' next to spinners\n• Tap feedback: press-shrink everywhere (97% buttons, 98% sky cards), rows dim, icon buttons get a grey circle; spinner + ignore taps for slow actions; haptics only for main actions and results\n• Section renamed 'Auto invest' (nav tab label 'Invest' so the pill keeps its width); second tab 'Your plans'. SIP wording elsewhere stays until all screens are built\n• 5 real groups from the strategy sheet: Core funds (lower), Top companies (medium–high), Managed income (medium), Direct lending (medium–high), Leveraged (high)\n• Risk markers D · day to night: lower #7FB2E0, medium #E8C29A, medium–high #D98A6A, high #3B2F6B, used everywhere\n• Estimate chart on fund pages: $ scale with guide lines + time labels; Every week | Every month (no 'Once'); periods 6M/1Y/3Y/5Y; bars move first, then the scale catches up while the value counts to the new number\n• After investing page: one blue value line with a fitted $ scale (hidden until there are 2+ days of prices); range tray like the estimate chart; plan row = 'Auto invest is on / paused' or 'Turn on Auto invest' with › only; history moves to the Manage screen; 'Missed · not enough cash'\n• Copy rule (whole app): short labels, one line max, no explaining sentences; use ~ for estimates\n• Sell flow: fund page button Withdraw → Sell; amount (25% · 50% · All) → review (~ values, slide to sell) → Sold + View transaction / Couldn’t sell + reason. Cash from a sale stays in the app\n• Manage Auto invest: status card with Pause/Resume + Change; alert only when missed or low cash; last 10 payment dots (sky = paid, terracotta ring = missed); Recent activity (event title, date below); Stop pinned at bottom with confirm\n• Auto invest tabs: Explore · Invested (every position, biggest first) · Recurring (plan cards, on + paused). Home: Your investments (top 3 + See all); quick action 'Recurring'\n\nStill placeholder: [Brand] name and logo",
       "w": 420,
-      "x": 3290,
+      "x": 3760,
       "y": 0
     },
     "estnote": {
@@ -2261,6 +2302,15 @@
       "x": 1880,
       "y": 16900,
       "text": "Payments: one dot per week\n● blue = paid · ○ orange = missed · dashed = next · – = paused\nTap a dot to see its date.\n\nAdd money only shows when needed:\n'Last payment missed' or 'Low cash for Monday'."
+    },
+    "invnote": {
+      "fill": "gray",
+      "page": "confirmed",
+      "size": 24,
+      "w": 400,
+      "x": 3760,
+      "y": 1300,
+      "text": "Invested = where your money is. Every position, biggest first.\nRecurring = what's running, on or paused.\n\nHome: top 3 + See all → Invested.\nQuick action 'Your SIPs' → 'Recurring'."
     }
   },
   "order": [
@@ -2432,7 +2482,11 @@
     "Manage-B.dc.html",
     "Manage-B-Paused.dc.html",
     "Manage-B-Missed.dc.html",
-    "Manage-B-Lowcash.dc.html"
+    "Manage-B-Lowcash.dc.html",
+    "Inv-Explore.dc.html",
+    "Inv-Invested.dc.html",
+    "Inv-Recurring.dc.html",
+    "Home-Invest.dc.html"
   ],
   "pages": [
     {
