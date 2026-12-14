@@ -12,6 +12,7 @@ import { salesRoute } from './routes/sales';
 import { me } from './routes/me';
 import { strategiesRoute } from './routes/strategies';
 import { withdrawalsRoute } from './routes/withdrawals';
+import { depositsRoute } from './routes/deposits';
 
 export const app = new Hono()
   .use(logger())
@@ -19,6 +20,7 @@ export const app = new Hono()
   .route('/me', me)
   .route('/balance', balance)
   .route('/withdrawals', withdrawalsRoute)
+  .route('/deposits', depositsRoute)
   .route('/strategies', strategiesRoute)
   .route('/investments', investmentsRoute)
   .route('/plans', plansRoute)

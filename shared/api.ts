@@ -107,6 +107,18 @@ export type CreateWithdrawalRequest = {
   idempotencyKey: string;
 };
 
+/**
+ * Add money from a Seeker wallet. POST /deposits/prepare builds a USDC transfer from the user's Seeker wallet to their
+ * Altio wallet (the Seeker wallet pays the network fee) and checks it would go through; the app has the wallet sign
+ * and send it, then POST /deposits/confirm waits for it to land.
+ */
+export type PrepareDepositRequest = { from: string; amount: string };
+export type PrepareDepositResponse = { transaction: string; cluster: 'devnet' | 'mainnet-beta' };
+/** `reason` is set on a 409 from /prepare: the transfer would fail. */
+export type DepositFailReason = 'low-usdc' | 'low-sol' | 'unknown';
+export type ConfirmDepositRequest = { signature: string };
+export type ConfirmDepositResponse = { status: 'confirmed' | 'failed' | 'pending'; cluster: 'devnet' | 'mainnet-beta' };
+
 /** POST /withdrawals and GET /withdrawals/:id */
 export type WithdrawalResponse = {
   id: string;

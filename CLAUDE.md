@@ -84,6 +84,21 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   (`PATCH /plans/:id`: from the next payment; each payment keeps the amount it came due with). The scheduler runs inside `npm run dev`,
   so payments only happen while the server runs. Tests: `scripts/test-plan-dates.ts`, `scripts/test-scheduler.ts`
   (no money), `scripts/plans-check.ts` (API, no money).
+- Seeker sign-in (DESIGN.md §6.12, Android only): "Continue with Seeker" on Welcome (`src/auth/seeker.ts`,
+  `signInWithSeeker` in `AuthProvider`) connects the wallet with `@solana-mobile/seeker-connect-react-native`, signs
+  Privy's SIWS message and calls `loginWithSiws`; the user gets a Privy account of their own (not linked to Google or
+  email) plus the usual embedded wallet. Shown when a Solana Mobile certified wallet is installed (in `__DEV__` any
+  Mobile Wallet Adapter wallet counts). To test on the emulator: build `solana-mobile/mock-mwa-wallet` with a throwaway
+  `privateKey=` (base64 32-byte seed) in its `local.properties`, set a screen-lock PIN on the emulator
+  (`adb shell locksettings set-pin 1234`), and re-enter the PIN now and then (its keystore key needs a recent unlock).
+- Add money from Seeker (DESIGN.md §6.12): chooser `src/app/add.tsx` (Seeker phones only, via `useAddMoneyHref`),
+  amount `src/app/add-seeker.tsx`, result `src/app/add-seeker-result.tsx`. The server builds the USDC transfer from the
+  Seeker wallet to the user's embedded wallet and simulates it first (`POST /deposits/prepare`, `server/src/seekerDeposits.ts`;
+  the Seeker wallet pays the fee, so a wallet without SOL is refused as "low-sol" before the wallet opens); the app has the
+  Seeker sign and send it (`signAndSendTransactions`), then `POST /deposits/confirm` waits for it. Money arrival is read
+  from the chain as for any deposit. `npm run seeker-deposit:check` (server, no money). To test an app flow against a local
+  server without the SIP scheduler (which pays real plans): `npm run dev:api`, then Metro with
+  `EXPO_PUBLIC_API_URL=http://127.0.0.1:8787` and `adb reverse tcp:8787 tcp:8787`.
 - Notifications (DESIGN.md §6.11; Android, via Expo push → Firebase): app side `src/notifications/push.ts` (our
   permission sheet on the "all set" screen after the first plan, one re-ask banner on Manage after a missed payment, saves
   the token with `POST /push-tokens`, channels `default` + silent `quiet` for "Paid", opens a tapped notification's `url`);

@@ -13,6 +13,8 @@ export class ApiRequestError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** The server's JSON error body, e.g. `{ error, reason }` from POST /deposits/prepare. */
+    readonly body?: unknown,
   ) {
     super(message);
   }
@@ -35,7 +37,7 @@ export function useApi() {
       const body = (await res.json().catch(() => null)) as T | ApiError | null;
       if (!res.ok) {
         const message = body && typeof body === 'object' && 'error' in body ? body.error : `Request failed (${res.status})`;
-        throw new ApiRequestError(res.status, message);
+        throw new ApiRequestError(res.status, message, body);
       }
       return body as T;
     },

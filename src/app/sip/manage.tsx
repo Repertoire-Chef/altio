@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useAddMoneyHref } from '@/auth/seeker';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -32,6 +33,7 @@ const DOT_GAP = 8;
  * Opened from the plan row on the fund page. Pause and Stop ask once; Resume is instant; Change opens the SIP flow.
  */
 export default function ManageScreen() {
+  const addMoneyHref = useAddMoneyHref();
   const { fund: fundId } = useLocalSearchParams<{ fund: string }>();
   const fund = useStrategy(fundId);
   const sip = useSip(fundId);
@@ -123,7 +125,7 @@ export default function ManageScreen() {
         <StatusCard sip={sip} busy={busy} onPause={() => setSheet('pause')} onResume={() => run('resume')} />
 
         {alert ? (
-          <Tap feedback="card" role="link" onPress={() => router.push('/add-money')} style={styles.alert}>
+          <Tap feedback="card" role="link" onPress={() => router.push(addMoneyHref)} style={styles.alert}>
             <Text style={[type.rowTitle14, styles.ink, styles.flex]}>{alert}</Text>
             <View style={styles.alertLink}>
               <Text style={[type.bodyStrong, styles.ink]}>Add money</Text>

@@ -76,6 +76,9 @@ function RootNavigator() {
         <Stack.Screen name="alerts" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="add-money" />
+        <Stack.Screen name="add" />
+        <Stack.Screen name="add-seeker" />
+        <Stack.Screen name="add-seeker-result" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="fund/[id]" />
         <Stack.Screen name="sip/amount" />
         <Stack.Screen name="sip/review" />

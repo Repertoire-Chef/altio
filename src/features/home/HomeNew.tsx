@@ -1,6 +1,7 @@
 import { useMe } from '@/api/queries';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useAddMoneyHref } from '@/auth/seeker';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -22,6 +23,7 @@ const STEPS = [
 
 /** Home before any money is in — design/screens/Home-New.dc.html */
 export function HomeNew() {
+  const addMoneyHref = useAddMoneyHref();
   // Google's first name, or a generated one ("Silver Heron") for email sign-in; blank while loading.
   const name = useMe(true).data?.name ?? '';
   const { data: strategies } = useStrategies();
@@ -63,7 +65,7 @@ export function HomeNew() {
           ))}
           <Button
             label="Add money"
-            onPress={() => router.push('/add-money')}
+            onPress={() => router.push(addMoneyHref)}
             leading={<Icon name="plus" size={18} strokeWidth={2} color={colors.white} />}
             textType="buttonSm"
             style={styles.addBtn}

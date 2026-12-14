@@ -3,9 +3,12 @@ import {
   useEmbeddedSolanaWallet,
   useLoginWithEmail,
   useLoginWithOAuth,
+  useLoginWithSiws,
   usePrivy,
 } from '@privy-io/expo';
+import { SeekerConnect } from '@solana-mobile/seeker-connect-react-native';
 import { forgetPushToken } from '@/notifications/push';
+import { SEEKER_IDENTITY, SeekerSignInError, classifySeekerError, configureSeeker, forgetSeeker, toBase64Signature } from './seeker';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 /**
@@ -14,13 +17,15 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
  * Screens only use this hook, so they don't depend on Privy directly.
  */
 /** `method`: how the user signs in (Profile → Sign-in): Google if a Google account is linked, else email. */
-export type Session = { email: string | null; userId: string; walletAddress: string | null; method: 'google' | 'email' };
+export type Session = { email: string | null; userId: string; walletAddress: string | null; method: 'google' | 'email' | 'seeker' };
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
 type AuthContextValue = {
   status: Status;
   session: Session | null;
   signInWithGoogle: () => Promise<void>;
+  /** Connect the Seeker wallet, sign Privy's message, sign in. `onStage` reports "open" then "sign". Throws SeekerSignInError. */
+  signInWithSeeker: (onStage?: (stage: 'open' | 'sign') => void) => Promise<void>;
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   /**
@@ -53,6 +58,7 @@ function AuthBridge({ children }: { children: ReactNode }) {
   const { isReady, user, logout, getAccessToken } = usePrivy();
   const email = useLoginWithEmail();
   const oauth = useLoginWithOAuth();
+  const siws = useLoginWithSiws();
   const solana = useEmbeddedSolanaWallet();
   const [holding, setHolding] = useState(false);
 
@@ -81,6 +87,8 @@ function AuthBridge({ children }: { children: ReactNode }) {
         if (!mail) mail = a.email;
       }
     }
+    // Seeker sign-in: no email or Google, only a linked external wallet (the embedded one is `privy`).
+    if (!mail && user.linked_accounts.some((a) => a.type === 'wallet' && a.wallet_client_type !== 'privy')) method = 'seeker';
     const wallet = solana.wallets?.[0]?.address ?? null;
     return { email: mail, userId: user.id, walletAddress: wallet, method };
   }, [user, solana.wallets]);
@@ -109,6 +117,32 @@ function AuthBridge({ children }: { children: ReactNode }) {
           throw e;
         }
       },
+      signInWithSeeker: async (onStage) => {
+        setHolding(true);
+        try {
+          onStage?.('open');
+          await configureSeeker();
+          const auth = await SeekerConnect.connect();
+          const address = auth.accounts[0]?.address;
+          if (!address) throw new SeekerSignInError('failed');
+          const { message } = await siws.generateMessage({
+            wallet: { address },
+            from: { domain: new URL(SEEKER_IDENTITY.uri).host, uri: SEEKER_IDENTITY.uri },
+          });
+          const [signed] = await SeekerConnect.signMessages([address], [new TextEncoder().encode(message)]);
+          onStage?.('sign');
+          await siws.login({
+            message,
+            signature: toBase64Signature(signed),
+            wallet: { walletClientType: 'seeker', connectorType: 'mobile_wallet_adapter' },
+          });
+        } catch (e) {
+          setHolding(false);
+          const kind = classifySeekerError(e);
+          if (__DEV__ && kind === 'failed') console.warn('Seeker sign-in failed', e);
+          throw new SeekerSignInError(kind, e);
+        }
+      },
       sendCode: async (address) => {
         await email.sendCode({ email: address.trim() });
       },
@@ -124,11 +158,12 @@ function AuthBridge({ children }: { children: ReactNode }) {
       finishSignIn: () => setHolding(false),
       signOut: async () => {
         await forgetPushToken(await getAccessToken().catch(() => null));
+        await forgetSeeker();
         await logout();
       },
       getAccessToken,
     }),
-    [isReady, user, holding, session, oauth, email, logout, getAccessToken],
+    [isReady, user, holding, session, oauth, siws, email, logout, getAccessToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

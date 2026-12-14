@@ -93,8 +93,8 @@ export default function ProfileScreen() {
         </Tap>
         <View style={[styles.row, styles.rowLine]}>
           <Text style={[type.rowTitle, styles.ink, styles.flex]}>Sign-in</Text>
-          {/* The design shows "Google"; email sign-in shows "Email". */}
-          <Text style={[type.small, styles.ink3]}>{session?.method === 'google' ? 'Google' : 'Email'}</Text>
+          {/* The design shows "Google"; email sign-in shows "Email", Seeker sign-in "Seeker". */}
+          <Text style={[type.small, styles.ink3]}>{session?.method === 'google' ? 'Google' : session?.method === 'seeker' ? 'Seeker' : 'Email'}</Text>
         </View>
       </View>
 

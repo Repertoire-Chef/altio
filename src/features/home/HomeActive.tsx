@@ -1,5 +1,6 @@
 import { useMe } from '@/api/queries';
 import { router } from 'expo-router';
+import { useAddMoneyHref } from '@/auth/seeker';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
@@ -37,7 +38,8 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
   const top = investments(holdings, sips).slice(0, 3);
   const rows = coverPayments(cash, upcoming);
   const warning = lowCashWarning(rows);
-  const goAddMoney = () => router.push('/add-money');
+  const addMoneyHref = useAddMoneyHref();
+  const goAddMoney = () => router.push(addMoneyHref);
   const featured = useStrategy(FEATURED.id);
   const featuredYear = featured?.metrics?.change1yPct;
 

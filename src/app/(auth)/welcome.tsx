@@ -6,8 +6,10 @@ import { AppState, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { isCancel, useAuth } from '@/auth/AuthProvider';
+import { SeekerSignInError, useSeekerAvailable } from '@/auth/seeker';
 import { Button } from '@/components/Button';
 import { Dim, Note } from '@/components/Feedback';
+import { Toast } from '@/components/Toast';
 import { BrandMark, GoogleIcon, MailIcon } from '@/components/icons';
 import { skies } from '@/constants/skies';
 import { useEdgePadding } from '@/hooks/useEdgePadding';
@@ -25,7 +27,11 @@ const LEAVE_MS = 1200;
 
 /** Welcome — design/screens/Main.dc.html, Login-Google-Button*.dc.html */
 export default function Welcome() {
-  const { signInWithGoogle, finishSignIn } = useAuth();
+  const { signInWithGoogle, signInWithSeeker, finishSignIn } = useAuth();
+  const seekerAvailable = useSeekerAvailable();
+  const [seekerStage, setSeekerStage] = useState<'open' | 'sign' | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [via, setVia] = useState<'google' | 'seeker'>('google');
   const pad = useEdgePadding(64, spacing.authBottom);
   const [phase, setPhase] = useState<Phase>('idle');
   const { stage, start, stop } = useWaitStages(WAIT_MARKS);
@@ -74,6 +80,35 @@ export default function Welcome() {
     }
   }, [phase, finishSignIn]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const seeker = async () => {
+    setToast(null);
+    setSeekerStage('open');
+    try {
+      await signInWithSeeker(setSeekerStage);
+      setVia('seeker');
+      setSeekerStage(null);
+      haptic.success();
+      setPhase('ok');
+    } catch (e) {
+      setSeekerStage(null);
+      haptic.warning();
+      const kind = e instanceof SeekerSignInError ? e.kind : 'failed';
+      setToast(
+        kind === 'no-wallet'
+          ? 'No Seeker wallet found'
+          : kind === 'cancelled'
+            ? 'Sign-in cancelled'
+            : 'Couldn’t sign you in with Seeker. Try again.',
+      );
+    }
+  };
+
   const google = async () => {
     setPhase('busy');
     try {
@@ -82,6 +117,7 @@ export default function Welcome() {
       // Finished while the user was on the Email screen: no animation to show.
       if (!focused.current) return finishSignIn();
       haptic.success();
+      setVia('google');
       setPhase('ok');
     } catch (e) {
       stop();
@@ -109,6 +145,7 @@ export default function Welcome() {
   }));
 
   const busy = phase === 'busy';
+  const seekerBusy = seekerStage !== null;
   const done = phase === 'ok' || phase === 'leave';
   const error = phase === 'error';
   const offerEmail = error || (busy && stage >= 3);
@@ -145,21 +182,39 @@ export default function Welcome() {
         </View>
 
         <View style={styles.actions}>
-          <Button
-            label={error ? 'Try Google again' : 'Continue with Google'}
-            status={busy ? 'busy' : done ? 'done' : 'idle'}
-            busyLabel={stage === 0 ? 'Signing you in' : stage === 1 ? 'Getting your account ready' : 'Still signing you in'}
-            doneLabel="You’re in"
-            gap={12}
-            leading={
-              <View style={styles.googleBadge}>
-                <GoogleIcon />
-              </View>
-            }
-            onPress={google}
-          />
+          {seekerAvailable ? (
+            <Button
+              label="Continue with Seeker"
+              status={seekerBusy ? 'busy' : done && via === 'seeker' ? 'done' : 'idle'}
+              busyLabel={seekerStage === 'sign' ? 'Signing you in' : 'Opening your wallet'}
+              doneLabel="You’re in"
+              gap={12}
+              leading={
+                <View style={styles.googleBadge}>
+                  <Image source={require('../../../assets/images/logos/solana-mark.png')} style={styles.solana} contentFit="contain" />
+                </View>
+              }
+              onPress={seeker}
+            />
+          ) : null}
+          <Dim on={seekerBusy}>
+            <Button
+              label={error ? 'Try Google again' : 'Continue with Google'}
+              variant={seekerAvailable ? 'secondary' : 'primary'}
+              status={busy ? 'busy' : done && via === 'google' ? 'done' : 'idle'}
+              busyLabel={stage === 0 ? 'Signing you in' : stage === 1 ? 'Getting your account ready' : 'Still signing you in'}
+              doneLabel="You’re in"
+              gap={12}
+              leading={
+                <View style={styles.googleBadge}>
+                  <GoogleIcon />
+                </View>
+              }
+              onPress={google}
+            />
+          </Dim>
           {note ? <Note text={note} tone={error ? 'dark' : 'soft'} /> : null}
-          <Dim on={(busy && !offerEmail) || done}>
+          <Dim on={(busy && !offerEmail) || done || seekerBusy}>
             <Button
               label={offerEmail ? 'Use email instead' : 'Continue with email'}
               variant="secondary"
@@ -168,7 +223,7 @@ export default function Welcome() {
               onPress={() => router.push('/email')}
             />
           </Dim>
-          <Dim on={busy || done}>
+          <Dim on={busy || done || seekerBusy}>
             <Text style={[type.legal, styles.legal]}>
               By continuing you agree to our <Text style={styles.link}>Terms</Text> and{' '}
               <Text style={styles.link}>Privacy Policy</Text>.
@@ -176,6 +231,7 @@ export default function Welcome() {
           </Dim>
         </View>
       </Animated.View>
+      {toast ? <Toast message={toast} top={Math.max(60, pad.paddingTop + 4)} icon="alertCircle" /> : null}
       <Animated.View pointerEvents="none" style={[styles.veil, veilStyle]} />
     </View>
   );
@@ -206,6 +262,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  solana: { width: 16, height: 16 },
   legal: { marginTop: 8, color: colors.caption, textAlign: 'center' },
   link: { color: colors.ink, textDecorationLine: 'underline' },
   veil: { ...StyleSheet.absoluteFill, backgroundColor: colors.paper },
