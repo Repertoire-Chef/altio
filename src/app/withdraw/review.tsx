@@ -14,7 +14,7 @@ import { colors, radii, spacing, type } from '@/theme';
 /** Withdraw, step 2 — design/screens/Withdraw-Review.dc.html. */
 export default function WithdrawReview() {
   const cash = useCash();
-  const params = useLocalSearchParams<{ amount: string; to: string }>();
+  const params = useLocalSearchParams<{ amount: string; to: string; toName?: string }>();
   const amount = Number(params.amount) || 0;
   const to = params.to ?? '';
   const { paddingTop, paddingBottom } = useEdgePadding(56, spacing.bottom);
@@ -32,7 +32,7 @@ export default function WithdrawReview() {
             <Text style={[type.resultTitle, styles.ink]}>{usd(amount)}</Text>
           </View>
           <Row k="You receive" v={usdc(amount)} sub="on Solana" />
-          <Row k="To" v={shortAddress(to)} mono />
+          <Row k="To" v={shortAddress(to)} sub={params.toName || undefined} mono />
           <Row k="From" v="Your cash" sub={`${usd((cash ?? 0) - amount)} left after this`} />
           <Row k="Fee" v="$0.00" />
           <Row k="Arrives" v="Usually under a minute" last />

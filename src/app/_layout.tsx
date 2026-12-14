@@ -85,6 +85,7 @@ function RootNavigator() {
         <Stack.Screen name="sip/manage" />
         <Stack.Screen name="sip/result" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="withdraw/amount" />
+        <Stack.Screen name="withdraw/add-address" />
         <Stack.Screen name="withdraw/review" />
         <Stack.Screen name="withdraw/result" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="sell/amount" />
