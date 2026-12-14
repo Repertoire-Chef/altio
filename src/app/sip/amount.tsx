@@ -95,7 +95,7 @@ export default function SipAmount() {
             <Icon name="wallet" />
           </View>
           <View style={styles.balanceText}>
-            <Text style={[type.bodyStrong, styles.ink]}>[Brand] balance</Text>
+            <Text style={[type.bodyStrong, styles.ink]}>Altio balance</Text>
             <Text style={[type.sub, styles.ink3]}>{usd(cash ?? 0)} available</Text>
           </View>
         </View>

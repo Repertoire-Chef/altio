@@ -52,7 +52,7 @@ export default function SipReview() {
               {editing ? null : <Row k="First payment" v={firstPaymentText(schedule, planToday())} />}
             </>
           )}
-          <Row k="Paid from" v="[Brand] balance" sub={`${usd(cash ?? 0)} available`} />
+          <Row k="Paid from" v="Altio balance" sub={`${usd(cash ?? 0)} available`} />
           {/* Every buy (once or a SIP payment): we pay the network fee and add no fee of our own. */}
           <Row k="Fees" v={usd(0)} />
           <Row

@@ -51,7 +51,7 @@ function parseAmount(amount: string): bigint {
  */
 async function checkDestination(to: string, from: string) {
   if (!isAddress(to)) throw new WithdrawalError('That isn’t a Solana address');
-  if (to === from) throw new WithdrawalError('That’s your own [Brand] wallet');
+  if (to === from) throw new WithdrawalError('That’s your own Altio wallet');
   const { value } = await rpc.getAccountInfo(address(to), { encoding: 'base64' }).send();
   if (!value) return; // A brand-new wallet: fine.
   if (value.executable) throw new WithdrawalError('That address is a program, not a wallet');

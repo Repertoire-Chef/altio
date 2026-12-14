@@ -167,7 +167,7 @@ export default function Welcome() {
       <Animated.View style={[styles.content, pad, pageStyle]}>
         <View style={styles.brandRow}>
           <BrandMark />
-          <Text style={[type.brand, { color: colors.white }]}>[Brand]</Text>
+          <Text style={[type.brand, { color: colors.white }]}>Altio</Text>
         </View>
 
         <View style={styles.spacer} />

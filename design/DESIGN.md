@@ -1,4 +1,4 @@
-# [Brand] — design spec for the MVP
+# Altio — design spec for the MVP
 
 Mobile app (iOS + Android) for investing in real-world assets with recurring SIPs, paid in dollars.
 This file is the written spec. The exact layout, copy, colours and spacing of every screen are in
@@ -460,7 +460,7 @@ A new change during the animation cancels the pending steps and starts again fro
 Reduce motion: no label animation (bars may snap).
 
 ## 8. Placeholders and sample data (replace before launch)
-- **[Brand]** name and logo everywhere.
+- The Altio logo is a placeholder mark (the name is final).
 - Core funds and Top companies have no APY in the data: "1Y x.x%" is a placeholder for the past-year return.
 - PRIME loop: 43.45% APY is from a screenshot and not verified; its liquidity is "not confirmed yet".
 - Fund figures shown as `x.x%`, `$x,xxx` are placeholders; Home/Funds use sample numbers ($2,486.40 total,

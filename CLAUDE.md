@@ -1,4 +1,4 @@
-# [Brand] app — instructions for Claude Code
+# Altio app — instructions for Claude Code
 
 ## What we're building
 A mobile app (iOS + Android) for investing in real-world assets (tokenized ETFs, RWA vaults, RWA loops)
@@ -31,7 +31,7 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
 - Respect the OS "Reduce motion" setting.
 - Work one phase at a time (below). After each phase: run the app, screenshot each screen in the simulator,
   compare against `design/screenshots/` (or the screen file), fix differences, then stop and summarise.
-- Don't add features, screens or copy that aren't in the design. Keep `[Brand]` placeholders as they are.
+- Don't add features, screens or copy that aren't in the design. The app is called Altio.
 
 ## Build order
 1. Project setup, theme, fonts, images, NavPill (Stretch + hide on scroll), tab routes

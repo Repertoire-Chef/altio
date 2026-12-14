@@ -41,7 +41,7 @@ export function GoogleIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-/** Placeholder [Brand] mark from Main.dc.html. */
+/** Placeholder Altio mark from Main.dc.html. */
 export function BrandMark({ size = 28 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 28 28">
