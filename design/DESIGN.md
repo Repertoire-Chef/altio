@@ -313,6 +313,22 @@ Help: Help · Terms & privacy. **Sign out**: white pill, 1px #E8C9B8, #B5532A te
 
 **Android small icon:** white silhouette of the logo (pending logo), accent colour #3F86C8.
 
+### 6.12 Solana Seeker — `Login-Seeker*`, `Add-*`, `Withdraw-Seeker*`, `Withdraw-AddAddress`
+Show Seeker options **only on Seeker phones**. Other phones keep today's flows. Logo: `images/solana-mark.png`
+(official Solana mark, black, untouched) in a white circle. Errors use the black top toast (same as "Address copied").
+- **Login:** "Continue with Seeker" is the first (black) button; Google becomes outline. Tap → "Opening your wallet" →
+  "Signing you in" → Home. No wallet → toast "No Seeker wallet found". Cancelled → toast "Sign-in cancelled". 3 s each.
+- **Add money:** chooser screen: From Seeker wallet ("Approve in your wallet") / From another wallet (→ address + QR).
+  From Seeker: keypad, quick $10 · $25 · $50 (no Max: we can't read the wallet balance), button **Confirm** →
+  "Opening your wallet" → user approves → sky result (no loading steps): "Added." / "Couldn't add." + reason
+  (Network busy · Not enough SOL for the network fee · Something went wrong). Rejected → no toast (designer removed it).
+- **Withdraw "Send to"** (like GPay): one row under the amount: icon + "To Main wallet · 7Hc9…k2Qp · USDC" + **Change**.
+  Nothing saved: "Choose where to send · No wallet added yet" + black **Choose**; Continue disabled.
+  Sheet "Send to": Seeker wallet (tap = connect via wallet adapter; ✓ only once connected) · saved addresses (name +
+  short address) · "+ Add wallet address" (paste field, Name optional, Save → selected).
+  Default = last used. If last used is Seeker and not connected: main button **Connect Seeker** → approve → Review.
+  Rejected anywhere → toast "Not connected"; previous choice stays.
+
 ### Activity rows (everywhere)
 Title = what happened, sub-line = date (and reason if any). Same as the Activity page.
 

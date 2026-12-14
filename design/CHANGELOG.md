@@ -6,6 +6,24 @@ the current app; anything not listed has not changed.
 
 ---
 
+## v1.9 — 2026-12-14
+Solana Seeker: login, add money from Seeker, withdraw destinations.
+
+### Added
+- screens/Login-Seeker.dc.html (+ -NoWallet, -Cancelled)
+- screens/Add-Choose.dc.html, Add-Seeker.dc.html (+ -Rejected, -Result, -Failed)
+- screens/Withdraw-Seeker.dc.html (nothing chosen), -Sheet, -Saved, -Connect, Withdraw-AddAddress.dc.html
+- images/solana-mark.png
+
+### Changed
+- Home-Invest: Add money opens Add-Choose on Seeker phones
+- Withdraw amount: the paste row is replaced by the "Send to" row + sheet (see DESIGN.md §6.12)
+
+### Spec
+- DESIGN.md §6.12 Solana Seeker (new)
+
+---
+
 ## v1.8 — 2026-12-13
 Notifications, Alerts and Profile.
 

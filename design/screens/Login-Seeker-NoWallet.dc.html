@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seeker login · no wallet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}a:hover{color:#3A3A3D}
+.fade{background:linear-gradient(to bottom, rgba(244,243,240,0) 0%, rgba(244,243,240,0.85) 60%, #F4F3F0 100%)}
+.btn-dark:hover{background:#26262A}
+.btn-line:hover{background:#FFFFFF}
+
+.spin{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#FFFFFF;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scrim{position:absolute;inset:0;background:rgba(11,11,12,.32);z-index:20;animation:fdIn .25s ease both}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#F4F3F0;border-radius:28px 28px 0 0;padding:12px 24px 34px;display:flex;flex-direction:column;gap:20px;animation:upIn .32s cubic-bezier(.2,.8,.2,1) both}
+.grab{width:40px;height:5px;border-radius:999px;background:#CFCDC7;align-self:center}
+.toast{position:absolute;left:50%;top:116px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap;z-index:30;animation:drop .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fdIn{from{opacity:0}to{opacity:1}}
+@keyframes upIn{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion: reduce){.toast,.spin{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <img src="../images/sky-day.jpg" alt="" style="position: absolute; left: 0; top: 0; width: 390px; height: 600px; object-fit: cover; object-position: center 20%">
+  <div class="fade" style="position: absolute; left: 0; top: 400px; width: 390px; height: 200px"></div>
+
+  <div style="position: relative; height: 844px; box-sizing: border-box; padding: 64px 24px 36px; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#FFFFFF"></rect><circle cx="14" cy="12" r="4.5" fill="#0B0B0C"></circle><rect x="6" y="18" width="16" height="2" rx="1" fill="#0B0B0C"></rect></svg>
+      <span style="font-family: 'Inter Tight', Inter, sans-serif; font-weight: 600; font-size: 19px; letter-spacing: -0.02em; color: #FFFFFF">[Brand]</span>
+    </div>
+
+    <div style="flex-grow: 1"></div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px; padding-bottom: 36px">
+      <h1 style="margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 44px; line-height: 1.02; letter-spacing: -0.035em; color: #0B0B0C">Every market.<br>One account.</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #4A4A4E; max-width: 320px"><span style="font-size: 15px">Global stocks, ETFs and commodities, with vaults and SIPs that invest while you live your life.</span></p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <button class="btn-dark" onClick="{{ tap }}" aria-busy="{{ busy }}" style="height: 56px; border: 0; border-radius: 999px; background: #0B0B0C; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; font-family: inherit">
+        <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 12px"><span style="width: 28px; height: 28px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><img src="../images/solana-mark.png" alt="" style="width: 15px; height: 15px; display: block"></span>Continue with Seeker</span></sc-if>
+        <sc-if value="{{ isBusy }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 12px"><span class="spin"></span>{{ busyText }}</span></sc-if>
+      </button>
+      <a href="Home.dc.html" class="btn-line" style="height: 56px; box-sizing: border-box; border: 1px solid #CFCDC7; border-radius: 999px; background: rgba(255,255,255,0.6); color: #0B0B0C; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none">
+        <span style="width: 28px; height: 28px; border-radius: 999px; background: transparent; display: flex; align-items: center; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"></path></svg>
+        </span>
+        Continue with Google
+      </a>
+      <a href="Email.dc.html" class="btn-line" style="height: 56px; box-sizing: border-box; border: 1px solid #CFCDC7; border-radius: 999px; background: rgba(255,255,255,0.6); color: #0B0B0C; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 6.5l8.5 6 8.5-6"></path></svg>
+        Continue with email
+      </a>
+      <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #67666A; text-align: center">By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    </div>
+  </div>
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v5M12 16v.5"></path></svg>{{ toastText }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ending":{"editor":"enum","options":["Success","No wallet","Cancelled"],"default":"No wallet"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { ph: 'missing' }; }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  go() {
+    const end = this.props.ending ?? 'No wallet';
+    clearTimeout(this.t1); clearTimeout(this.t2);
+    this.setState({ ph: 'open' });
+    this.t1 = setTimeout(() => {
+      if (end === 'No wallet' || end === 'Cancelled') { this.setState({ ph: end === 'No wallet' ? 'missing' : 'cancel' }); this.t2 = setTimeout(() => this.setState({ ph: 'idle' }), 3000); return; }
+      this.setState({ ph: 'sign' });
+      this.t2 = setTimeout(() => this.setState({ ph: 'idle' }), 1600);
+    }, 1400);
+  }
+  renderVals() {
+    const ph = this.state.ph;
+    const busy = ph === 'open' || ph === 'sign';
+    return {
+      isIdle: !busy, isBusy: busy, busy: busy ? 'true' : 'false',
+      busyText: ph === 'open' ? 'Opening your wallet' : 'Signing you in',
+      hasToast: ph === 'missing' || ph === 'cancel',
+      toastText: ph === 'missing' ? 'No Seeker wallet found' : 'Sign-in cancelled',
+      tap: () => { if (!busy) this.go(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

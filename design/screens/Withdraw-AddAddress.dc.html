@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Withdraw · add wallet address</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B0B0C}
+button{font-family:Inter,system-ui,sans-serif}
+.scroll{scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.mono{width:40px;height:40px;border-radius:999px;background:#0B0B0C;color:#F4F3F0;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:15px;flex-shrink:0}
+.mono.small{font-size:10px;letter-spacing:0.04em}
+.metric{font-family:'JetBrains Mono',monospace;font-size:13px;color:#0B0B0C}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#3A3A3D}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+.dot.low{background:#2F6FB5}.dot.mid{background:#8A8985}.dot.high{background:#C2541C}
+.icon-btn{width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #DAD8D2;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#0B0B0C;text-decoration:none}
+.pill .tab{border:0;background:none;height:48px;min-width:48px;padding:0 13px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;color:#B9B8B4;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.pill .tab:hover{color:#FFFFFF}
+.pill .tab.active{background:#F4F3F0;color:#0B0B0C;padding:0 16px}
+.btn-dark{height:56px;border:0;border-radius:999px;background:#0B0B0C;color:#FFFFFF;font-size:16px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-dark:hover{background:#26262A}
+.btn-line{height:56px;box-sizing:border-box;border:1px solid #CFCDC7;border-radius:999px;background:#FFFFFF;color:#0B0B0C;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.chip{flex:1;height:40px;border-radius:999px;border:1px solid #D4D2CC;background:none;font-size:14px;font-weight:500;color:#0B0B0C;cursor:pointer}
+.chip.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.day{flex:1;height:40px;min-width:40px;border-radius:12px;border:1px solid #D4D2CC;background:#FFFFFF;font-size:13px;font-weight:600;color:#0B0B0C;cursor:pointer}
+.day.active{background:#0B0B0C;border-color:#0B0B0C;color:#FFFFFF}
+.seg{height:40px;border:0;border-radius:999px;background:none;font-size:14px;font-weight:500;color:#3A3A3D;cursor:pointer}
+.seg.active{background:#FFFFFF;color:#0B0B0C;font-weight:600;box-shadow:0 1px 3px rgba(11,11,12,0.08)}
+.key{height:52px;border:0;border-radius:14px;background:none;font-family:'Inter Tight',Inter,sans-serif;font-size:24px;font-weight:500;color:#0B0B0C;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.key:hover{background:#ECEAE5}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid #E2E0DB;background:#FFFFFF;text-align:left;color:#0B0B0C;cursor:pointer}
+.opt.active{border:2px solid #0B0B0C;padding:15px}
+.radio{width:22px;height:22px;border-radius:999px;border:2px solid #B9B8B4;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.active .radio{border-color:#0B0B0C}
+.opt.active .radio::after{content:'';width:10px;height:10px;border-radius:999px;background:#0B0B0C}
+.ic{width:40px;height:40px;border-radius:999px;background:#F4F3F0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.switch{width:52px;height:32px;border-radius:999px;border:0;background:#D4D2CC;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#0B0B0C}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;background:#FFFFFF;transition:left .15s}
+.switch.on::after{left:23px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #EFEDE8;font-size:14px}
+.row:last-child{border-bottom:0}
+.row .k{color:#5E5E62}
+.row .v{font-weight:600;text-align:right}
+.slide{position:relative;height:64px;border-radius:999px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:16px;font-weight:500;text-decoration:none}
+.slide.off{background:#D4D2CC;color:#6B6A66;cursor:not-allowed}
+.knob{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.slide:hover .knob{left:12px}
+.tick{width:24px;height:24px;border-radius:7px;border:2px solid #8A8985;background:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.tick.on{background:#F08A5D;border-color:#F08A5D}
+.fld{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:#FFFFFF}
+.fld input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:none;color:#0B0B0C;min-width:0}
+.pill-btn{height:36px;padding:0 14px;border-radius:999px;border:1px solid #CFCDC7;background:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F4F3F0; font-family: Inter, system-ui, sans-serif; color: #0B0B0C">
+  <div style="height: 844px; box-sizing: border-box; padding: 56px 24px 34px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex"><a href="Withdraw-Seeker-Sheet.dc.html" class="icon-btn" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a></div>
+    <h1 style="margin: 6px 0 10px; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.03em">Add wallet address</h1>
+    <div class="fld"><span style="flex: 1; font-size: 15px; {{ addrStyle }}">{{ addrText }}</span><button class="pill-btn" onClick="{{ paste }}" style="{{ pasteStyle }}">{{ pasteWord }}</button></div>
+    <div class="fld"><input placeholder="Name (optional)" aria-label="Name (optional)" value="{{ name }}"></div>
+    
+    <div style="flex: 1"></div>
+    <sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><a href="Withdraw-Seeker-Saved.dc.html" class="btn-dark">Save</a></sc-if>
+    <sc-if value="{{ notOk }}" hint-placeholder-val="{{ true }}"><button class="btn-dark" disabled="" style="width: 100%; background: #DEDCD6; color: #6B6A66; border: 0">Save</button></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { p: false }; }
+  renderVals() {
+    const p = this.state.p;
+    return {
+      addrText: p ? '7Hc9xQ4…F2mK8k2Qp' : 'Paste a Solana address',
+      addrStyle: p ? "font-family: 'JetBrains Mono', monospace; font-size: 13px" : 'color: #8A8985',
+      pasteWord: p ? 'Clear' : 'Paste',
+      pasteStyle: p ? '' : 'background: #0B0B0C; color: #FFFFFF; border-color: #0B0B0C',
+      paste: () => this.setState({ p: !p }), name: '',
+      ok: p, notOk: !p
+    };
+  }
+}
+</script>
+</body>
+</html>
