@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 56,
     paddingHorizontal: spacing.screenX,
-    paddingBottom: 64,
+    paddingBottom: 72,
     justifyContent: 'space-between',
   },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
