@@ -66,7 +66,9 @@ Add money, Withdraw, Activity. Explore / Trade / Portfolio tabs exist but are no
   production `DATABASE_URL` set. `npm run smoke` checks the API with a
   Privy test account. Types shared by app and server live in `shared/api.ts` (types only).
 - Server signer: the app adds our key quorum to each user's wallet after sign-in (`src/api/signer.ts`), limited by
-  the policy in `server/src/signer.ts`. After changing that policy, run `npm run policy:create` and put the new id in
+  the policy in `server/src/signer.ts`. Withdrawals and buys both go through `signTransaction`: the user's wallet signs, our fee-payer wallet
+  (`FEE_PAYER_SECRET`) co-signs and pays the fee and any new recipient token account. No Privy gas sponsorship is used.
+  `npm run withdraw:dry-run` (server) simulates the latest withdrawal's transfer, no money. After changing that policy, run `npm run policy:create` and put the new id in
   `server/.env` as `PRIVY_SIGNER_POLICY_ID`.
 - After changing the DB schema: `npm run db:generate` then `npm run db:migrate` (in `server/`).
 - Cash is real: `GET /balance` (server reads USDC from the chain; CoinGecko wallet balances lagged ~1 min). Home-New

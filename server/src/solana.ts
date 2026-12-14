@@ -63,7 +63,7 @@ export function usdcUnits(amount: string | number): bigint {
 }
 
 /**
- * Builds an unsigned transaction with `from` as fee payer. When Privy sponsors gas it replaces the
+ * Builds an unsigned transaction with `from` as fee payer (the sender, or whoever pays for it). When Privy sponsors gas it replaces the
  * fee payer and blockhash. The user's wallet signs later, through Privy.
  */
 async function build(from: Address, instructions: Instruction[]): Promise<string> {
@@ -77,15 +77,20 @@ async function build(from: Address, instructions: Instruction[]): Promise<string
   return getBase64EncodedWireTransaction(compileTransaction(message));
 }
 
-/** USDC from the user's wallet to `to` (a wallet address). Creates the recipient's token account if needed. */
-export async function buildUsdcTransfer(from: string, to: string, amount: bigint): Promise<string> {
+/**
+ * USDC from the user's wallet to `to` (a wallet address). Creates the recipient's token account if needed.
+ * `feePayer`: another wallet pays the fee and the new token account's rent (our fee payer, for withdrawals);
+ * by default the sender pays.
+ */
+export async function buildUsdcTransfer(from: string, to: string, amount: bigint, feePayer?: string): Promise<string> {
   const owner = address(from);
   const recipient = address(to);
+  const payer = feePayer ? address(feePayer) : owner;
   const [source] = await findAssociatedTokenPda({ owner, mint: USDC_MINT, tokenProgram: TOKEN_PROGRAM_ADDRESS });
   const [destination] = await findAssociatedTokenPda({ owner: recipient, mint: USDC_MINT, tokenProgram: TOKEN_PROGRAM_ADDRESS });
   const signer = createNoopSigner(owner);
-  return build(owner, [
-    await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: signer, owner: recipient, mint: USDC_MINT }),
+  return build(payer, [
+    await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: createNoopSigner(payer), owner: recipient, mint: USDC_MINT }),
     getTransferCheckedInstruction({ source, mint: USDC_MINT, destination, authority: signer, amount, decimals: USDC_DECIMALS }),
   ]);
 }

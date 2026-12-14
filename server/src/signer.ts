@@ -7,7 +7,7 @@ import type {
 
 import { env } from './env';
 import { privy } from './privy';
-import { cluster, PROGRAMS, USDC_MINT, usdcUnits } from './solana';
+import { PROGRAMS, USDC_MINT, usdcUnits } from './solana';
 import { TITAN_PROGRAM } from './titan';
 
 /**
@@ -19,7 +19,7 @@ export const SIGNER_ID = env.PRIVY_KEY_QUORUM_ID;
 /** Hard cap for one server-signed USDC transfer, enforced by Privy. The server also checks its own limits. */
 export const MAX_TRANSFER_USD = 1000;
 
-const method = 'signAndSendTransaction' as const;
+const method = 'signTransaction' as const;
 const programIs = (programId: string): SolanaProgramInstructionCondition => ({
   field_source: 'solana_program_instruction',
   field: 'programId',
@@ -35,8 +35,8 @@ const tokenField = (
 /**
  * What the server may sign. Privy refuses anything not allowed here, and every instruction in a
  * transaction must be allowed. Never allow CloseAccount: it lets sponsored rent be drained.
- * - signAndSendTransaction: withdrawals (USDC transfers, Privy pays the gas).
- * - signTransaction: buys. The user signs a Titan swap; our fee payer co-signs and sends it. The server
+ * - signTransaction: withdrawals and buys. The user's wallet signs, our fee payer co-signs (pays the fee and any
+ *   new token account's rent) and sends it. Withdrawals are USDC transfers; buys are Titan swaps, and the server
  *   also checks each swap pays out to the user's own token account before asking for a signature.
  * After changing this, run `npm run policy:update` (updates the policy every wallet already has).
  */
@@ -58,8 +58,7 @@ export function signerPolicy(): PolicyCreateParams {
       },
       { name: 'Create the recipient token account', method, action: 'ALLOW', conditions: [programIs(PROGRAMS.associatedToken)] },
       { name: 'Compute budget', method, action: 'ALLOW', conditions: [programIs(PROGRAMS.computeBudget)] },
-      { name: 'Buy: Titan swap', method: 'signTransaction', action: 'ALLOW', conditions: [programIs(TITAN_PROGRAM)] },
-      { name: 'Buy: compute budget', method: 'signTransaction', action: 'ALLOW', conditions: [programIs(PROGRAMS.computeBudget)] },
+      { name: 'Buy: Titan swap', method, action: 'ALLOW', conditions: [programIs(TITAN_PROGRAM)] },
     ],
   };
 }
@@ -70,13 +69,14 @@ export async function signerAttached(walletId: string): Promise<boolean> {
   return wallet.additional_signers.some((s) => s.signer_id === SIGNER_ID);
 }
 
-/** Signs and sends a transaction from a user's wallet with the server's key. Privy pays the gas. */
-export async function sendFromUser(walletId: string, transaction: string, idempotencyKey?: string) {
-  return privy.wallets().solana().signAndSendTransaction(walletId, {
-    caip2: cluster.caip2,
+/**
+ * Has the user's wallet sign a transaction with the server's key (Privy checks it against the policy).
+ * Returns the base64 wire transaction with the user's signature; the fee payer still has to sign it.
+ */
+export async function signAsUser(walletId: string, transaction: string): Promise<string> {
+  const { signed_transaction } = await privy.wallets().solana().signTransaction(walletId, {
     transaction,
-    sponsor: true,
     authorization_context: { authorization_private_keys: [env.PRIVY_AUTH_PRIVATE_KEY] },
-    ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
   });
+  return signed_transaction;
 }

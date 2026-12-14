@@ -1,4 +1,13 @@
-import { address, isAddress, type Signature } from '@solana/kit';
+import {
+  address,
+  getBase64Encoder,
+  getBase64EncodedWireTransaction,
+  getSignatureFromTransaction,
+  getTransactionDecoder,
+  isAddress,
+  partiallySignTransaction,
+  type Signature,
+} from '@solana/kit';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 
 import type { WithdrawalResponse } from '../../shared/api';
@@ -6,7 +15,8 @@ import { usdcBalanceUnits, unitsToUsd } from './balance';
 import { db } from './db';
 import { withdrawals } from './db/schema';
 import { env } from './env';
-import { MAX_TRANSFER_USD, sendFromUser } from './signer';
+import { getFeePayer } from './investments';
+import { MAX_TRANSFER_USD, signAsUser } from './signer';
 import { buildUsdcTransfer, PROGRAMS, rpc, USDC_DECIMALS, usdcUnits } from './solana';
 
 export const MIN_WITHDRAW_USD = 1;
@@ -101,11 +111,17 @@ export async function createWithdrawal(input: {
   });
   if (row.status !== 'pending' || row.txHash) return row;
 
-  // Send. Privy checks the signer policy and pays the gas; our row id makes the send idempotent there too.
+  // Send. Our fee payer pays the fee and the recipient's new token account; the user's wallet signs through
+  // Privy (checked against the signer policy), then the fee payer co-signs. The hash is saved before sending,
+  // so a retry with the same key never sends a second transfer.
   try {
-    const transaction = await buildUsdcTransfer(row.fromAddress, row.toAddress, row.amountUnits);
-    const { hash } = await sendFromUser(input.walletId, transaction, row.id);
-    const sent = await update(row.id, { status: 'sent', txHash: hash });
+    const payer = await getFeePayer();
+    const unsigned = await buildUsdcTransfer(row.fromAddress, row.toAddress, row.amountUnits, payer.address);
+    const signedByUser = await signAsUser(input.walletId, unsigned);
+    const decoded = getTransactionDecoder().decode(getBase64Encoder().encode(signedByUser));
+    const signed = await partiallySignTransaction([payer.keyPair], decoded);
+    const sent = await update(row.id, { status: 'sent', txHash: getSignatureFromTransaction(signed) });
+    await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64' }).send();
     return await waitForConfirmation(sent);
   } catch (e) {
     console.error('withdrawal send failed', row.id, e instanceof Error ? e.message : e);
