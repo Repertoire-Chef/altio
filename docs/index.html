@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Altio — Wealth, on autopilot.</title>
+<meta name="description" content="Real stocks, gold and yield. A set amount, every week or month. On Solana.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+
+html,body{margin:0;height:100%;background:#0B0B0C}
+*{box-sizing:border-box}
+.wrap{position:relative;overflow:hidden;background:#0B0B0C;color:#F4F3F0;font-family:Inter,system-ui,sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.08em;font-size:12px}
+.rise{animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both}
+.d1{animation-delay:.2s}.d2{animation-delay:.45s}.d3{animation-delay:.7s}.d4{animation-delay:.95s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.btn{height:58px;padding:0 24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.btn.cream{background:#F4F3F0;color:#0B0B0C}
+.btn.ghost{background:rgba(244,243,240,.06);color:rgba(244,243,240,.75);border:1px solid rgba(244,243,240,.22);cursor:default}
+.soon{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;padding:4px 8px;border-radius:999px;background:rgba(244,243,240,.12);color:#F4F3F0}
+.tick{position:absolute;left:0;right:0;bottom:0;height:44px;border-top:1px solid rgba(244,243,240,.14);overflow:hidden;display:flex;align-items:center;background:rgba(11,11,12,.55)}
+.tick .row{display:flex;gap:40px;white-space:nowrap;animation:tk 40s linear infinite;padding-left:40px}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.links{display:flex;white-space:nowrap;justify-content:space-between;gap:12px;padding:6px 4px 0;font-size:11px;color:rgba(244,243,240,.55)}
+.links a{color:rgba(244,243,240,.85);text-decoration:none}.links a:hover{color:#F4F3F0}
+.blink{animation:bl 1.2s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.rise,.tick .row,.blink{animation:none}}
+
+.wrap{position:fixed;inset:0;width:100vw;height:100dvh}
+.top{position:absolute;left:56px;right:56px;top:44px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-family:'Inter Tight',Inter,sans-serif;font-weight:600;font-size:22px}
+.main{position:absolute;left:56px;right:56px;bottom:96px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+h1{margin:0;font-family:'Inter Tight',Inter,sans-serif;font-weight:500;font-size:clamp(56px,11.7vw,168px);letter-spacing:-0.06em;line-height:.84}
+.side{display:flex;flex-direction:column;gap:12px;width:300px;padding-bottom:12px}
+.side p{margin:0 0 8px;font-size:17px;line-height:1.45;color:rgba(244,243,240,.78)}
+@media (max-width:760px){
+  .top{left:24px;right:24px;top:calc(28px + env(safe-area-inset-top))}
+  .brand{font-size:18px}
+  .main{left:24px;right:24px;bottom:64px;flex-direction:column;align-items:stretch;gap:14px}
+  h1{font-size:clamp(48px,16vw,72px);line-height:.86}
+  .side{width:auto;padding-bottom:0}
+  .side p{font-size:15px}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="top">
+    <span class="brand rise">Altio</span>
+    <span class="mono rise d1" style="opacity:.8">ON SOLANA<span class="hide-sm"> · 2026</span><span class="blink">_</span></span>
+  </div>
+  <main class="main">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <span class="mono rise d1" style="color:#E8C29A">● NOW OPEN ON ANDROID</span>
+      <h1 class="rise d2">Wealth,<br>on autopilot.</h1>
+    </div>
+    <div class="side rise d3">
+      <p>Real stocks, gold and yield. A set amount, every week or month. You sleep.</p>
+      <a class="btn cream" href="https://github.com/Repertoire-Chef/altio/releases/download/v0.1.0/altio-v0.1.0.apk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg> Download APK</a>
+      <span class="btn ghost" aria-disabled="true"><img src="assets/solana-mark.png" alt="" style="width:16px;height:16px;filter:invert(1);opacity:.8"> Solana dApp Store <span class="soon">SOON</span></span>
+      <div class="links mono"><a href="https://github.com/Repertoire-Chef/altio">SOURCE ↗</a><span>v0.1.0 · ON MAINNET</span></div>
+    </div>
+  </main>
+  <div class="tick" aria-hidden="true"><div class="row"><span class="mono"><span style="color:#7FB2E0">●</span> S&amp;P 500</span> <span class="mono"><span style="color:#E8C29A">●</span> NASDAQ-100</span> <span class="mono"><span style="color:#D98A6A">●</span> GOLD</span> <span class="mono"><span style="color:#7FB2E0">●</span> NVIDIA</span> <span class="mono"><span style="color:#E8C29A">●</span> APPLE</span> <span class="mono"><span style="color:#D98A6A">●</span> ALPHABET</span> <span class="mono"><span style="color:#7FB2E0">●</span> MICROSOFT</span> <span class="mono"><span style="color:#E8C29A">●</span> ROCKAWAYX RWA VAULT</span> <span class="mono"><span style="color:#D98A6A">●</span> PLUME POOL</span> <span class="mono"><span style="color:#7FB2E0">●</span> HUMA POOL</span> <span class="mono"><span style="color:#E8C29A">●</span> AUTO INVEST · WEEKLY OR MONTHLY</span> <span class="mono"><span style="color:#7FB2E0">●</span> S&amp;P 500</span> <span class="mono"><span style="color:#E8C29A">●</span> NASDAQ-100</span> <span class="mono"><span style="color:#D98A6A">●</span> GOLD</span> <span class="mono"><span style="color:#7FB2E0">●</span> NVIDIA</span> <span class="mono"><span style="color:#E8C29A">●</span> APPLE</span> <span class="mono"><span style="color:#D98A6A">●</span> ALPHABET</span> <span class="mono"><span style="color:#7FB2E0">●</span> MICROSOFT</span> <span class="mono"><span style="color:#E8C29A">●</span> ROCKAWAYX RWA VAULT</span> <span class="mono"><span style="color:#D98A6A">●</span> PLUME POOL</span> <span class="mono"><span style="color:#7FB2E0">●</span> HUMA POOL</span> <span class="mono"><span style="color:#E8C29A">●</span> AUTO INVEST · WEEKLY OR MONTHLY</span> <span class="mono"><span style="color:#7FB2E0">●</span> S&amp;P 500</span> <span class="mono"><span style="color:#E8C29A">●</span> NASDAQ-100</span> <span class="mono"><span style="color:#D98A6A">●</span> GOLD</span> <span class="mono"><span style="color:#7FB2E0">●</span> NVIDIA</span> <span class="mono"><span style="color:#E8C29A">●</span> APPLE</span> <span class="mono"><span style="color:#D98A6A">●</span> ALPHABET</span> <span class="mono"><span style="color:#7FB2E0">●</span> MICROSOFT</span> <span class="mono"><span style="color:#E8C29A">●</span> ROCKAWAYX RWA VAULT</span> <span class="mono"><span style="color:#D98A6A">●</span> PLUME POOL</span> <span class="mono"><span style="color:#7FB2E0">●</span> HUMA POOL</span> <span class="mono"><span style="color:#E8C29A">●</span> AUTO INVEST · WEEKLY OR MONTHLY</span> <span class="mono"><span style="color:#7FB2E0">●</span> S&amp;P 500</span> <span class="mono"><span style="color:#E8C29A">●</span> NASDAQ-100</span> <span class="mono"><span style="color:#D98A6A">●</span> GOLD</span> <span class="mono"><span style="color:#7FB2E0">●</span> NVIDIA</span> <span class="mono"><span style="color:#E8C29A">●</span> APPLE</span> <span class="mono"><span style="color:#D98A6A">●</span> ALPHABET</span> <span class="mono"><span style="color:#7FB2E0">●</span> MICROSOFT</span> <span class="mono"><span style="color:#E8C29A">●</span> ROCKAWAYX RWA VAULT</span> <span class="mono"><span style="color:#D98A6A">●</span> PLUME POOL</span> <span class="mono"><span style="color:#7FB2E0">●</span> HUMA POOL</span> <span class="mono"><span style="color:#E8C29A">●</span> AUTO INVEST · WEEKLY OR MONTHLY</span></div></div>
+</div>
+<script>
+(() => {
+    const c = document.getElementById('sky');
+    const g = c.getContext('2d');
+    let W, H, img, d;
+    const size = () => { W = c.width = Math.max(80, Math.round(innerWidth / 4)); H = c.height = Math.max(80, Math.round(innerHeight / 4)); img = g.createImageData(W, H); d = img.data; };
+    size(); addEventListener('resize', size);
+    const B = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+    const S = [[11,11,12],[59,47,107],[217,138,106],[232,194,154],[244,243,240]];
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let mx = 0.5, t0 = performance.now();
+    const mv = (e) => { const r = c.getBoundingClientRect(); mx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+    addEventListener('pointermove', mv);
+    const frame = (now) => {
+      const t = reduce ? 9 : (now - t0) / 1000;
+      const rise = Math.min(1, t / 7); const e = 1 - Math.pow(1 - rise, 3);
+      const portrait = H > W;
+      const hy = H * (portrait ? 0.50 : 0.62);
+      const sx = W * (0.5 + (mx - 0.5) * 0.12), sy = hy + H * 0.28 - e * H * (portrait ? 0.30 : 0.34);
+      const R = (portrait ? W * 0.62 : H * 0.42);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const dx = x - sx, dy = (y - sy) * 1.05;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          let v = Math.max(0, 1 - dist / (R * 2.6)) * 0.55 * e;
+          if (dist < R * 0.5) v = Math.max(v, 1.0 * e + 0.0);
+          else if (dist < R) v = Math.max(v, (0.62 + 0.3 * (1 - (dist - R * 0.5) / (R * 0.5))) * e);
+          const above = y < hy;
+          if (!above) { const fade = Math.max(0, 1 - (y - hy) / (H - hy)); v = v * 0.45 * fade + 0.0; }
+          const band = Math.sin(y * 0.9 + t * 1.2) * 0.5 + 0.5;
+          if (above && dist < R && dist > R * 0.5 && ((y + Math.floor(t * 6)) % 7 === 0)) v *= 0.4;
+          v += (Math.sin(x * 0.045 + t * 0.35) * Math.cos(y * 0.07 - t * 0.25)) * 0.05 * e;
+          v = Math.min(0.999, Math.max(0, v));
+          const p = v * (S.length - 1), i = Math.floor(p), f = p - i;
+          const th = B[(y & 7) * 8 + (x & 7)] / 64;
+          const col = S[f > th ? Math.min(S.length - 1, i + 1) : i];
+          const o = (y * W + x) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      if (!reduce) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  
+})();
+</script>
+</body>
+</html>
