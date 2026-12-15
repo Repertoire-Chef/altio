@@ -24,6 +24,12 @@ export function configureSeeker() {
   return configured;
 }
 
+/**
+ * Test builds (the APK attached to GitHub releases) set EXPO_PUBLIC_SEEKER_ANY_WALLET=1 so that, as in development,
+ * any Mobile Wallet Adapter wallet counts, e.g. a Fake Wallet on an emulator.
+ */
+const ANY_WALLET = __DEV__ || process.env.EXPO_PUBLIC_SEEKER_ANY_WALLET === '1';
+
 /** Whether to offer "Continue with Seeker" on this phone. */
 export function useSeekerAvailable() {
   const [available, setAvailable] = useState(false);
@@ -32,7 +38,7 @@ export function useSeekerAvailable() {
     let live = true;
     configureSeeker()
       .then(() => SeekerConnect.walletAvailability())
-      .then((w) => live && setAvailable(w === 'certified' || (__DEV__ && w === 'other')))
+      .then((w) => live && setAvailable(w === 'certified' || (ANY_WALLET && w === 'other')))
       .catch(() => {});
     return () => {
       live = false;
