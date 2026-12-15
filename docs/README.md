@@ -63,8 +63,8 @@ identical. `assets/preview-desktop.png` and `assets/preview-mobile.png` show how
 
 ## Live
 Served by GitHub Pages from `docs/` on `main`. Changes from the handoff: the APK button links to the v0.1.0 release
-file, a small row under the buttons links to the source and says the app is on mainnet, the tagline says "every week
-or month", and the ticker shows real fund names with no returns. Update the APK link and version on each release.
+file, a small row under the buttons links to the source and the demo video and says the app is on mainnet, the line
+reads "Invest in stocks, gold and yield while you sleep." (from a user review), and the ticker shows real fund names with no returns. Update the APK link and version on each release.
 
 ## Before launch (from the handoff)
 - Set `APK_URL`, and add a checksum or version line for the APK if you like.
