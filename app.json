@@ -2,7 +2,7 @@
   "expo": {
     "name": "Altio",
     "slug": "altio",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "altio",
@@ -12,6 +12,7 @@
       "bundleIdentifier": "com.altio.app"
     },
     "android": {
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#F4F3F0",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

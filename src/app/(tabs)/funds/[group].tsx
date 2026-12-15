@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
+import { DataCredit } from '@/components/DataCredit';
 import { FrostButton } from '@/components/FrostButton';
 import { Monogram } from '@/components/Monogram';
 import { STRATEGY_LOGOS } from '@/features/funds/logos';
@@ -101,6 +102,7 @@ export default function FundGroupScreen() {
               </Tap>
             ))}
           </View>
+          {list.some((f) => f.kind === 'token') ? <DataCredit /> : null}
         </View>
 
         <HowItWorks steps={g.steps} titleSize={22} />

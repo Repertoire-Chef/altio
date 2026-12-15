@@ -7,11 +7,15 @@ import { skies } from '@/constants/skies';
 import { usd } from '@/lib/format';
 import { colors, radii, type } from '@/theme';
 
-import { gainText, InvestmentRows, investments } from './InvestmentRows';
+import { DataCredit } from '@/components/DataCredit';
+
+import { gainText, InvestmentRows, investments, usesCoinGecko } from './InvestmentRows';
+import { useStrategies } from './strategies';
 
 /** Auto invest · Invested (design/screens/Inv-Invested.dc.html): every position, one-time buys and stopped plans too. */
 export function InvestedList() {
   const { data: holdings } = useHoldings();
+  const { data: strategies } = useStrategies();
   const items = investments(holdings, useSips());
   const value = items.reduce((a, it) => a + it.value, 0);
   const putIn = items.reduce((a, it) => a + it.putIn, 0);
@@ -29,6 +33,7 @@ export function InvestedList() {
         ) : null}
       </View>
       {items.length ? <InvestmentRows items={items} /> : null}
+      {usesCoinGecko(items, strategies) ? <DataCredit /> : null}
     </>
   );
 }

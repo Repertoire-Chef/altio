@@ -11,7 +11,8 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { SkyCard } from '@/components/SkyCard';
 import { coverageNote, coverPayments, inDays, lowCashWarning } from '@/lib/coverage';
 import { FEATURED, groups, useStrategies, useStrategy } from '@/features/funds/strategies';
-import { InvestmentRows, investments } from '@/features/funds/InvestmentRows';
+import { InvestmentRows, investments, usesCoinGecko } from '@/features/funds/InvestmentRows';
+import { DataCredit } from '@/components/DataCredit';
 import { dowUpper, greeting, pct, usd, usdShort } from '@/lib/format';
 import { MIN_SIP } from '@/lib/sip';
 import type { BalanceResponse } from '../../../shared/api';
@@ -177,6 +178,9 @@ export function HomeActive({ balance }: { balance: BalanceResponse }) {
             </SkyCard>
           </View>
         ) : null}
+
+        {/* One credit for both sections above: holdings valued at, and the featured return from, CoinGecko. */}
+        {featured?.kind === 'token' || usesCoinGecko(top, strategies) ? <DataCredit /> : null}
       </View>
     </CollapsingSkyScreen>
   );

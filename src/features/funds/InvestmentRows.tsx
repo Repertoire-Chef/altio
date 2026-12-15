@@ -9,7 +9,7 @@ import { STRATEGY_LOGOS } from '@/features/funds/logos';
 import { usd } from '@/lib/format';
 import { colors, radii, type } from '@/theme';
 
-import { useStrategies } from './strategies';
+import { useStrategies, type Strategy } from './strategies';
 
 /** One position: the fund, its plan (if on or paused), what it is worth and what it has made. */
 export type Investment = { fundId: string; value: number; putIn: number; sip?: Sip };
@@ -20,6 +20,11 @@ export function investments(holdings: Holding[] | undefined, sips: Sip[]): Inves
     .filter((h) => h.value > 0 || h.putIn > 0)
     .map((h) => ({ fundId: h.fundId, value: h.value, putIn: h.putIn, sip: sips.find((s) => s.fundId === h.fundId) }))
     .sort((a, b) => b.value - a.value);
+}
+
+/** Whether any of these positions is a token fund, valued at CoinGecko prices (so its list needs a DataCredit). */
+export function usesCoinGecko(items: Investment[], strategies: Strategy[] | undefined) {
+  return items.some((it) => strategies?.find((s) => s.id === it.fundId)?.kind === 'token');
 }
 
 /** "+$5.43 · +4.9%" / "−$3.90 · −1.6%". */

@@ -62,7 +62,7 @@ identical. `assets/preview-desktop.png` and `assets/preview-mobile.png` show how
   Follow Solana's brand guidelines: don't recolour it (beyond the white inversion), stretch it, or crop it.
 
 ## Live
-Served by GitHub Pages from `docs/` on `main`. Changes from the handoff: the APK button links to the v0.1.0 release
+Served by GitHub Pages from `docs/` on `main`. Changes from the handoff: the APK button links to the latest release
 file, a small row under the buttons links to the source and the demo video and says the app is on mainnet, the line
 reads "Invest in stocks, gold and yield while you sleep." (from a user review), and the ticker shows real fund names with no returns. Update the APK link and version on each release.
 

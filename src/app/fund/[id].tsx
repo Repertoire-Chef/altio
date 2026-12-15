@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { canInvestOnce } from '@/api/investments';
 import { Button } from '@/components/Button';
 import { CollapsingSkyScreen } from '@/components/CollapsingSkyScreen';
+import { DataCredit } from '@/components/DataCredit';
 import { FrostButton } from '@/components/FrostButton';
 import { Icon } from '@/components/icons/Icon';
 import { Monogram } from '@/components/Monogram';
@@ -40,6 +41,8 @@ export default function FundScreen() {
   const startSip = () => router.push({ pathname: '/sip/amount', params: { fund: fund.id } });
   const investOnce = () => router.push({ pathname: '/sip/amount', params: { fund: fund.id, once: '1' } });
   const loop = fund.kind === 'loop';
+  // Stocks, ETFs and gold: price, return and chart come from CoinGecko.
+  const token = fund.kind === 'token';
   const night = group.sky === 'night';
   const fg = night ? colors.white : colors.ink;
   const muted = night ? colors.nightMuted : colors.ink2;
@@ -128,6 +131,7 @@ export default function FundScreen() {
           <>
             <InvestmentCard sip={sip} holding={holding} onStartSip={startSip} />
             {history && hasChartData(history.series) ? <ValueChart series={history.series} /> : null}
+            {token ? <DataCredit /> : null}
             {loop ? <RoomCard /> : null}
             <HoldActivity rows={history?.rows ?? []} sip={sip} />
             <View style={styles.section}>
@@ -145,6 +149,7 @@ export default function FundScreen() {
             {loop ? <LeverageNote /> : null}
             <StatsCard stats={strategyStats(fund)} />
             <EstimateCard fund={fund} />
+            {token ? <DataCredit /> : null}
             <HowItWorks steps={strategySteps(fund)} />
           </>
         )}

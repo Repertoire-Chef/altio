@@ -1,6 +1,6 @@
 {
   "name": "altio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "main": "entrypoint.js",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
