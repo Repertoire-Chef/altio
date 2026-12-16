@@ -8,6 +8,13 @@ import { db } from '../db';
 import { users } from '../db/schema';
 import { createWithdrawal, getWithdrawal, toResponse, WithdrawalError } from '../withdrawals';
 
+/**
+ * Shared demo accounts whose sign-in is published in the README so anyone can try Altio. They can deposit, invest
+ * and sell, but money can't leave them through Altio. (Their owner could still export the wallet outside the app,
+ * so keep only a few dollars in them.)
+ */
+const WITHDRAWALS_BLOCKED = new Set(['test-1332@privy.io']);
+
 const body = z.object({
   amount: z.string(),
   to: z.discriminatedUnion('kind', [
@@ -28,6 +35,8 @@ export const withdrawalsRoute = new Hono<AuthVars>()
 
     const userId = c.get('userId');
     const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (user?.email && WITHDRAWALS_BLOCKED.has(user.email.toLowerCase()))
+      return c.json<ApiError>({ error: 'Withdrawals are turned off for the demo account' }, 403);
     if (!user?.walletId || !user.walletAddress) return c.json<ApiError>({ error: 'No wallet yet' }, 409);
     if (!user.signerAttachedAt) return c.json<ApiError>({ error: 'Your wallet isn’t set up for withdrawals yet' }, 409);
 
