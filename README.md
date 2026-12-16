@@ -4,6 +4,8 @@ Autopilot investing in tokenized real-world assets on Solana, built for Seeker.
 
 **[Website](https://repertoire-chef.github.io/altio/)** · **[Demo video](https://youtu.be/LOGArwpkIPo)** · **[Download APK](https://github.com/Repertoire-Chef/altio/releases/latest)** · **[Developer setup](#local-development-setup)**
 
+<p align="center"><img src="docs/assets/readme-screens.png" alt="Altio screens: Seeker sign-in, Home, Auto invest, recurring plans, withdraw to Seeker wallet" width="100%"></p>
+
 ## Using the APK
 
 The APK runs on Solana mainnet with real money, so you need actual funds to try investing. I've set up a test account with a few dollars for you to try it:
